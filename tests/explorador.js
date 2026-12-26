@@ -18,4 +18,4 @@ module.exports=(G,rnd=Math.random)=>{
   if(t){let p=hacia(C,t);if(!p){const r=C.R.find(r=>r.k==='jefe'),D=ruta(C,t.x,t.z,true),c=cel(h.z)*CN+cel(h.x);let b=c;for(const n of[c+1,c-1,c+CN,c-CN])if(D[n]>=0&&D[n]<D[b])b=n;p={x:(b%CN+.5)*CQ-h.x,z:(Math.floor(b/CN)+.5)*CQ-h.z}}I.x=p.x;I.z=p.z}
   return I}
  function juega(C,tino=.6,max=1500){const M={};let bad=0;while(!C.over&&C.t<max){if(C.pick){G.cuevaDon(C,C.pick[0]);continue}G.cuevaPaso(C,piensa(C,M,tino),1/30);C.ev.length=0;if(!Number.isFinite(C.h.x+C.h.hp)||!G.cuevaLibre(C,C.h.x,C.h.z,.2))bad++}return{over:C.over,t:C.t,hp:C.h.hp/C.h.max,bad}}
- return{ruta,juega}};
+ return{ruta,juega,piensa}};

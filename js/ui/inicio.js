@@ -2,7 +2,7 @@
 // Acciones de los botones, teclado y arranque. Cada acción valida antes de cambiar la partida.
 const bagOf=i=>S.bag.find(t=>t.i===+i),goTab=k=>{tab=k;try{history.replaceState(null,'','#'+k)}catch(e){}view()};
 const DATA={
- pick:i=>{if(!opts||!opts[i])return;take(S,opts[i]);opts=null;rolled=false;save();view();topUI();if(S.pend)levelUp();else{hideBox();after()}},
+ pick:i=>{if(!opts||!opts[i])return;take(S,opts[i]);opts=null;rolled=false;save();view();topUI();if(S.pend)levelUp();else{hideBox();CU?praderaSube():after()}},
  enc:i=>pickEnc(+i),resp:r=>{if(answer)answer(r)},
  grp:g=>{const l=GRP[g][1];goTab(l.find(badge)||l[0]);document.querySelector(`[data-grp=${g}]`).focus({preventScroll:true})},
  tab:k=>{if(document.activeElement)document.activeElement.blur();goTab(k);document.querySelector(`[data-tab=${k}]`).focus({preventScroll:true})},
@@ -27,7 +27,7 @@ const DATA={
  rack:k=>{sel=k;view()},tot:k=>{const n=S.tot[k]||0;if(n<TOTMAX&&spend(S,totCost(n),'bones')){S.tot[k]=n+1;snd(140,.3,'triangle',.16,90);refresh()}},fog:k=>{if(buyFog(S,k)){snd(180,.5,'sine',.14,720);refresh()}},oath:k=>{oathSel=oathSel.includes(k)?oathSel.filter(x=>x!==k):[...oathSel,k];view()},
  rel:k=>{const i=S.relOn.indexOf(k);if(i>=0)S.relOn.splice(i,1);else if(S.relOn.length<relMax(S))S.relOn.push(k);refresh()},
  claim:i=>{const g=claim(S,+i);if(g){toast(`Misión cumplida: +${fmt(g)} monedas y 1 hueso.`);snd(700,.2,'triangle',.1,1050);award();refresh()}},skip:i=>{if(spend(S,25+S.best*4)){S.mis[i]=newMis(S);refresh()}},title:k=>{S.title=S.title===k?null:k;refresh()},
- cueva:()=>cuevaAbre(),cudon:k=>{if(CU&&cuevaDon(CU,k)){hideBox();cuK={};snd(400,.4,'sine',.1,1000)}},
+ cueva:()=>{cuVuelve=false;cuevaAbre()},pra:v=>praderaOpcion(v),prabuy:i=>{DATA.buy(i);praderaTienda()},prawear:i=>{const t=bagOf(i);if(t){wear(S,t);snd(500,.1);save();if(CU)praderaHeroe(S,CU);praderaEquipo()}},cudon:k=>{if(CU&&cuevaDon(CU,k)){hideBox();cuK={};snd(400,.4,'sine',.1,1000)}},
  reto:k=>reto(k),tog:k=>{S[k]=!S[k];refresh()},save:i=>{S.sets[i]=Object.fromEntries(Object.entries(S.gear).filter(x=>x[1]).map(([k,t])=>[k,t.i]));toast(`Equipo ${+i+1} guardado.`);refresh()},
  use:i=>{let m=0;for(const[s,id]of Object.entries(S.sets[i])){if(S.gear[s]&&S.gear[s].i===id)continue;const t=bagOf(id);t?wear(S,t):m++}toast(m?`Equipo puesto. ${m} ${m>1?'piezas ya no las tienes':'pieza ya no la tienes'}.`:'Equipo puesto.');refresh()},
  floor:f=>{f=+f;if(!busy&&!S.run&&f>0&&f<=S.best){S.floor=f;refresh();scrollTo({top:0,behavior:calm?'auto':'smooth'})}},gfx:v=>{S.flat=v==='1';size();refresh()},
@@ -37,9 +37,9 @@ const DATA={
 const IDS={
  go:()=>fight(),chain:()=>{S.chain=!S.chain;save();topUI();if(S.chain&&!busy)fight()},speed:()=>{S.speed=S.speed===4?1:S.speed*2;save();topUI()},auto:()=>{S.auto=!S.auto;save();topUI();acts();rageUI()},tact:()=>{S.tact=!S.tact;save();topUI();if(!S.tact&&answer)answer(null)},
  mute:()=>{S.mute=!S.mute;save();topUI();music()},music:()=>{S.music=!S.music;save();topUI();music()},prev:()=>{S.floor=Math.max(1,S.floor-1);refresh()},next:()=>{S.floor=Math.min(S.best,S.floor+1);refresh()},rage:()=>{F[0].ulti=!F[0].ulti;rageUI()},pause:()=>{paused=!paused;topUI()},skip:()=>{skip=true;paused=false;topUI()},spy:()=>scout(),stay:()=>{S.stay=!S.stay;save();topUI()},
- cueva:()=>cuevaAbre(),cuotra:()=>{hideBox();cuevaAbre()},cupausa:()=>cuevaPausa(),cusigue:()=>cuevaSigue(),cusalir:()=>{cuPause=false;cuevaSale('salida')},cumenos:()=>{cuProf--;view()},cumas:()=>{cuProf++;view()},
+ cueva:()=>{cuVuelve=false;cuevaAbre()},pradera:()=>praderaAbre(),pravuelve:()=>{hideBox();praderaAbre('cueva')},prano:()=>{hideBox();cuK={}},prasale:()=>praderaSale(),pracueva:()=>{praderaSale();cuVuelve=true;cuevaAbre()},praequipo:()=>praderaEquipo(),prabest:()=>{wearBest(S);save();praderaHeroe(S,CU);snd(500,.1);praderaEquipo()},cuotra:()=>{hideBox();cuevaAbre()},cupausa:()=>cuevaPausa(),cusigue:()=>cuevaSigue(),cusalir:()=>{cuPause=false;cuevaSale('salida')},cumenos:()=>{cuProf--;view()},cumas:()=>{cuProf++;view()},
  guide:()=>guide(),close:()=>{hideBox();S.guide=true;save()},cont:()=>{hideBox();next()},encok:()=>{hideBox();next()},reroll:()=>{if(spend(S,rrCost(S))){opts=choices(S);rolled=true;save();topUI();levelUp()}},
- autopick:()=>{while(S.pend){const c=choices(S);take(S,c.find(x=>x.k&&S.eq.includes(x.k))||c.find(x=>x.k)||c[0])}opts=null;hideBox();refresh();after()},
+ autopick:()=>{while(S.pend){const c=choices(S);take(S,c.find(x=>x.k&&S.eq.includes(x.k))||c.find(x=>x.k)||c[0])}opts=null;hideBox();refresh();CU?praderaSube():after()},
  best:()=>{const n=wearBest(S);toast(n?`Cambiaste ${n} ${n>1?'piezas':'pieza'}.`:'Ya llevas lo que mejor te va.');award();refresh()},junk:()=>{const j=S.bag.filter(t=>t.r<2&&!t.f);coins(S,j.reduce((a,t)=>a+isell(t),0));S.bag=S.bag.filter(t=>!j.includes(t));refresh()},cap:()=>{if(S.cap<CAPMAX&&spend(S,capCost(S))){S.cap+=6;refresh()}},restock:()=>{if(spend(S,stockCost(S))){stock(S);refresh()}},
  forge:()=>{const t=forge(S,fsel);fsel=[];if(t){[180,260,520].forEach((x,i)=>setTimeout(()=>snd(x,.16,'square',.09,x*1.4),i*130));award();refresh();if(t.p)reveal({item:t},true);else toast(`De la forja sale: ${iname(t)} (${RAR[t.r][0].toLowerCase()}).`)}else view()},unsel:()=>{fsel=[];view()},
  hatch:()=>{const r=hatch(S);if(!r)return;award();refresh();const P=PETS[r.k];box(`<div class="reveal"><small>${r.dup?'Ya la conocías':'Mascota nueva'}</small><div class="halo"><canvas data-pet="${r.k}"></canvas></div><h2>${P.n}</h2><p class="pow">${r.dup?`+${r.dup} huellas para subir su rareza.`:P.d}</p><div class="row mid"><button class="hot" id="shut">Seguir</button></div></div>`);[330,440,660].forEach((x,i)=>setTimeout(()=>snd(x,.3,'triangle',.1,x),i*120))},shut:hideBox,

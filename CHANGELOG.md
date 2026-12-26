@@ -3,6 +3,10 @@
 ## Sin publicar
 
 ### Nuevo
+- **La Pradera Vieja:** mundo abierto para recorrer a pie, con aldea, seis personajes, seis encargos (uno se repite con otra presa), siete campamentos, día y noche.
+- Secretos que el mundo recuerda: 12 muñecos de barro, 7 cofres, tres piedras que despertar y un cementerio sellado.
+- Dos monstruos nuevos: el jabalí y un jefe, el Viejo Colmillo.
+- La boca de la cueva está en la Pradera, y al salir puedes volver allí.
 - **La Cueva Honda:** mazmorra de acción en tiempo real. Manejas a tu luchador en un mapa 3D distinto en cada entrada, con llave, trampas, altares, cofres, un atajo y una sala secreta.
 - Ocho monstruos con ataques propios y un jefe gigante, el Tragabarro, con dos fases.
 - Doce dones que duran un viaje y 50 profundidades.

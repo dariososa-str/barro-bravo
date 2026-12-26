@@ -19,6 +19,7 @@ La partida se guarda en el navegador. Para llevarla a otra PC: **Partida**, **Co
 
 ## Características
 
+- **La Pradera Vieja.** Mundo abierto: aldea, encargos, campamentos de monstruos, secretos y un jefe. Lo que descubres queda guardado.
 - **La Cueva Honda.** Mazmorra de acción en tiempo real: exploras a pie, peleas contra monstruos, buscas la llave y enfrentas a un jefe gigante. El mapa cambia en cada entrada.
 - **Combate con respuestas.** Los rivales anuncian golpes pesados, ráfagas y conjuros. Te cubres, ruedas o interrumpes gastando aliento. También puedes dejarlo en automático.
 - **6 reacciones** entre estados y tipos de golpe: estallido, quiebre, nube tóxica y más.
@@ -30,7 +31,7 @@ La partida se guarda en el navegador. Para llevarla a otra PC: **Partida**, **Co
 - **Ascenso:** ciclos nuevos con ascuas, mejoras permanentes y juramentos que suben la dificultad.
 - Misiones, logros, torneo, desafío diario, tótems, reliquias y maestría de armas.
 
-Teclado en la cueva: WASD o flechas para moverse, clic o J pega, Espacio rueda, 1 a 4 habilidades, F furia, Q caldo, Escape pausa.
+Teclado en la cueva: WASD o flechas para moverse, clic o J pega, Espacio rueda, 1 a 4 habilidades, F furia, Q caldo, Escape pausa. En la Pradera, E habla y usa.
 
 Teclado en la arena: Espacio pelea, 1 a 3 responden, 1 a 4 usan habilidades, F furia, P pausa, S salta, V velocidad, C encadena, E espía.
 
@@ -49,6 +50,7 @@ npm run balance   # compara clanes y estilos de juego
 | `js/combate.js` | Turnos, daño, decisiones y dificultad |
 | `js/objetos.js`, `economia.js` | Objetos, forja, monedas, cofres, mascotas |
 | `js/progresion.js`, `expedicion.js` | Niveles, talentos, equipo recomendado, ascenso, viajes |
+| `js/pradera.js`, `pradera3d.js`, `ui/pradera.js` | La Pradera: mapa y encargos, escena 3D, charlas y mapa |
 | `js/cueva.js`, `cueva3d.js`, `ui/cueva.js` | Cueva Honda: reglas y mapas, escena 3D, controles y marcador |
 | `js/persistencia.js` | Guardado, códigos y migraciones por versión |
 | `js/arena3d.js`, `musica.js`, `js/ui/` | 3D, música, pantallas y botones |

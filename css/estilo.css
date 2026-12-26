@@ -133,3 +133,12 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:900;min-height:44px;dis
 @media(pointer:coarse){#cuaviso{bottom:auto;top:150px}#cubot{left:auto;right:12px;bottom:14px;transform:none;display:grid;grid-template-columns:repeat(3,66px);gap:8px;direction:rtl}#cubot button{width:66px;height:66px;direction:ltr}#cubot .gol{order:-2;background:var(--hot);color:#fff}#cubot [data-cu=rueda]{order:-1;background:var(--sun)}}
 @media(max-width:700px){#cumap{width:96px;height:96px}#cujefe{top:auto;top:150px;width:76vw}#cunom{font-size:18px}#cuaviso b{font-size:22px}#ctl .row:first-child #cueva{order:-1;grid-column:span 6;font-size:21px}}
 @media(prefers-reduced-motion:reduce){#cue.mal::after,#cubot .ya,#cuaviso{animation:none}}
+
+/* ---------- La Pradera ---------- */
+.prin{font:400 20px "Lilita One",sans-serif;background:#5a9e3a;color:#fff}
+#cuusa{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);background:#fff6df;color:#1a0f1c;border-radius:12px;padding:6px 16px;font:400 18px "Lilita One",sans-serif;pointer-events:none;white-space:nowrap}
+#cuusa:not([hidden])+#cuaviso{bottom:152px}#cudon .enc{background:#1a0f1cc7;font-weight:600;max-width:100%}#cudon .enc.ok{background:#3f7d3a}
+#cubot .usa{background:#8fd16a;color:#1a0f1c}#cubot .usa[hidden]{display:none}
+.charla{display:grid;gap:10px}.charla>p{font-size:18px}
+@media(pointer:coarse){#cuusa{bottom:172px}#cuusa:not([hidden])+#cuaviso{bottom:auto}}
+@media(max-width:700px){#ctl .row:first-child #pradera{order:-2;grid-column:span 6;font-size:21px}}
