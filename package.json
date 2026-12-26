@@ -1,0 +1,11 @@
+{
+  "name": "barro-bravo",
+  "version": "2.0.0",
+  "private": true,
+  "description": "RPG auto battler prehistórico de plastilina",
+  "scripts": {
+    "test": "node --test tests/",
+    "balance": "node tests/balance.js",
+    "start": "node tests/servidor.js"
+  }
+}
