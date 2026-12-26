@@ -324,6 +324,8 @@ function make3D(gl) {
     poseFighter(pm, { swing: 0, down: 0, run: 0, hurt: 0, jump: 0, lean: 0 }, now, false); while (hold.children.length) hold.remove(hold.children[0]); pm.root.rotation.y = yaw; pm.root.scale.setScalar(.0135); hold.add(pm.root); hold.position.set(0, -1, 0); mcam.position.set(0, .35, 5.1); mcam.lookAt(0, 0, 0);
     const c = cv.getContext('2d'), w = cv.width, h = cv.height; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#59c7c4'; c.fillRect(0, 0, w, h); c.fillStyle = '#e9b872'; c.beginPath(); c.ellipse(w / 2, h * .9, h * .42, h * .075, 0, 0, 7); c.fill(); snap(cv, w, h, 640); hold.remove(pm.root); }
 
-  return { render, project, icon, petIcon, portrait, size, ring: (x, col) => ring(x * px, 0, col), burst: (x, col) => { flash.color = C(col); flash.position.set(x * px, 1.2, 1.4); flash.intensity = 4; }, kick: k => zoom = Math.max(zoom, k), focus: w => { focus = w; slow = 0; }, enter: () => intro = 1,
+  // Lo que necesita la cueva para dibujar su propia escena con el mismo taller de piezas
+  const kit = { T, R, gl, C, mat, mesh, geo, sp, cy, co, bx, to, la, rod, tube, rot, at, G, tint, paint, bump, glowTex, weapon, buildFighter, freeFighter, poseFighter, buildPet, aspect: () => aspect };
+  return { kit, render, project, icon, petIcon, portrait, size, ring: (x, col) => ring(x * px, 0, col), burst: (x, col) => { flash.color = C(col); flash.position.set(x * px, 1.2, 1.4); flash.intensity = 4; }, kick: k => zoom = Math.max(zoom, k), focus: w => { focus = w; slow = 0; }, enter: () => intro = 1,
     lower() { if (low) return false; low = true; sun.shadow.mapSize.set(512, 512); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } return true; } };
 }

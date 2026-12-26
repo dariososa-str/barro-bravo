@@ -1,5 +1,14 @@
 # Cambios
 
+## Sin publicar
+
+### Nuevo
+- **La Cueva Honda:** mazmorra de acción en tiempo real. Manejas a tu luchador en un mapa 3D distinto en cada entrada, con llave, trampas, altares, cofres, un atajo y una sala secreta.
+- Ocho monstruos con ataques propios y un jefe gigante, el Tragabarro, con dos fases.
+- Doce dones que duran un viaje y 50 profundidades.
+- Teclado, ratón y pantalla táctil.
+- Un bot recorre la cueva en las pruebas.
+
 ## 2.0.0 (26 de diciembre de 2026)
 
 ### Nuevo
