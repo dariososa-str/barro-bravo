@@ -2,7 +2,7 @@
 // Acciones de los botones, teclado y arranque. Cada acción valida antes de cambiar la partida.
 const bagOf=i=>S.bag.find(t=>t.i===+i),goTab=k=>{tab=k;try{history.replaceState(null,'','#'+k)}catch(e){}view()};
 const DATA={
- pick:i=>{take(S,opts[i]);opts=null;rolled=false;save();view();topUI();if(S.pend)levelUp();else{hideBox();after()}},
+ pick:i=>{if(!opts||!opts[i])return;take(S,opts[i]);opts=null;rolled=false;save();view();topUI();if(S.pend)levelUp();else{hideBox();after()}},
  enc:i=>pickEnc(+i),resp:r=>{if(answer)answer(r)},
  grp:g=>{const l=GRP[g][1];goTab(l.find(badge)||l[0]);document.querySelector(`[data-grp=${g}]`).focus({preventScroll:true})},
  tab:k=>{if(document.activeElement)document.activeElement.blur();goTab(k);document.querySelector(`[data-tab=${k}]`).focus({preventScroll:true})},

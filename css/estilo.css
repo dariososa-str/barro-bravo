@@ -115,3 +115,5 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:900;min-height:44px;dis
 .card p b{font:inherit;font-weight:900}
 #resp small span{white-space:nowrap}
 @media(max-width:700px){header h1{font-size:22px;width:100%}header button{padding:6px 12px}header .wrap{gap:4px 12px;font-size:14px}#resp{padding:6px}#resp p{font-size:13px;margin-bottom:4px;line-height:1.2}#resp button{padding:4px;min-height:48px}#resp small .key{display:none}.fuse{margin-top:6px;height:6px}}
+#prize{width:max-content}
+@media(max-width:700px){#floor{max-width:112px}#floor small{line-height:1.1}#t0,#t1{font-size:12px;white-space:nowrap}}
