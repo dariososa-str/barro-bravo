@@ -1,0 +1,34 @@
+# Cambios
+
+## 2.0.0 (26 de diciembre de 2026)
+
+### Nuevo
+- Ataques anunciados con tres respuestas (cubrirse, rodar, interrumpir), aliento y estado expuesto.
+- Seis reacciones entre estados y tipos de golpe.
+- Rivales que eligen según la situación: rematan, se curan, guardan la furia y aprovechan reacciones. Tu luchador tiene tres estilos automáticos.
+- Clanes con árboles de talentos. Reiniciarlos es gratis.
+- Seis regiones con familias, guardianes, jefes, climas y mazmorras propias.
+- Expediciones con rutas, sucesos, bendiciones, peligro creciente y cofre a elección.
+- Dieciocho poderes legendarios y una colección para verlos.
+- Mascotas con rareza, evolución y tres especies nuevas: mamut, dientes de sable y pterodáctilo.
+- Ascenso, Fogón y juramentos. Reemplazan al horno.
+- Ventanas de recompensa, mapa del mundo, avisos de reacción en las habilidades y consejos tras perder.
+
+### Cambios
+- Dificultad, experiencia, monedas y botín rebalanceados con partidas simuladas.
+- El equipo recomendado calcula tu daño y aguante reales, con conjuntos, legendarios y talentos.
+- El código está separado en módulos y tiene pruebas automáticas.
+- Las habilidades tardan más en recargar y pesan más.
+
+### Corregido
+- La forja aceptaba tres veces el mismo objeto.
+- En pisos muy altos la vida y el daño del rival llegaban a infinito.
+- Aliento de brasa y Panal roto hacían menos daño del que decían.
+- Muñeca firme a rango 5 prometía impedir el desarme y no lo hacía.
+
+### Partidas guardadas
+- Las partidas de la versión 1 se convierten solas y la original queda intacta en el navegador.
+- Una partida dañada se guarda aparte en lugar de borrarse.
+
+## 1.0.0
+- Primera versión pública.

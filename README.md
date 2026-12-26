@@ -1,15 +1,53 @@
 # Barro Bravo
 
-RPG de peleas automáticas con luchadores neandertales: habilidades, armas, ropa, mascotas, jefes y pisos infinitos. Diseño, personajes y música originales.
+Auto battler RPG prehistórico, con luchadores neandertales de plastilina en 3D. Tu luchador pelea solo; tú decides cómo responde a los ataques anunciados, qué equipo lleva, qué talentos aprende y qué riesgos toma en cada viaje. Diseño, personajes y música originales.
 
-## Cómo se juega
+**Jugar ahora:** https://dariososa-str.github.io/barro-bravo/
 
-Abre `index.html` en el navegador. No hay que instalar nada. Hace falta internet para el 3D; sin conexión, el juego usa su modo 2D.
+## Instalar y ejecutar
 
-La partida se guarda en el navegador. Para llevarla a otra PC: pestaña **Partida**, **Copiar mi código**, y en la otra PC **Cargar código**.
+No hay nada que instalar ni compilar.
 
-## Archivos
+1. Descarga el repositorio (**Code**, **Download ZIP**) o clónalo.
+2. Abre `index.html` en el navegador.
 
-- `index.html`: reglas, menús y modo 2D
-- `arena3d.js`: luchadores, armas y arena en 3D (usa Three.js r128)
-- `musica.js`: las dos melodías
+Hace falta internet para el 3D (Three.js) y las tipografías. Sin conexión, el juego usa su modo 2D.
+
+Con Node.js 21 o posterior también puedes levantarlo en http://localhost:8124 con `npm start`.
+
+La partida se guarda en el navegador. Para llevarla a otra PC: **Partida**, **Copiar mi código**, y en la otra PC **Cargar código**. Las partidas y los códigos de la versión 1 se convierten solos.
+
+## Características
+
+- **Combate con respuestas.** Los rivales anuncian golpes pesados, ráfagas y conjuros. Te cubres, ruedas o interrumpes gastando aliento. También puedes dejarlo en automático.
+- **6 reacciones** entre estados y tipos de golpe: estallido, quiebre, nube tóxica y más.
+- **4 clanes con 36 talentos**, combinables hasta el tercer escalón.
+- **18 poderes legendarios** que cambian la forma de pelear, conjuntos y forja.
+- **6 regiones** con 18 familias de rivales, 12 jefes, climas y una mazmorra cada una.
+- **Expediciones** de 8 pasos con rutas, sucesos, 20 bendiciones, 30 niveles de peligro y un cofre final.
+- **8 mascotas** con 4 rarezas y dos caminos de evolución cada una.
+- **Ascenso:** ciclos nuevos con ascuas, mejoras permanentes y juramentos que suben la dificultad.
+- Misiones, logros, torneo, desafío diario, tótems, reliquias y maestría de armas.
+
+Teclado: Espacio pelea, 1 a 3 responden, 1 a 4 usan habilidades, F furia, P pausa, S salta, V velocidad, C encadena, E espía.
+
+## Pruebas
+
+```
+npm test          # reglas, migraciones, 20.000 peleas y partidas completas simuladas
+npm run balance   # compara clanes y estilos de juego
+```
+
+## Código
+
+| Carpeta | Contenido |
+| --- | --- |
+| `js/datos.js`, `efectos.js`, `mundo.js` | Contenido: armas, habilidades, talentos, legendarios, regiones, jefes |
+| `js/combate.js` | Turnos, daño, decisiones y dificultad |
+| `js/objetos.js`, `economia.js` | Objetos, forja, monedas, cofres, mascotas |
+| `js/progresion.js`, `expedicion.js` | Niveles, talentos, equipo recomendado, ascenso, viajes |
+| `js/persistencia.js` | Guardado, códigos y migraciones por versión |
+| `js/arena3d.js`, `musica.js`, `js/ui/` | 3D, música, pantallas y botones |
+| `tests/` | Pruebas y simulador |
+
+Las reglas no tocan la pantalla, así que se prueban sin navegador. Para cambiar el formato de guardado, sube `SAVEV` y agrega el paso en `MIGR`.
