@@ -60,7 +60,7 @@ function autoResp(D,tipo){
 function nextActor(P){return P[0].t<=P[1].t?0:1}
 // Un turno completo. Modifica P y devuelve los sucesos.
 function turn(P){
- const who=nextActor(P),A=P[who],B=P[1-who],ev=[];A.n++;let critUsed=false,inSkill=false;
+ const who=nextActor(P),A=P[who],B=P[1-who],ev=[];A.n++;let critUsed=false,melee=false;
  const put=(t,o)=>ev.push({t,who,hp:[P[0].hp,P[1].hp],sh:[P[0].sh,P[1].sh],dis:[P[0].dis,P[1].dis],rage:[P[0].rage,P[1].rage],...o});
  const ix=X=>X===P[0]?0:1,fx=(X,k)=>X.fx[k]||0;
  const rate=(.6+.8*A.spd/(A.spd+B.spd))*(A.frost>0?.7:1)*(A.n<=fx(A,'turboInicio')?1.6:1);
@@ -79,7 +79,7 @@ function turn(P){
   if(X.brk){X.brk=false;if(Y.hp>0){const z=hurt(Y,X.atk*fx(X,'escudoExpl')*mit(X,Y));put('burst',{who:ix(Y),n:z});if(Y.spark)settle(Y,X)}}};
  const stun=X=>{if(X.sres>0||!X.hp)return false;if(X.boss&&!X.tele&&rnd()<.5){X.exp=Math.max(X.exp,1);return false}X.stun=1;if(X.tele){X.tele=null;put('cut',{who:ix(X)})}return true};
  const dot=(a,b,k,m,n)=>{const d=a.atk*m*(1+fx(a,'dotAmp'))*(b.boss?.8:1),o=b[k];
-  if(k==='ven')b.ven={d:fx(a,'venSin')?(o?o.d:0)+d:Math.min(a.atk*.32*(1+fx(a,'dotAmp')),(o?o.d:0)+d),n,k:!!fx(a,'venSin')};
+  if(k==='ven')b.ven={d:fx(a,'venSin')?(o?o.d:0)+d*2:Math.min(a.atk*.32*(1+fx(a,'dotAmp')),(o?o.d:0)+d),n,k:!!fx(a,'venSin')};
   else if(k==='burn'&&fx(a,'quemaAcum')&&o)b.burn={d:Math.min(a.atk*1.2,o.d+d),n};
   else if(!o||o.d*o.n<=d*n)b[k]={d,n}};
  // Un golpe con etiqueta consume el estado que le corresponde.
@@ -96,7 +96,7 @@ function turn(P){
   put('elem',{who:ix(b),k:el,n:z});settle(b,a);if(el==='fuego'&&!(b.ven||b.bees))return;if(el==='fuego'||el==='rayo')react(a,b,el,d)};
  // o: sure (no se esquiva ni bloquea), ranged, pet, pierce, tag, bite, ulti, contra (golpe de respuesta), h (número de golpe del turno)
  const strike=(a,b,m,o={})=>{
-  if(!a.hp||!b.hp)return 0;const w=ix(a),pw=.06+.3*(b.agi-a.agi)/(b.agi+a.agi)+(a.bees?.15:0)+(b.dust>0?b.dustM:0)+b.dodge-a.pre;
+  if(!a.hp||!b.hp)return 0;if(o.contra&&fx(a,"contraEsc"))shield(a,a.sh+a.max*fx(a,"contraEsc"));if(a===A&&!o.ranged&&!o.pet&&!o.contra)melee=true;const w=ix(a),pw=.06+.3*(b.agi-a.agi)/(b.agi+a.agi)+(a.bees?.15:0)+(b.dust>0?b.dustM:0)+b.dodge-a.pre;
   if(!o.sure&&rnd()<clamp(pw,.02,.45)){put('dodge',{who:w,o});if(fx(b,'dodgeCrit'))b.sureCrit=true;if(fx(b,'contraDodge')&&!o.contra&&!o.pet&&!b.stun){put('counter',{who:1-w});strike(b,a,fx(b,'contraDodge'),{contra:1})}return 0}
   const cr=!o.pet&&a.sureCrit||rnd()<a.crit;if(!o.pet)a.sureCrit=false;const bl=!o.ranged&&!o.sure&&rnd()<b.block;
   let up=1;if(!o.pet){if(a.first){up+=fx(a,'primerG');a.first=false}if(a.guarded){up+=fx(a,'guardaPega');a.guarded=false}up+=fx(a,'comboCrec')*(o.h||0)}
@@ -129,7 +129,7 @@ function turn(P){
 
  // --- comienzo del turno: estados ---
  if(A.exp>0)A.exp--;
- A.air=Math.min(A.airM,A.air+.5);
+ A.air=Math.min(A.airM,A.air+.35);
  if(fx(A,'desgaste')&&A.hp>1)A.hp=Math.max(1,Math.round(A.hp*(1-fx(A,'desgaste'))));
  for(const k of['burn','bees','ven','sang'])if(A[k]){const d=hurt(A,A[k].d);if(--A[k].n<=0&&!A[k].k)A[k]=null;put('dot',{n:d,k});settle(A,B);if(!A.hp){put('ko');return ev}if(!B.hp){put('ko',{who:1-who});return ev}}
  for(const k in A.cd)if(A.cd[k]>0)A.cd[k]--;
@@ -158,9 +158,9 @@ function turn(P){
  // --- acción ---
  const s=A.queue&&ready(A,A.queue)?A.queue:A.ai?choose(A,B):null;A.queue=null;
  if(A.rage>=100&&(A.ulti||A.ai&&wantUlti(A,B))){A.rage=Math.round(100*Math.min(.6,fx(A,'rageKeep')));A.ulti=false;put('ulti');strike(A,B,2.3,{sure:1,ulti:1,tag:'golpe'});if(B.hp){B.frost=Math.max(B.frost,2);if(fx(A,'ultiStun')&&stun(B))put('daze',{who:1-who})}if(fx(A,'ultiHeal')&&A.hp)heal(A,A.max*fx(A,'ultiHeal'))}
- else if(s){inSkill=true;A.cd[s]=fx(A,'ahorro')&&rnd()<fx(A,'ahorro')?1:SK[s].cd+1;put('skill',{k:s});skill(s,1);if(fx(A,'ecoHab')&&SK[s].uso==='daño'&&B.hp&&A.hp&&rnd()<fx(A,'ecoHab')){put('echo',{k:s});skill(s,.5)}}
- else{let h=0;do strike(A,B,1,{h});while(B.hp&&A.hp&&++h<5&&rnd()<A.combo);
-  if(B.hp&&A.hp&&!B.stun&&rnd()<B.con){put('counter',{who:1-who});strike(B,A,.7,{contra:1});if(fx(B,'contraEsc'))shield(B,B.sh+B.max*fx(B,'contraEsc'))}}
+ else if(s){A.cd[s]=fx(A,'ahorro')&&rnd()<fx(A,'ahorro')?1:SK[s].cd+1;put('skill',{k:s});skill(s,1);if(fx(A,'ecoHab')&&sv(s,1).m&&B.hp&&A.hp&&rnd()<fx(A,'ecoHab')){put('echo',{k:s});skill(s,.5)}}
+ else{let h=0;do strike(A,B,1,{h});while(B.hp&&A.hp&&++h<5&&rnd()<A.combo);}
+ if(melee&&B.hp&&A.hp&&!B.stun&&rnd()<B.con){put('counter',{who:1-who});strike(B,A,.7,{contra:1})}
  function skill(k,pw){const v=sv(k,A.sk[k]),amp=pw*(1+fx(A,'skillAmp')),tag=SK[k].tag,st=(m,o={})=>strike(A,B,m*amp,{tag,...o});
   switch(k){
    case'cabezazo':if(st(v.m)&&rnd()<v.stun&&stun(B))put('daze',{who:1-who});break;
@@ -191,7 +191,7 @@ function simulate(P,cap=MAXTURNS){let n=0;while(P[0].hp&&P[1].hp&&n++<cap)turn(P
 const N1=['Gruk','Urga','Moko','Tarra','Brunda','Ñak','Okka','Zumba','Grom','Dorga','Petra','Ulk','Rasca','Bumbo','Lirka','Tuk'];
 const ELN=['el Bravo','la Leyenda','Mil Batallas','Puño de Oro'],ROMAN=['','II','III','IV','V','VI','VII','VIII','IX'];
 // Crecimiento polinómico y con tope: el poder del rival nunca se vuelve infinito.
-const TUNE={base:.74,span:32,exp:1.55,boss:1.45,bossA:1.08,elite:1.25,eliteA:1.08};
+const TUNE={base:.74,span:30,exp:1.6,boss:1.45,bossA:1.08,elite:1.25,eliteA:1.08};
 const enemyMul=f=>TUNE.base*(1+Math.min(f,FLOORMAX)/TUNE.span)**TUNE.exp;
 // q: bi (jefe fijo), elite, plain (nunca jefe ni élite al azar), wild, oath:[], fam, reg, hp, atk
 function enemy(f,q={}){

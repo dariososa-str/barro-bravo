@@ -26,10 +26,12 @@ function nextNodes(S){const R=S.run,n=runLen(R);R.stage='ruta';R.at=null;R.pick=
  if(R.step===n-2){R.opts=['fogata','elite'];return}
  while(o.length<3){const ks=Object.keys(w).filter(k=>w[k]&&!o.includes(k)),t=ks.reduce((a,k)=>a+w[k],0);let r=rnd()*t,k=ks[0];for(k of ks)if((r-=w[k])<=0)break;o.push(k)}
  if(!o.some(k=>k==='pelea'||k==='elite'))o[0]='pelea';R.opts=o}
+// El Zorro no tiene escudo ni cura propia: en viajes largos lo compensa descansando mejor.
+const FOXREST=.1;
 const runRisk=R=>1+.22*R.dan+(R.k==='maz'?.35:0);
 const runFloor=R=>Math.max(1,Math.round(R.f+R.step*.5+R.dan*2.2));
 function runFoe(S){const R=S.run,f=runFloor(R),boss=R.at==='jefe',mid=boss&&R.step<runLen(R)-1,o=[...S.oath];if(R.dan>=8&&!o.includes('manada'))o.push('manada');
- return enemy(f,{plain:!boss,elite:R.at==='elite',reg:R.reg,bi:boss?REG[R.reg].bi[mid?0:1]:undefined,oath:o,hp:(boss?.85:.62)*(1+R.dan*.03),atk:(boss?.8:.62)*(1+R.dan*.03)})}
+ return enemy(f,{plain:!boss,elite:R.at==='elite',reg:R.reg,bi:boss?REG[R.reg].bi[mid?0:1]:undefined,oath:o,hp:(boss?.74:.55)*(1+R.dan*.03),atk:(boss?.72:.56)*(1+R.dan*.03)})}
 // El luchador entra con la vida que trae del viaje y el filo de la última fogata.
 function runHero(S){const R=S.run,h=hero(S);h.hp=Math.max(1,Math.round(h.max*R.hp));h.atk*=1+R.sharp;return h}
 const runEff=R=>R.step%3===2?REG[R.reg].clim[R.step%2]:null;
@@ -50,7 +52,7 @@ function advance(S){const R=S.run;R.step++;track(S,'node');nextNodes(S)}
 // Resultado de una pelea del viaje. Devuelve {end:true,...} si se terminó.
 function runFight(S,win,hpLeft,perf=0){const R=S.run;if(!R||R.stage!=='pelea')return null;
  if(!win)return endRun(S,'caida');
- R.hp=clamp(hpLeft+(S.oath.includes("ayuno")?.04:.08),.02,1);R.perf+=perf;R.sharp=0;const f=runFloor(R),el=R.at==='elite',boss=R.at==='jefe',last=boss&&R.step>=runLen(R)-1;
+ R.hp=clamp(hpLeft+(S.oath.includes("ayuno")?.05:.11)+Math.min(.08,perf*.02)+(S.clan==="zorro"?FOXREST:0),.02,1);R.perf+=perf;R.sharp=0;const f=runFloor(R),el=R.at==='elite',boss=R.at==='jefe',last=boss&&R.step>=runLen(R)-1;
  S.wins++;track(S,'win');if(S.gear.arma)S.mast[S.gear.arma.k]=(S.mast[S.gear.arma.k]||0)+1;if(el)track(S,'elite');if(boss){track(S,'boss');const b=REG[R.reg].bi[last?1:0];S.bk[b]=(S.bk[b]||0)+1}
  const o={gold:addLoot(R,'gold',winGold(f)*(boss?3:el?2:1.1)*goldM(S)),xp:addLoot(R,'xp',winXp(f)*(boss?2:el?1.4:1)*.9)};
  if(el||rnd()<.35)o.item=lootItem(R,Math.max(el?2:1,Math.min(3,rollRar(luckOf(S)+.02*R.dan))));

@@ -39,13 +39,13 @@ const FX={
  ultiStun:{d:()=>'Tu furia aturde al rival.',w:.1,q:'c'},
  ultiHeal:{d:v=>`Tu furia te cura ${pc(v)} de la vida.`,w:.6,q:'d'},
  quemaAcum:{d:()=>'Tus quemaduras se suman en lugar de reemplazarse.',w:.1,q:'o'},
- venSin:{d:()=>'Tu veneno no tiene tope y no se gasta.',w:.12,q:'o'},
+ venSin:{d:()=>'Tu veneno se acumula el doble, sin tope, y no se gasta.',w:.18,q:'o'},
  stunAmp:{d:v=>`Pegas ${pc(v)} más a rivales aturdidos o expuestos.`,w:.3,q:'c'},
  ragePain:{d:v=>`Ganas ${pc(v)} más de furia al recibir golpes.`,w:.1,q:'d'},
  costra:{d:v=>`Ningún golpe te quita más de ${pc(v)} de la vida.`,w:.25,q:'d'},
  desgaste:{d:v=>`Cada turno pierdes ${pc(v)} de la vida que te queda.`,w:-1.2,q:'o'}};
 const fxText=o=>Object.entries(o||{}).map(([k,v])=>FX[k].d(v)).join(' ');
-const modText=m=>[m.bon&&btxt(m.bon)+'.',m.fx&&fxText(m.fx)].filter(Boolean).join(' ');
+const modText=m=>[m.bon&&Object.keys(m.bon).length&&btxt(m.bon)+'.',m.fx&&fxText(m.fx)].filter(Boolean).join(' ');
 // suma varias fuentes {bon,fx} en una sola
 function mergeMods(list){const r={bon:{},fx:{}};for(const m of list){if(!m)continue;for(const k in m.bon||{})r.bon[k]=(r.bon[k]||0)+m.bon[k];for(const k in m.fx||{})r.fx[k]=k==='costra'&&r.fx[k]?Math.min(r.fx[k],m.fx[k]):(r.fx[k]||0)+m.fx[k]}return r}
 const scaleMod=(m,n)=>({bon:Object.fromEntries(Object.entries(m.bon||{}).map(([k,v])=>[k,v*n])),fx:Object.fromEntries(Object.entries(m.fx||{}).map(([k,v])=>[k,v*n]))});
