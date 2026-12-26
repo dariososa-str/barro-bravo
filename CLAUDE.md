@@ -1,0 +1,18 @@
+# Barro Bravo: guía para trabajar sin releer todo
+
+JavaScript sin compilar: scripts clásicos con `'use strict'` que comparten ámbito global (no repetir nombres). Three.js r128. Nombres, comentarios y textos en español neutro ("tú"). Reglas sin DOM, azar siempre por `rnd`.
+
+**Para gastar poco contexto:** los archivos tienen líneas muy largas. Buscar con `grep -n ... | cut -c1-200` y leer solo la función necesaria. No volcar archivos completos. Mostrar solo los fallos de las pruebas. Capturas: una hoja por tanda.
+
+## Dónde está cada cosa
+- `js/cueva.js`: simulación en tiempo real. `cuevaBase` (estado), `cuevaMapa`/`cuevaNueva` (mazmorra procedural), `cuevaPaso(C, entrada, dt)`, `cuevaIA`, `cuevaPega`, `cuevaDuele`. Tablas `BICHO`, `DONES`. Deja sucesos en `C.ev`.
+- `js/pradera.js`: mundo abierto sobre la misma simulación (`C.campo`). `praTerreno` (mapa fijo, 58x58), `LUGAR`, `GENTE`, `ENCARGO`, `praderaPaso`. Guarda en `S.pra`.
+- `js/cueva3d.js`: escena, cámara, partículas y poses de monstruos. `js/pradera3d.js`: terreno, gente, fauna, día y noche. Ambos usan el `kit` de piezas de `js/arena3d.js` (`buildFighter`, `poseFighter`, `mat`, `G`...).
+- `js/ui/cueva.js`: controles, marcador, `CUEV` (reacción a sucesos), `cuevaCuadro`. `js/ui/pradera.js`: charlas, tienda, mapa.
+- `js/persistencia.js`: `clean()` es la lista blanca del guardado: todo campo nuevo va ahí, en `newState` y en `KEEP`.
+- Arena por turnos: `combate.js`, `expedicion.js`, `ui/arena.js`, `ui/pelea.js`. `hero`, `enemy` y `fighter` viven en `combate.js` y la acción los usa.
+
+## Comandos
+`node --test tests/*.test.js 2>&1 | grep -E "^# (pass|fail)|^not ok"` y `npm start` (puerto 8124). `tests/explorador.js` es el bot.
+
+El plan en curso está en `PLAN.md`.
