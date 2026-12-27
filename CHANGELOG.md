@@ -6,6 +6,11 @@
 - La arena por turnos y todo lo que dependía de ella: pisos, clanes, talentos, reliquias, brebajes, expediciones, retos, ascenso y modo 2D. Las partidas con clase cargan igual.
 
 ### Agregado
+- La Selva con Ruinas tiene vida propia: jaguares que te rodean, monos que roban monedas, caimanes que salen del río, ranas y anacondas; una tribu enmascarada con chamán y tótems; ídolos, máscaras y estatuas que despiertan; y plantas que muerden, atrapan y sueltan esporas.
+- El Guerrero Jaguar, un jefe de piedra que salta entre seis columnas. A media vida se parte y sale un jaguar de fuego. Deja la Llave de Jade.
+- El Templo de las Trampas, con dardos, losas que ceden y bolas de piedra que también lastiman a los monstruos, dos guardianes y la Serpiente Emplumada.
+- Cinco armas de serpiente que envenenan y contagian a los enemigos cercanos, y cinco conjuntos que dejan un charco de veneno al rodar. Solo salen en la selva. También, las alas Serpiente emplumada.
+- La Madre de las Serpientes, subjefa de la selva.
 - Barra de experiencia abajo, a todo lo ancho, con el nivel y el porcentaje. Brilla cuando ganas experiencia y al subir de nivel. En las cuevas, lo claro es lo que cobras al salir.
 - Los hechizos se cambian de lugar arrastrando uno sobre otro, en Pausa o en el Campamento, en Hechizos. El orden se guarda en cada personaje.
 - Una pose propia para cada hechizo.

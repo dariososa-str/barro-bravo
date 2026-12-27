@@ -35,7 +35,7 @@ Object.assign(ATAQ,{
  espiral:{d:14,f:(C,m,e)=>e.prepara(.6,()=>{m.st='espiral';m.nr=22;m.t=0;m.an=m.dir})},
  sombra:{d:16,f:(C,m,e)=>{const h=e.h,a0=rnd()*6.28;emit(C,'esfuma',{x:m.x,z:m.z});for(let i=0;i<8;i++){const x=h.x+Math.sin(a0+i*.8)*2.5,z=h.z+Math.cos(a0+i*.8)*2.5;if(cuevaLibre(C,x,z,Math.min(m.r,.85))&&vista(C,{x,z},h)){m.x=x;m.z=z;break}}m.dir=Math.atan2(h.x-m.x,h.z-m.z);m.fijo=true;emit(C,'esfuma',{x:m.x,z:m.z});const T=.8*(e.q||1);cirJ(C,m,m.x,m.z,m.r+2.3,T);e.prepara(T,()=>{m.gol=.25})}}});
 function jefeIA(C,m,dt,e){const B=BICHO[m.k],F=B.fases,{d,a,v,ir,mira,h}=e,f=Math.min(F.length-1,Math.floor((1-m.hp/m.max)*F.length));
- if(f>(m.fase||0)){m.fase=f;m.cd=.7;m.pat=0;m.pri=1+f*.15;emit(C,'rabia',{x:m.x,z:m.z,k:m.k});for(let i=B.boss?3:1;i--;)cuevaDrop(C,m.x,m.z,'carne',.15)}
+ if(f>(m.fase||0)){m.fase=f;m.cd=.7;m.pat=0;m.pri=1+f*.15;emit(C,'rabia',{x:m.x,z:m.z,k:m.k});if(B.muda){selvaMuda(C,m);return}for(let i=B.boss?3:1;i--;)cuevaDrop(C,m.x,m.z,'carne',.15)}
  m.gol=Math.max(0,(m.gol||0)-dt);mira(B.boss?2.8:5);if(!B.quieto&&d>m.r+1.5){ir(a);m.mov=true}
  if(m.cd>0)return;const l=F[f];for(let i=0;i<l.length;i++){const k=l[(m.pat+i)%l.length],A=ATAQ[k],q=d-m.r;if(q<A.d&&d>=(A.min||0)&&(k!=='llama'||C.mon.filter(o=>o.cria&&vivo(o)&&o.room===m.room).length<B.cria[1])){m.pat+=i+1;m.fijo=false;A.f(C,m,{...e,q:1-f*.1});return}}}
 

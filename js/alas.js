@@ -8,7 +8,7 @@ const RECETA={
  escarcha:[3,3,20,4],cristal:[3,3,26,5],
  engranaje:[4,4,20,4],espadas:[4,4,25,5],serafin:[4,4,30,6],
  fenix:[5,5,22,4],dragon:[5,5,30,6],demonio:[6,5,35,8],
- gallina:[7,9,30,6]};
+ gallina:[7,9,30,6],quetzal:[8,6,28,6]};
 const alaPide=k=>{const[j,z,c,r]=RECETA[k];return{j,z,c,r,oro:winGold(JEFES[j].lv)*10}};
 // Lo que pide y lo que tienes: [nombre, color, tienes, pide, dónde]
 function alaFalta(S,k){const p=alaPide(k),B=BIOMA[p.z].n;return[

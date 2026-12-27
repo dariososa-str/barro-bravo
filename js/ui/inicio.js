@@ -23,7 +23,7 @@ const DATA={
  pra:v=>praderaOpcion(v),prabuy:i=>{DATA.buy(i);praderaTienda()},prawear:(i,b)=>{const t=bagOf(i);if(t){wear(S,t);snd(500,.1);save();praderaHeroe(S,CU);b.disabled=true;b.textContent='Puesto'}},cudon:k=>{if(CU&&cuevaDon(CU,k)){hideBox();cuK={};snd(400,.4,'sine',.1,1000)}},cal:v=>calElige(v)};
 const IDS={
  mute:()=>{S.mute=!S.mute;save();topUI();music()},music:()=>{S.music=!S.music;save();topUI();music()},shut:hideBox,
- pravuelve:()=>{hideBox();praderaAbre(cuBov?'boveda':'cueva')},prano:()=>{hideBox();cuK={}},pracueva:()=>{praderaSale();cuevaAbre()},cuotra:()=>{hideBox();cuevaAbre()},cupausa:()=>cuevaPausa(),cusigue:()=>cuevaSigue(),cusalir:()=>{cuPause=false;cuevaSale('salida')},
+ pravuelve:()=>{hideBox();praderaAbre(cuBov?cuBov.lug:'cueva')},prano:()=>{hideBox();cuK={}},pracueva:()=>{praderaSale();cuevaAbre()},cuotra:()=>{hideBox();cuevaAbre()},cupausa:()=>cuevaPausa(),cusigue:()=>cuevaSigue(),cusalir:()=>{cuPause=false;cuevaSale('salida')},
  calmedir:()=>calMedir(),calcopia:()=>calCopia(),reroll:()=>{if(spend(S,rrCost(S))){opts=choices(S);rolled=true;save();topUI();levelUp()}},
  autopick:()=>{while(S.pend){const c=choices(S);take(S,c.find(x=>x.hz)||c[0])}subeFin()},
  best:()=>{const n=wearBest(S);toast(n?`Cambiaste ${n} ${n>1?'piezas':'pieza'}.`:'Ya llevas lo que mejor te va.');award();refresh()},junk:()=>{const j=S.bag.filter(t=>t.r<2&&!t.f);coins(S,j.reduce((a,t)=>a+isell(t),0));S.bag=S.bag.filter(t=>!j.includes(t));refresh()},cap:()=>{if(S.cap<CAPMAX&&spend(S,capCost(S))){S.cap+=6;refresh()}},restock:()=>{if(spend(S,stockCost(S))){stock(S);refresh()}},

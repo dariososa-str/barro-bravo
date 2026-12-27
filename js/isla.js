@@ -43,14 +43,15 @@ function islaSorpresa(C,m){if(m.k==='huevodorado'){for(let i=0;i<8;i++)cuevaDrop
  else if(x<.7)for(let i=0;i<3;i++)cuevaDrop(C,m.x,m.z,'moneda',winGold(C.f)*.06);else if(x<.82)cuevaDrop(C,m.x,m.z,'carne',.16);else if(x<.92)circ(C,m,m.x,m.z,2,.8,1,{estalla:1})}
 
 // ---------- Objetos únicos: solo salen en la isla ----------
-const UNICOS=(cl,s)=>Object.keys(KINDS[s]).filter(k=>UNI[k]&&KCL[k]===cl);
-function islaObjeto(C,s,r){const cl=C.h.f.cl;return{...mkItem(C.f,r,s,cl),k:pick(UNICOS(cl,s))}}
-const islaPieza=C=>islaObjeto(C,pick(['cabeza','torso','manos','pies']),Math.max(2,rollRar(.12+C.luck)));
-// Juanchala: el arma es segura la primera vez. La gallina de oro siempre deja una pieza del conjunto
-function islaBotin(C,m,una){const B=BICHO[m.k],da=t=>cuevaDrop(C,m.x,m.z,'objeto',t);
- if(m.k==='juanchala'){if(una||rnd()<.3)da(islaObjeto(C,'arma',Math.max(3,rollRar(.15+C.luck))));if(una||rnd()<.5)da(islaPieza(C))}
- else if(m.k==='gallinaoro'){da(islaPieza(C));if(rnd()<.35)da(islaPieza(C));if(rnd()<.2)da(islaObjeto(C,'arma',Math.max(3,rollRar(.1+C.luck))))}
- else if(rnd()<(B.sub?.4:m.eli?.05:B.big?.02:0))da(islaPieza(C))}
+const UNICOS=(cl,s,fam='isla')=>Object.keys(KINDS[s]).filter(k=>UNI[k]===fam&&KCL[k]===cl);
+function islaObjeto(C,s,r,fam='isla'){const cl=C.h.f.cl;return{...mkItem(C.f,r,s,cl),k:pick(UNICOS(cl,s,fam))}}
+const islaPieza=(C,fam)=>islaObjeto(C,pick(['cabeza','torso','manos','pies']),Math.max(2,rollRar(.12+C.luck)),fam);
+// Jefe del bioma (J): el arma es segura la primera vez. El de su mazmorra (M) siempre deja una pieza del conjunto
+const islaBotin=(C,m,una)=>uniBotin(C,m,una,'isla','juanchala','gallinaoro');
+function uniBotin(C,m,una,fam,J,M){const B=BICHO[m.k],da=t=>cuevaDrop(C,m.x,m.z,'objeto',t);
+ if(m.k===J){if(una||rnd()<.3)da(islaObjeto(C,'arma',Math.max(3,rollRar(.15+C.luck)),fam));if(una||rnd()<.5)da(islaPieza(C,fam))}
+ else if(m.k===M){da(islaPieza(C,fam));if(rnd()<.35)da(islaPieza(C,fam));if(rnd()<.2)da(islaObjeto(C,'arma',Math.max(3,rollRar(.1+C.luck)),fam))}
+ else if(rnd()<(B.sub?.4:m.eli?.05:B.big?.02:0))da(islaPieza(C,fam))}
 
 // ---------- Lo que hacen las armas únicas en el tercer golpe (H) ----------
 function islaArma(C,H,a){const h=C.h,F=h.f,k=F.wk;

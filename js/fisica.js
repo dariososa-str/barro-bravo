@@ -2,7 +2,7 @@
 // Física propia: peso, vuelo y choques de los monstruos, caída de los cuerpos, inercia del luchador y objetos que se empujan. Sin motor externo.
 // m.kx, m.kz: velocidad del empujón. m.ay, m.vy: altura y velocidad vertical (aparte de m.y, que usan los saltos). m.imp: fuerza del golpe que lo lanzó.
 const FISG=18,FISV=4.5; // gravedad; desde qué velocidad un choque duele
-const fisPeso=m=>{const B=BICHO[m.k];return B.boss?0:B.big?.15:B.sub?.3:clamp(Math.pow(.5/B.r,1.1),.6,1.5)*(m.tam>1?.75:1)};
+const fisPeso=m=>{const B=BICHO[m.k];return B.boss||B.quieto?0:B.big?.15:B.sub?.3:clamp(Math.pow(.5/B.r,1.1),.6,1.5)*(m.tam>1?.75:1)};
 // Empuja en una dirección. Con fuerza suficiente, lo levanta del suelo
 function fisEmpuja(m,a,emp){const k=Math.min(11,emp*fisPeso(m));m.kx+=Math.sin(a)*k;m.kz+=Math.cos(a)*k;const v=Math.hypot(m.kx,m.kz);if(v>12){m.kx*=12/v;m.kz*=12/v}
  if(k>=FISV&&!BICHO[m.k].big&&!(m.ay>0)&&!['salta','embiste','bajo'].includes(m.st))m.vy=Math.min(5,k*.5);return k}

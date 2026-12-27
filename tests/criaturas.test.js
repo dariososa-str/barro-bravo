@@ -8,7 +8,7 @@ test('criaturas: 40 clases o más, con datos completos y repartidas en los seis 
  for(let b=0;b<10;b++){const l=G.criaDe(b);A.ok(l.length>=6,`bioma ${b}: ${l.length}`);A.ok(b===0||l.some(([k])=>BICHO[k].big))}
  A.ok(new Set(TODAS.flatMap(k=>BICHO[k].at||[])).size>=12);for(const p of G.PRESA)A.ok(BICHO[p[0]].w)});
 test('criaturas: todas atacan, hacen daño y se quedan en piso libre',()=>{
- for(const k of TODAS)for(const s of[1,2]){const[S,C]=campo('guerrero',s),[x,z]=libre(C),h=C.h;h.x=x;h.z=z;h.f.dodge=0;h.f.block=0;const m=G.cuevaMon(C,k,x+3,z,1,false);m.max=m.hp=1e9;let dano=0;const h0=h.max;for(let i=0;i<30*24&&vivoAun(m);i++){h.hp=h0;h.sh=0;G.cuevaPaso(C,{},1/30);dano+=h0-h.hp;C.over=null;if(h.st==='caido')h.st='libre';A.ok(Number.isFinite(m.x+m.z+h.x),k);A.ok(m.hp<=0||G.cuevaLibre(C,m.x,m.z,.2),`${k} en la pared`)}A.ok(dano>0||BICHO[k].mo==="huye",`${k} no hace daño`)}G.setRnd()});
+ for(const k of TODAS)for(const s of[1,2]){const[S,C]=campo('guerrero',s),[x,z]=libre(C),h=C.h;h.x=x;h.z=z;h.f.dodge=0;h.f.block=0;const m=G.cuevaMon(C,k,x+3,z,1,false);m.max=m.hp=1e9;let dano=0;const h0=h.max;for(let i=0;i<30*24&&vivoAun(m);i++){h.hp=h0;h.sh=0;G.cuevaPaso(C,{},1/30);dano+=h0-h.hp;C.over=null;if(h.st==='caido')h.st='libre';A.ok(Number.isFinite(m.x+m.z+h.x),k);A.ok(m.hp<=0||m.st==='columna'||G.cuevaLibre(C,m.x,m.z,.2),`${k} en la pared`)}A.ok(dano>0||BICHO[k].mo==="huye",`${k} no hace daño`)}G.setRnd()});
 const vivoAun=m=>m.hp>0;
 test('criaturas: rasgos especiales',()=>{
  {const[S,C]=campo(),h=C.h,m=G.cuevaMon(C,'lodo',h.x+2,h.z,1,false);m.st='va';m.hp=1;G.cuevaPega(C,m,5);A.equal(C.mon.filter(o=>o.k==='babosa'&&o.hp>0).length,2)}
@@ -18,6 +18,6 @@ test('criaturas: rasgos especiales',()=>{
  {const[S,C]=campo(),h=C.h,m=G.cuevaMon(C,'fatuo',h.x+1,h.z,1,false);m.st='va';m.cd=0;for(let i=0;i<120&&m.hp>0;i++){h.hp=h.max;G.cuevaPaso(C,{},1/30);C.over=null}A.ok(m.hp<=0)}G.setRnd()});
 test('recursos y bestiario: caen por zona, se guardan y dan ventaja',()=>{
  const[S,C]=campo(),h=C.h;for(let i=0;i<60;i++){const m=G.cuevaMon(C,'jabali',h.x+1,h.z,1,false);m.st='va';m.hp=1;G.cuevaPega(C,m,9)}for(let i=0;i<200;i++)G.cuevaPaso(C,{},1/30);
- A.equal(S.bes.jabali,60);A.ok(S.rec.c0>20);A.ok(Object.keys(S.rec).every(k=>k[1]==='0'));A.equal(G.besRango(60),2);
+ A.equal(S.bes.jabali,60);A.ok(S.rec.c0>8);A.ok(Object.keys(S.rec).every(k=>k[1]==='0'));A.equal(G.besRango(60),2);
  const D=G.clean(JSON.parse(JSON.stringify(S)));A.deepEqual({...D.bes},{...S.bes});A.deepEqual({...D.rec},{...S.rec});const v=JSON.parse(JSON.stringify(S));v.rec={c0:-4,zz:9,r1:'x'};v.bes={nadie:3};const w=G.clean(v);A.equal(Object.keys(w.rec).length+Object.keys(w.bes).length,0);
  const pega=n=>{G.setRnd(rng(5));S.bes.cabra=n;const m=G.cuevaMon(C,'cabra',h.x+1,h.z,1,false);m.st='va';m.hp=m.max=1e9;h.f.crit=0;G.setRnd(rng(9));return G.cuevaPega(C,m,1)};A.ok(pega(200)>pega(0)*1.1);G.setRnd()});

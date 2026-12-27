@@ -48,6 +48,7 @@ Prueban las reglas y el guardado, y un bot juega cuevas y viajes completos con c
 | `js/objetos.js`, `economia.js`, `progresion.js` | Objetos, forja, monedas, mascotas, niveles, misiones y logros |
 | `js/criaturas.js`, `jefes.js`, `bichos3d.js` | Criaturas, jefes, élites y sus figuras |
 | `js/isla.js`, `isla3d.js` | La Isla de las Gallinas: criaturas, Juanchala, armas únicas y sus figuras |
+| `js/selva.js`, `selva3d.js` | La Selva con Ruinas: criaturas, Guerrero Jaguar, templo, trampas, veneno y sus figuras |
 | `js/historia.js`, `alas.js` | Cadena de jefes y libro de recetas |
 | `js/pradera.js`, `pradera3d.js`, `ui/pradera.js` | La Pradera: mapa y encargos, escena 3D, charlas y mapa |
 | `js/ui/calidad.js` | Calidad gráfica y prueba de rendimiento |

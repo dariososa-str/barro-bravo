@@ -2,7 +2,7 @@
 const test=require('node:test'),A=require('node:assert/strict'),{cargar,rng}=require('./cargar');
 const G=cargar(),{BICHO,TE,PN}=G,CL=Object.keys(G.CLASE);
 const heroe=(cl,l=40)=>{G.setRnd(rng(5));const S=G.claseNueva(cl);while(S.lvl<l)G.gainXp(S,G.need(S.lvl));S.pend=0;return S};
-const arma=cl=>Object.keys(G.ARMAC[cl]).find(k=>G.UNI[k]),conj=cl=>Object.keys(G.SETSD(cl)).find(k=>G.UNI[k]);
+const arma=cl=>Object.keys(G.ARMAC[cl]).find(k=>G.UNI[k]==='isla'),conj=cl=>Object.keys(G.SETSD(cl)).find(k=>G.UNI[k]==='isla');
 // Un claro sin nadie, con el luchador en el medio
 const claro=(S,tm)=>{const C=G.cuevaNueva(S,1,tm);C.mon=[];C.traps=[];C.R.forEach(r=>{r.done=true;r.live=false});C.h.hp=C.h.max=1e9;return C};
 const pone=(C,k,dx=1.6,dz=0)=>{const m=G.cuevaMon(C,k,C.h.x+dx,C.h.z+dz,0,false);m.st='va';m.max=m.hp=1e9;return m};
@@ -26,6 +26,6 @@ test('isla: cada arma única hace lo suyo en el tercer golpe',()=>{for(const cl 
  if(cl==='guerrero'){A.ok(v.ev.has('gong')&&v.ma>0);A.ok(v.mios.has('devuelto'))}if(cl==='mago')A.ok(v.mios.has('huevofrito')&&v.ar.has('fritura'));if(cl==='arquero')A.ok(v.mios.has('plumon'));if(cl==='nigromante')A.ok(v.si>0&&v.si<=3);if(cl==='asesina')A.ok(v.ar.has('picoteo'));A.ok(m.hp<m.max,cl)}});
 test('isla: el conjunto completo deja un huevo que estalla al rodar',()=>{for(const cl of CL){const S=heroe(cl),k=conj(cl);for(const s of['cabeza','torso','manos'])S.gear[s]={...G.mkItem(40,2,s,cl),k};A.ok(!G.hero(S).M.huevo);S.gear.pies={...G.mkItem(40,2,'pies',cl),k};const h=G.hero(S);A.equal(h.M.huevo,1);A.match(G.modTxt(h.M?{huevo:1}:{}),/huevo que explota/);
  const C=claro(S,G.BOVEDA),m=pone(C,'huevito',.9);let hu=0,es=0;corre(C,.05,{rueda:true},()=>{});hu=C.areas.filter(a=>a.k==='huevobomba').length;A.equal(hu,1,cl);corre(C,1.2,{},()=>{for(const e of C.ev)if(e.t==='estalla'&&e.k==='huevobomba')es++;C.ev=[]});A.equal(es,1);A.ok(m.hp<m.max)}});
-test('isla: Juanchala está fuera de la cadena y su llave abre la Bóveda',()=>{const S=heroe('asesina');S.pra.s=77;const C=G.praderaNueva(S),h=C.h,b=C.props.find(p=>p.bov);A.ok(b);C.cerca=b;A.deepEqual({...G.praderaUsa(S,C)},{boveda:true});A.ok(G.hisAbierta(S,7));A.equal(C.doors.find(d=>d.cap===7).shut,false);
+test('isla: Juanchala está fuera de la cadena y su llave abre la Bóveda',()=>{const S=heroe('asesina');S.pra.s=77;const C=G.praderaNueva(S),h=C.h,b=C.props.find(p=>p.bov);A.ok(b);C.cerca=b;A.deepEqual({...G.praderaUsa(S,C)},{boveda:'corral'});A.ok(G.hisAbierta(S,7));A.equal(C.doors.find(d=>d.cap===7).shut,false);
  const o=G.hisVence(S,C,7,h.x,h.z);A.ok(o.una&&o.llave&&o.esencia);A.equal(S.his.k,0);A.equal(S.his.v[7],1);A.ok(!G.hisVence(S,C,7,h.x,h.z).llave);S.his.k=7;A.ok(!G.hisGuia(S).includes('undefined'));A.equal(G.hisVence(S,C,7,h.x,h.z).llave,false);A.equal(S.his.k,7);A.ok(G.hisVuelta(S));
  const B=G.cuevaNueva(S,1,G.BOVEDA);A.equal(B.tema.id,'corral');A.ok(B.f>=38);A.ok(B.mon.some(m=>m.k==='gallinaoro'));A.equal(B.mon.filter(m=>BICHO[m.k].sub).length,B.subs);const cue=S.cue;G.cuevaCierra(S,B,'fin');A.equal(S.cue,cue);const V=G.praderaNueva(S,'boveda');A.ok(V.R[V.room].id==='boveda'&&Math.hypot(V.h.x-b.x,V.h.z-b.z)<14);A.equal(V.mundo.B,C.mundo.B);for(let d=1;d<9;d++)A.ok(!G.mazTema(d).fijo)});
