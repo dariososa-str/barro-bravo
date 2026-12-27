@@ -6,7 +6,8 @@
 - La arena por turnos y todo lo que dependía de ella: pisos, clanes, talentos, reliquias, brebajes, expediciones, retos, ascenso y modo 2D. Las partidas con clase cargan igual.
 
 ### Cambiado
-- El agua clara y el borde de la lava se pueden pisar: el agua frena un poco y la lava quema sin matar. Con alas se cruza todo, también lo hondo.
+- El agua clara y el borde de la lava se pueden pisar: el agua frena un poco y la lava quema sin matar. Con alas y 3 segundos sin pelear vuelas: 10% más de velocidad y cruzas todo, también lo hondo.
+- La mochila muestra aparte lo que llevas equipado, con tu figura y una casilla por lugar.
 - Unas 1.000 criaturas por mundo (antes 285): más campamentos y manadas sueltas. Cada criatura común deja un tercio de la experiencia en el mundo y la mitad en las cuevas, y menos monedas y objetos. Jefes, subjefes y encargos dan lo mismo.
 - La tecla M vuelve a abrir el mapa después de cerrarlo.
 - Misiones y logros nuevos, hechos para el mundo abierto. Los tótems vuelven a estar en el Campamento, Aventura.

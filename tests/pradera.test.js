@@ -35,7 +35,8 @@ test('agua: lo claro se pisa, lo hondo solo con alas y la lava quema sin matar',
   const c=busca(1),d=busca(2),l=busca(3),q=busca(4);A.ok(c&&l,'todo mundo tiene agua y lava claras');A.ok(!G.cuevaSolid(C,...c));A.ok(!G.cuevaMuro(C,...c));pon(c);A.equal(h.en,1);
   if(d){vio++;A.ok(G.cuevaSolid(C,...d));A.ok(!G.cuevaSolid(C,...d,true));A.ok(!G.cuevaMuro(C,...d))}
   pon(l);C.R.forEach(r=>r.m=null);for(let i=0;i<30*60;i++){C.mon=[];G.cuevaPaso(C,{},1/30)}A.ok(h.hp>=1&&h.hp<h.max*.2);A.equal(C.over,null);
-  h.f.gear={...h.f.gear,alas:{k:'hada'}};pon(q||l);const v=h.hp;for(let i=0;i<60;i++)G.cuevaPaso(C,{},1/30);A.ok(h.hp>=v);A.equal(h.en,0);
+  h.f.gear={...h.f.gear,alas:{k:'hada'}};C.R.forEach(r=>r.live=false);pon(l);A.ok(!h.vuela,'recién después de 3 segundos');for(let i=0;i<30*3.2;i++)G.cuevaPaso(C,{},1/30);A.ok(h.vuela);pon(q||l);const v=h.hp;for(let i=0;i<60;i++)G.cuevaPaso(C,{},1/30);A.ok(h.hp>=v);A.equal(h.en,0);
+  {G.cuevaPaso(C,{golpe:true},1/30);G.cuevaPaso(C,{},1/30);A.ok(!h.vuela,'pelear lo baja');h.paz=9;h.st='libre'}
   if(d){pon(d);const x=h.x;delete h.f.gear.alas;for(let i=0;i<30*40&&G.cuevaSolid(C,h.x,h.z);i++)G.cuevaPaso(C,{x:1},1/30);A.ok(!G.cuevaSolid(C,h.x,h.z),'sin alas sobre lo hondo se puede salir')}}
  A.ok(vio>=3);G.setRnd()});
 test('mundo: el agua no saltea ninguna puerta y hay muchas más criaturas',()=>{let n=0;for(let s=1;s<=20;s++){const[S,C]=nueva(s),V=Uint8Array.from(C.map,(x,i)=>x||C.agu[i]?1:0),E=X.ruta({...C,map:V},C.h.x,C.h.z);for(const r of C.R)if(r.cap||r.id==='secreto'||r.id==='cementerio')A.ok(E[Math.floor(r.z/CQ)*PN+Math.floor(r.x/CQ)]<0,`mundo ${s}: ${r.n}`);

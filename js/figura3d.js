@@ -253,6 +253,8 @@ function makeFigura3D(T) {
     if (e.lanza > 0 && !on) { const p = Math.min(1, e.lanza * 1.6); mz('torso', -.12, 0, 0, p); mz('brazoD', -2.45, 0, -.35, p); mz('anteD', -.3, 0, 0, p); mz('manoD', 2.4, 0, 0, p); mz('brazoI', -2.2, 0, .45, p); mz('anteI', -.35, 0, 0, p); mz('cabeza', -.2, 0, 0, p); }
     if (e.duele) { mz('torso', -.38, .2, 0, .8); mz('cabeza', .35, 0, 0, .8); }
     if (e.aire) { mz('piernaD', -1.1, 0, -.15, .9); mz('piernaI', -.3, 0, .15, .9); mz('pantD', 1.5, 0, 0, .9); mz('pantI', 1.1, 0, 0, .9); }
+    if (e.vuela && h.alas && h.alas.userData.D) { const u = h.alas.userData, w = .1 + Math.sin(t * (u.t === 'insecto' ? 34 : 9)) * .5; u.D.rotation.y = .28 + w; u.I.rotation.y = -.28 - w; }
+    if (e.vuela && !on) { const p = e.vuela; mz('torso', .42 * p, 0, 0); mz('cabeza', -.3 * p, 0, 0); mz('brazoD', .5 * p, 0, -.45); mz('brazoI', .5 * p, 0, .45); mz('piernaD', .5 * p, 0, -.06); mz('piernaI', .2 * p, 0, .06); mz('pantD', .55, 0, 0); mz('pantI', .85, 0, 0); }
     if (e.rueda) { for (const n of ['D', 'I']) { mz('pierna' + n, -1.9, 0, 0); mz('pant' + n, 2.1, 0, 0); mz('brazo' + n, -1.2, 0, n === 'D' ? .3 : -.3); mz('ante' + n, -1.7, 0, 0); } mz('torso', .75, 0, 0); mz('cabeza', .5, 0, 0); }
     if (e.caido) { const p = suave(e.caido, 0, .8); mz('brazoD', -.3, 0, -1.3, p); mz('brazoI', -.2, 0, 1.4, p); mz('piernaD', -.25, 0, -.25, p); mz('piernaI', .1, 0, .3, p); mz('pantD', .6, 0, 0, p); mz('torso', 0, .15, 0, p); mz('cabeza', 0, .5, 0, p); }
     // suaviza el paso entre poses

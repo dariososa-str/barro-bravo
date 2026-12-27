@@ -126,9 +126,13 @@ function cuevaFuria(C){const h=C.h;if(h.rage<100||h.st==='caido')return false;h.
 function cuevaDones(C,n=3){const l=Object.keys(DONES).filter(k=>!C.dones.includes(k)),o=[];while(o.length<Math.min(n,l.length)){const k=pick(l);if(!o.includes(k))o.push(k)}C.pick=o.length?o:null;if(o.length)emit(C,'elige')}
 function cuevaDon(C,k){if(!C.pick||!C.pick.includes(k))return false;C.pick=null;C.dones.push(k);if(k==='corazon'){const x=Math.round(C.h.max*.25);C.h.max+=x;C.h.hp+=x}return true}
 
-// El luchador con alas pasa por encima de todo. Sin alas, lo claro lo frena y la lava quema de a poco, sin llegar a matar.
-// Si se las quita sobre lo hondo, sigue en el aire hasta tocar suelo.
-function aguaPaso(C,dt){const h=C.h;if(!C.agu)return;h.al=!!(h.f.gear&&h.f.gear.alas)||!cuevaLibre(C,h.x,h.z,h.r);h.en=h.al||h.y>.1?0:aguaEn(C,h.x,h.z);if(!h.en){h.lat=0;return}
+// Con alas y VUELAT segundos sin pelear, el luchador vuela: va más rápido y pasa por encima de todo. Pelear lo baja.
+// A pie, lo claro lo frena y la lava quema de a poco, sin llegar a matar.
+// Si deja de volar sobre lo hondo, sigue en el aire hasta tocar suelo.
+const VUELAT=3,VUELAV=1.1;
+function aguaPaso(C,dt){const h=C.h;if(!C.agu)return;
+ const quieto=h.f.gear&&h.f.gear.alas&&!C.R.some(r=>r.live)&&h.st!=='golpe'&&h.st!=='caido'&&!(h.hurt>0)&&!(h.cast>0);h.paz=quieto?(h.paz||0)+dt:0;
+ const v=h.paz>=VUELAT;if(v!==!!h.vuela){h.vuela=v;emit(C,v?'vuela':'aterriza',{x:h.x,z:h.z})}h.al=v||!cuevaLibre(C,h.x,h.z,h.r);h.en=h.al||h.y>.1?0:aguaEn(C,h.x,h.z);if(!h.en){h.lat=0;return}
  h.lat=(h.lat||0)+dt;if(h.lat<.4)return;h.lat=0;if(h.en>2&&h.st!=='caido'){const n=Math.min(h.hp-1,Math.max(1,Math.round(h.max*.018)));if(n>0){h.hp-=n;emit(C,'lava',{x:h.x,z:h.z,n})}}else if(h.mov||h.st==='rueda')emit(C,'chapoteo',{x:h.x,z:h.z})}
 // in: {x,z: dirección de movimiento, aim: ángulo o null, golpe, rueda, caldo, furia, hab: clave}
 function cuevaPaso(C,I,dt){
@@ -136,7 +140,7 @@ function cuevaPaso(C,I,dt){
  for(const k of['inv','hurt','buff','red','slow'])h[k]=Math.max(0,(h[k]||0)-dt);for(const k in h.cd)h.cd[k]=Math.max(0,h.cd[k]-dt);
  aguaPaso(C,dt);h.air=Math.min(h.airM,h.air+dt*(don(C,'viento')?.95:.65)*(1+F.M.air));h.rage=Math.min(100,h.rage);
  let mx=I.x||0,mz=I.z||0;const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}const mov=ml>.15;
- const sp=(4.7+Math.min(1.1,F.spd/(F.spd+60)*1.6))*(don(C,'viento')?1.18:1)*(h.slow>0?.55:1)*(h.en?AGUAV:1)*(1+F.M.vel+(h.oculto>0?.25:0));
+ const sp=(4.7+Math.min(1.1,F.spd/(F.spd+60)*1.6))*(don(C,'viento')?1.18:1)*(h.slow>0?.55:1)*(h.en?AGUAV:1)*(h.vuela?VUELAV:1)*(1+F.M.vel+(h.oculto>0?.25:0));
  clasePaso(C,dt);if(I.hab)claseHabil(C,I.hab,I);if(I.furia)cuevaFuria(C);
  if(I.caldo&&h.caldo>0&&h.hp<h.max){h.caldo--;cuevaCura(C,h.max*.4);emit(C,'caldo')}
  // rodar corta cualquier golpe: la respuesta siempre está disponible si queda aliento

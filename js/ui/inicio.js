@@ -10,6 +10,7 @@ const DATA={
  eq:i=>{const t=bagOf(i);if(t){wear(S,t);snd(500,.1);award();refresh()}},
  wearnow:(i,b)=>{const t=bagOf(i);if(t)wear(S,t);snd(500,.1);save();view();if(b.dataset.stay){b.disabled=true;b.textContent='Puesto'}else hideBox()},
  alave:k=>{alVe=k;yaw=2.75;spin=false;view();document.querySelector('main').scrollTop=0},alahaz:k=>{if(!alaCerca(CU)||!alaFabrica(S,k))return;alVe=k;[392,523,659,784,1046].forEach((x,i)=>setTimeout(()=>snd(x,.5,'triangle',.1,x),i*110));cheer(.4);toast(`¡Tejiste ${ALA[k][0]}! Ya las llevas puestas.`);praMarcas(S,CU);award();refresh()},alapon:k=>{if(alaPone(S,k)){snd(500,.1);refresh()}},
+ slot:s=>{filt=filt===s?'':s;view()},
  off:s=>{if(s==='alas'){alaPone(S,null);return refresh()}if(S.bag.length>=S.cap)return toast('La mochila está llena.');if(S.gear[s]){S.bag.push(S.gear[s]);delete S.gear[s];refresh()}},
  up:s=>{const t=S.gear[s];if(t&&canUp(S,t)){S.gold-=upCost(t);t.l++;snd(300,.15,'square',.08,900);refresh()}},
  sell:i=>{const t=bagOf(i);if(!t||t.f)return;const go=()=>{coins(S,isell(t));S.bag.splice(S.bag.indexOf(t),1);snd(900,.08);refresh()};t.r>3?ask(`¿Vender ${iname(t)}?`,`Es legendario. Recibes ${fmt(isell(t))} monedas.`,'Vender',go):go()},
