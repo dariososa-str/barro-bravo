@@ -53,7 +53,7 @@ Prueban las reglas y el guardado, y un bot juega cuevas y viajes completos con c
 | `js/mazmorra.js`, `mazmorra3d.js` | Mazmorras: forma, temas, jefes y su aspecto |
 | `js/cueva.js`, `cueva3d.js`, `ui/cueva.js` | Cueva Honda: reglas y mapas, escena 3D, controles y marcador |
 | `js/persistencia.js` | Guardado y códigos |
-| `js/taller3d.js`, `musica.js`, `js/ui/` | Piezas 3D, música, pantallas y botones |
+| `js/taller3d.js`, `musica.js`, `sonidos.js`, `js/ui/` | Piezas 3D, música, pantallas y botones |
 | `tests/` | Pruebas, bot y galería de figuras |
 
 Las reglas no tocan la pantalla, así que se prueban sin navegador. Para guardar un dato nuevo, agrégalo en `newState` y en `clean`.

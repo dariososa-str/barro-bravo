@@ -51,8 +51,8 @@ addEventListener('keydown',e=>{if(!CU||!CU.campo||clMenu||e.repeat||e.ctrlKey||e
 $('cumap').addEventListener('click',()=>{if(CU&&CU.campo&&$('modal').hidden)praderaMapaGrande()});
 function praderaCuadro(raw,quiet){prT+=raw;if(prT<400)return;prT=0;cuMapa();const C=CU;if(quiet||C.over||C.pelea||C.h.st==='golpe')return;if(C.loot.gold||C.loot.xp||C.loot.items.length){if(!C.drops.length)praderaGuarda()}if(S.pend&&!C.mon.some(m=>m.hp>0&&!['duerme','vuelve'].includes(m.st))){cuK={};cuM.down=false;levelUp()}}
 Object.assign(CUEV,{
- alerta:()=>{snd(200,.25,'square',.07,320);const l=[...new Set(CU.mon.filter(m=>m.room===CU.room&&CUTIP[m.k]&&!S.tip['c'+m.k]).map(m=>m.k))][0];if(l&&l!=='golem'){S.tip['c'+l]=1;cuAviso(BICHO[l].n,CUTIP[l],4600)}cuMapa()},
- chapoteo:e=>{CV3.burst(e.x,e.z,['#bfeef5','#7fd0dc'],5,2.2,.1,.07);noise(1100,.1,.07)},lava:e=>{cuSay(e.x,e.z,'-'+fmt(e.n),'#ff9d4a',18,1.6);CV3.burst(e.x,e.z,['#ff7a1f','#ffd447'],5,2.8,.1);noise(700,.18,.1)},
+ alerta:()=>{son('alerta');const l=[...new Set(CU.mon.filter(m=>m.room===CU.room&&CUTIP[m.k]&&!S.tip['c'+m.k]).map(m=>m.k))][0];if(l&&l!=='golem'){S.tip['c'+l]=1;cuAviso(BICHO[l].n,CUTIP[l],4600)}cuMapa()},
+ chapoteo:e=>{CV3.burst(e.x,e.z,['#bfeef5','#7fd0dc'],5,2.2,.1,.07);son('chapoteo')},lava:e=>{cuSay(e.x,e.z,'-'+fmt(e.n),'#ff9d4a',18,1.6);CV3.burst(e.x,e.z,['#ff7a1f','#ffd447'],5,2.8,.1);son('quema')},
  calma:e=>{if(e.jefe&&MU)MU.boss(false)},ocupado:e=>cuAviso('Todavía hay monstruos',`Despeja primero: ${e.n}.`,2600),
  encargo:e=>{const k=e.id,E=ENCARGO[k];if(e.n>=E.g){cuAviso(E.n,`Vuelve con ${GENTE[E.de].n.split(',')[0]} para cobrar.`,3800);[523,784].forEach((x,i)=>setTimeout(()=>snd(x,.2,'triangle',.1,x),i*110))}cuMapa()},
  piedra:e=>{CV3.wave(e.x,e.z,4,'#7fffd4');CV3.light(e.x,e.z,'#7fffd4',5);CV3.burst(e.x,e.z,'#7fffd4',20,4,1.4);cuAviso('Una piedra despierta',e.n<3?`Llevas ${e.n} de 3.`:'',3000);[262,392,587].forEach((x,i)=>setTimeout(()=>snd(x,.6,'sine',.13,x),i*160));save()},

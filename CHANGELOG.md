@@ -6,6 +6,7 @@
 - La arena por turnos y todo lo que dependía de ella: pisos, clanes, talentos, reliquias, brebajes, expediciones, retos, ascenso y modo 2D. Las partidas con clase cargan igual.
 
 ### Agregado
+- Sonidos nuevos: cada arma, hechizo y elemento suena distinto, las criaturas se quejan y caen con voz propia, los jefes rugen, y cada bioma tiene su ambiente. Se oyen según la distancia y el lado.
 - Un personaje por clase: cada uno guarda su nivel, equipo, monedas y mundo. Se cambia desde Campamento, en Personaje o en Partida.
 
 ### Cambiado
