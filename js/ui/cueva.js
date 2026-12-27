@@ -1,14 +1,14 @@
 'use strict';
 // Cueva Honda: controles (teclado, ratón y táctil), marcador, mapa y avisos. Las reglas están en cueva.js.
-let CU=null,CV3=null,cuK={},cuM={x:0,y:0,on:false,down:false,used:false},cuT=null,cuTap={},cuHit=0,cuAcc=0,cuPause=false,cuTxt=[],cuMsg=0,cuProf=null;
+let CU=null,CV3=null,cuK={},cuM={x:0,y:0,on:false,down:false,used:false},cuT=null,cuTap={},cuHit=0,cuHitT=0,cuPause=false,cuTxt=[],cuMsg=0,cuProf=null;
 const cuTouch=matchMedia('(pointer:coarse)').matches;
 const CUTIP=Object.fromEntries(Object.keys(BICHO).map(k=>[k,BICHO[k].t]));
 const mazTxt=d=>`<p><b>${mazTema(d).n}.</b> Aquí manda ${BICHO[mazTema(d).jefe].n}.</p>`;
 function cuevaAbre(){
  if(CU)return;if(S.pend)return levelUp();if(!clase3D())return;if(!CV3)CV3=makeCueva3D(D3.kit);save();cuEntra(cuevaNueva(S,cuProf||cueMax(S)));cuAviso(CU.tema.n,`Profundidad ${CU.d}. Vence a los dos guardianes para juntar la llave.`,4200)}
 // Pasa la pantalla al modo acción, para la cueva o la Pradera
-function cuEntra(C){CU=C;cuK={};cuTap={};cuTxt=[];cuPause=false;cuHit=0;cuAcc=0;cuM.down=false;cuM.used=false;cuT=null;hideBox();music();
- $('cue').hidden=false;CV3.calidad(CALQ[calNivel]);size();CV3.build(CU);cuBotones();cuHud(true);cuMapa();if(document.activeElement)document.activeElement.blur()}
+function cuEntra(C){CU=C;cuK={};cuTap={};cuTxt=[];cuPause=false;cuHit=0;cuM.down=false;cuM.used=false;cuT=null;hideBox();music();
+ $('cue').hidden=false;CV3.calidad(CALQ[calNivel]);CV3.lejania(S.cam/100);size();CV3.build(CU);cuBotones();cuHud(true);cuMapa();if(document.activeElement)document.activeElement.blur()}
 function cuevaSale(why){
  const C=CU;if(!C)return;const o=cuevaCierra(S,C,why);CU=null;cuPause=false;$('cue').hidden=true;if(MU)MU.boss(false);save();
  const min=Math.floor(o.t/60),seg=String(Math.floor(o.t%60)).padStart(2,'0');
@@ -47,12 +47,14 @@ $('cumap').addEventListener('click',()=>{if(CU&&!CU.campo&&$('modal').hidden)cue
 
 // ---------- Sucesos: sonido, partículas y textos ----------
 const SANGRE=Object.fromEntries(Object.keys(BICHO).map(k=>[k,BICHO[k].col]));
+// Freno breve en los golpes que importan. No se repite enseguida: seguidos se sentían como tirones
+const cuFrena=ms=>{const t=performance.now();if(t-cuHitT>900){cuHitT=t;cuHit=Math.max(cuHit,ms)}};
 const CUEV={
  zas:e=>noise(e.pesado?700:1500,.12,.14,'bandpass'),
- golpe:e=>{if(e.cr)track(S,'crit');const m=CU.mon.find(m=>m.i===e.i);cuSay(e.x,e.z,e.block?`${fmt(e.n)} ¡Tac!`:fmt(e.n)+(e.cr?'!':''),e.block?'#b8d6dd':e.cr?'#ffd447':'#fff',e.cr?34:23,e.h);CV3.burst(e.x,e.z,e.block?'#d9e6dc':m?SANGRE[m.k]:'#fff',e.cr?12:6,e.cr?5:3.4);if(!e.fijo){thud(e.cr?1.3:1,e.cr);CV3.shake(e.cr?.3:.12);cuHit=Math.max(cuHit,e.cr?75:32)}},
+ golpe:e=>{if(e.cr)track(S,'crit');const m=CU.mon.find(m=>m.i===e.i);cuSay(e.x,e.z,e.block?`${fmt(e.n)} ¡Tac!`:fmt(e.n)+(e.cr?'!':''),e.block?'#b8d6dd':e.cr?'#ffd447':'#fff',e.cr?34:23,e.h);CV3.burst(e.x,e.z,e.block?'#d9e6dc':m?SANGRE[m.k]:'#fff',e.cr?12:6,e.cr?5:3.4);if(!e.fijo){thud(e.cr?1.3:1,e.cr);CV3.shake(e.cr?.2:.05);if(e.cr)cuFrena(45)}},
  quema:e=>{cuSay(e.x,e.z,fmt(e.n),'#ff9d4a',17);CV3.burst(e.x,e.z,['#ff7a1f','#ffd447'],3,2.4)},
  muere:e=>{if('big'in e){track(S,'mata');if(e.eli)track(S,'elite');if(BICHO[e.k].boss||BICHO[e.k].sub)track(S,'jefe')}CV3.burst(e.x,e.z,SANGRE[e.k],e.big?46:18,e.big?8:5.5,.7,e.big?.17:.11);CV3.wave(e.x,e.z,e.big?4:1.6,'#ffe2b8');noise(e.big?160:380,e.big?.7:.22,.45);snd(e.big?90:240,.2,'square',.07,60);CV3.shake(e.big?.7:.16)},
- duele:e=>{CU.ult=(CU.mon.filter(m=>m.hp>0).sort((a,b)=>near(a,CU.h)-near(b,CU.h))[0]||{}).k;cuSay(e.x,e.z,'-'+fmt(e.n),'#ff6b8a',30,2);CV3.burst(e.x,e.z,'#e0244f',9);CV3.shake(.45);thud(1.3,1);cuHit=Math.max(cuHit,60);const f=$('cuflash');f.style.animation='none';f.offsetWidth;f.style.animation='cudolor .4s';if(navigator.vibrate&&cuTouch)navigator.vibrate(40)},
+ duele:e=>{CU.ult=(CU.mon.filter(m=>m.hp>0).sort((a,b)=>near(a,CU.h)-near(b,CU.h))[0]||{}).k;cuSay(e.x,e.z,'-'+fmt(e.n),'#ff6b8a',30,2);CV3.burst(e.x,e.z,'#e0244f',9);CV3.shake(.45);thud(1.3,1);cuFrena(45);const f=$('cuflash');f.style.animation='none';f.offsetWidth;f.style.animation='cudolor .4s';if(navigator.vibrate&&cuTouch)navigator.vibrate(40)},
  cura:e=>{if(e.n>=CU.h.max*.03)cuSay(e.x,e.z,'+'+fmt(e.n),'#8ff0a4',22,2)},caldo:()=>{snd(500,.25,'sine',.12,900);CV3.wave(CU.h.x,CU.h.z,1.8,'#8ff0a4')},
  esquiva:e=>cuSay(e.x,e.z,'Esquiva','#bfe6ff',22,2),chispa:e=>{cuSay(e.x,e.z,'¡De pie!','#ffd447',34,2);CV3.wave(e.x,e.z,4,'#ffd447')},
  rueda:e=>{noise(420,.2,.22);CV3.burst(e.x,e.z,'#c9a27a',5,2.6,.1)},furia:e=>{CV3.wave(e.x,e.z,5.4,'#ff3d86');CV3.light(e.x,e.z,'#ff3d86',5);CV3.shake(.8);snd(110,.7,'sawtooth',.16,300);noise(200,.8,.5);track(S,'ulti')},
@@ -77,7 +79,8 @@ function cuEntrada(){const k=cuK,I={x:(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?
  if(cuT){I.x=cuT.x;I.z=cuT.z}if(cuM.mv){const[x,z]=CV3.ground(cuM.x,cuM.y);I.pun={x,z}}if(cuM.used&&cuM.down){const[x,z]=CV3.ground(cuM.x,cuM.y);I.aim=Math.atan2(x-CU.h.x,z-CU.h.z)}return I}
 function cuevaCuadro(now,raw){
  const C=CU,quiet=cuPause||!!C.pick||document.hidden||C.campo&&!$('modal').hidden;let dt=0;if(!quiet){let k=1;if(cuHit>0){cuHit-=raw;k=C.R[C.room].k==='jefe'&&cuHit>120?.25:.12}dt=raw/1000*k;if(calm)dt=raw/1000;
-  cuAcc=Math.min(.1,cuAcc+dt);while(cuAcc>=1/90&&!C.over&&!C.pick){const s=Math.min(cuAcc,1/60);C.campo?praderaPaso(S,C,cuEntrada(),s):cuevaPaso(C,cuEntrada(),s);cuAcc-=s;for(const q in cuTap)if(q!=='gol')delete cuTap[q]}}
+  // el paso cubre justo lo que duró el cuadro: con pasos fijos sobraban restos y el movimiento iba a saltitos
+  const n=Math.ceil(dt*60-.1)||1,s=dt/n;for(let i=0;i<n&&dt>0&&!C.over&&!C.pick;i++){C.campo?praderaPaso(S,C,cuEntrada(),s):cuevaPaso(C,cuEntrada(),s);for(const q in cuTap)if(q!=='gol')delete cuTap[q]}}
  const ev=C.ev;C.ev=[];for(const e of ev)if(CUEV[e.t])CUEV[e.t](e);if(C.campo)praderaCuadro(raw,quiet);if(CU!==C)return;
  const room=C.room;if(room!==C.vr||!C.campo&&(C.tmap=(C.tmap||0)+1)>18){C.vr=room;C.tmap=0;cuMapa()}
  CV3.frame(C,{raw,dt,now,calm});cuHud();
@@ -86,7 +89,7 @@ function cuevaCuadro(now,raw){
  // barritas de vida de los heridos
  for(const m of C.mon)if(m.hp>0&&m.hp<m.max&&!BICHO[m.k].big&&!m.eli&&m.st!=='bajo'){const[a,b]=CV3.project(m.x,CV3.alto(m.k)+.25+(m.y||0),m.z),l=44*z;cx.fillStyle='#1a0f1c';cx.fillRect(a*w-l/2-2,b*h-2,l+4,8*z);cx.fillStyle='#ff5a7a';cx.fillRect(a*w-l/2,b*h,l*m.hp/m.max,8*z-4)}
  // los élites llevan su nombre, sus poderes y una barra más larga
- for(const m of C.mon)if(m.hp>0&&m.eli&&!['bajo','duerme'].includes(m.st)&&near(m,C.h)<21){const[a,b]=CV3.project(m.x,CV3.alto(m.k)*(m.tam||1)+.35+(m.y||0),m.z),l=84*z,x=a*w,y=b*h;cx.fillStyle='#1a0f1c';cx.fillRect(x-l/2-2,y-2,l+4,10*z);cx.fillStyle='#ffb02e';cx.fillRect(x-l/2,y,l*m.hp/m.max,10*z-4);cx.lineWidth=4*z;cx.strokeStyle='#1a0f1c';cx.font=`${14*z}px "Lilita One",sans-serif`;const t=m.eli.map(k=>ELITE[k].n),an=t.map(q=>cx.measureText(q).width),se=7*z;let u=x-(an.reduce((p,q)=>p+q,0)+se*(t.length-1))/2;cx.textAlign='left';t.forEach((q,i)=>{cx.strokeText(q,u,y-7*z);cx.fillStyle=ELITE[m.eli[i]].c;cx.fillText(q,u,y-7*z);u+=an[i]+se});cx.textAlign='center'}
+ for(const m of C.mon)if(m.hp>0&&m.eli&&!['bajo','duerme'].includes(m.st)&&near(m,C.h)<21*D3.kit.zum){const[a,b]=CV3.project(m.x,CV3.alto(m.k)*(m.tam||1)+.35+(m.y||0),m.z),l=84*z,x=a*w,y=b*h;cx.fillStyle='#1a0f1c';cx.fillRect(x-l/2-2,y-2,l+4,10*z);cx.fillStyle='#ffb02e';cx.fillRect(x-l/2,y,l*m.hp/m.max,10*z-4);cx.lineWidth=4*z;cx.strokeStyle='#1a0f1c';cx.font=`${14*z}px "Lilita One",sans-serif`;const t=m.eli.map(k=>ELITE[k].n),an=t.map(q=>cx.measureText(q).width),se=7*z;let u=x-(an.reduce((p,q)=>p+q,0)+se*(t.length-1))/2;cx.textAlign='left';t.forEach((q,i)=>{cx.strokeText(q,u,y-7*z);cx.fillStyle=ELITE[m.eli[i]].c;cx.fillText(q,u,y-7*z);u+=an[i]+se});cx.textAlign='center'}
  calCuadro()}
 
 // ---------- Entradas ----------
@@ -101,4 +104,5 @@ $('cue').addEventListener('pointerdown',e=>{if(!CU)return;const b=e.target.close
  if(e.pointerType==='mouse'){if(e.button===0){cuPos(e);cuM.down=cuM.used=true}else if(e.button===2)cuTap.rueda=true}else if(!cuT){cuT={id:e.pointerId,ox:e.clientX,oy:e.clientY,x:0,z:0};const s=$('custick');s.hidden=false;s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.firstChild.style.transform=''}});
 addEventListener('pointermove',e=>{if(!CU)return;if(e.pointerType==='mouse'){cuPos(e);cuM.mv=true}else if(cuT&&e.pointerId===cuT.id){let x=e.clientX-cuT.ox,y=e.clientY-cuT.oy;const l=Math.hypot(x,y),m=46;if(l>m){x*=m/l;y*=m/l}cuT.x=x/m;cuT.z=y/m;$('custick').firstChild.style.transform=`translate(${x}px,${y}px)`}});
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(e.pointerType==='mouse')cuM.down=false;delete cuTap.gol;if(cuT&&e.pointerId===cuT.id){cuT=null;$('custick').hidden=true}});
+$('cue').addEventListener('wheel',e=>{if(CU&&$('modal').hidden&&!e.ctrlKey)camPon(S.cam+Math.sign(e.deltaY)*5)},{passive:true});
 $('cue').addEventListener('contextmenu',e=>e.preventDefault());

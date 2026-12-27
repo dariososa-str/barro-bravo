@@ -18,7 +18,7 @@ JavaScript sin compilar: scripts clásicos con `'use strict'` que comparten ámb
 - `js/clases.js`: reglas de clase. Tablas `CLASE`, `HECH` (hechizos), `PASIVA`, `ARMAC`, `CONJ`, `ALA`. `claseNueva`, `heroeClase`, `claseGolpe`, `claseHabil`, `clasePaso`. Lo propio vive en `C.mios` (tiros), `C.areas` y `C.siervos`. `S.cl` solo es null antes de elegir personaje.
 - `js/clases3d.js`: el luchador, efectos de hechizos, iconos de objetos y retratos.
 - `js/ui/clases.js`: elegir clase, campamento (paneles sobre el juego, tecla C), sonidos de hechizos y **arranque**.
-- `js/ui/calidad.js`: niveles de calidad (`CALQ`), ajuste automático (`calCuadro`) y prueba de rendimiento. `CV3.calidad(nivel)` reparte los valores a `pradera3d.js` y `clases3d.js`. `S.cal`: 0 automática.
+- `js/ui/calidad.js`: niveles de calidad (`CALQ`), ajuste automático (`calCuadro`) y prueba de rendimiento. `CV3.calidad(nivel)` reparte los valores a `pradera3d.js` y `clases3d.js`. `S.cal`: 0 automática. `S.cam` (60 a 130) es la distancia de cámara; llega como `kit.zum` y escala cuánto mundo se arma y dibuja. Para no dar tirones, las figuras se arman al entrar (`prepara` en `cueva3d.js`) y el paso de la simulación dura justo lo que el cuadro.
 - `js/ui/cueva.js`: controles, marcador, `CUEV` (reacción a sucesos), `cuevaCuadro`. `js/ui/pradera.js`: charlas, tienda, mapa.
 - `js/persistencia.js`: `clean()` es la lista blanca del guardado: todo campo nuevo va ahí y en `newState`. Las pruebas comprueban que carga una partida de cuando había arena.
 - `js/combate.js`: `fighter` (números del luchador; lo llama `heroeClase`), `mit` (defensa), `petF` y `REFN`, la vida, el ataque y la defensa de referencia por nivel: ahí se ajusta la dificultad general.

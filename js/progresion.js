@@ -5,7 +5,7 @@ const need=l=>18+l*15;
 // Partida sin personaje: claseNueva (clases.js) la completa.
 function newState(){return{v:SAVEV,cl:null,name:'',lvl:1,xp:0,gold:60,pend:0,str:6,agi:6,vit:6,spd:6,hz:{},pas:{},
   gear:{},bag:[],shop:[],cap:24,asell:-1,leg:[],pets:{},pet:null,eggs:0,bones:0,tot:{},cue:0,pra:praNueva(),his:hisNueva(),ala:{},bes:{},rec:{},
-  mis:[],ach:[],st:{},tip:{},at:0,mute:false,music:true,vm:55,vs:80,cal:0}}
+  mis:[],ach:[],st:{},tip:{},at:0,mute:false,music:true,vm:55,vs:80,cal:0,cam:100}}
 const hero=S=>heroeClase(S);
 // ---------- Subir de nivel ----------
 function gainXp(S,n){n=Math.round(safe(n)*(1+tot(S,'sabio')));S.xp=safe(S.xp+n);let ups=0;while(S.xp>=need(S.lvl)&&S.lvl<FLOORMAX){S.xp-=need(S.lvl);S.lvl++;S.pend++;ups++;for(const k in STAT)S[k]++;claseAprende(S)}if(ups)stock(S);return{n,ups}}

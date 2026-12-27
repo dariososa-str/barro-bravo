@@ -56,6 +56,7 @@ function makeTaller3D(gl) {
   const memo = {};
   function petIcon(cv, k) { let c = memo[k]; if (!c) { c = document.createElement('canvas'); shot(c, buildPet(k), .85); if (gl.width >= 192) memo[k] = c; } cv.width = cv.height = 192; cv.getContext('2d').drawImage(c, 0, 0); }
   let aspect = 2; const size = (w, h) => { R.setSize(w, h, false); aspect = w / h; };
-  const kit = { T, R, gl, C, mat, mesh, geo, sp, cy, co, bx, to, la, rod, tube, rot, at, G, tint, paint, bump, glowTex, buildPet, aspect: () => aspect };
+  // zum: distancia de la cámara elegida (1 es la normal). De ahí sale cuánto mundo se arma y se dibuja
+  const kit = { T, R, gl, C, mat, mesh, geo, sp, cy, co, bx, to, la, rod, tube, rot, at, G, tint, paint, bump, glowTex, buildPet, aspect: () => aspect, zum: 1 };
   return { kit, petIcon, size };
 }

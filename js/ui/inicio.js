@@ -31,5 +31,5 @@ const IDS={
  copy:()=>{const c=encode(S);$('code').value=c;$('code').select();navigator.clipboard.writeText(c).then(()=>note('Código copiado.'),()=>note('Selecciona el código y cópialo a mano.'))}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.id&&IDS[b.id])return IDS[b.id]();for(const k in b.dataset)if(DATA[k]&&k!=='stay')return DATA[k](b.dataset[k],b)});
 document.addEventListener('change',e=>{const i=e.target.id;if(i==='sort')sortK=e.target.value;else if(i==='filt')filt=e.target.value;else if(i==='asell'){S.asell=+e.target.value;save()}else if(i==='nm'){S.name=e.target.value.trim().slice(0,16)||CLASE[S.cl].n;e.target.blur();return refresh()}else return;view()});
-document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.vol;if(k){S[k]=+e.target.value;vol();save();if(k==='vs')thud(1)}});
+document.addEventListener('input',e=>{if('cam'in e.target.dataset)return camPon(+e.target.value);const k=e.target.dataset&&e.target.dataset.vol;if(k){S[k]=+e.target.value;vol();save();if(k==='vs')thud(1)}});
 let grab=null;document.addEventListener('pointerdown',e=>{if(e.target.id==='hero'){grab=e.clientX;spin=false}});addEventListener('pointermove',e=>{if(grab!==null){yaw+=(e.clientX-grab)/90;grab=e.clientX}});for(const t of['pointerup','pointercancel'])addEventListener(t,()=>grab=null);
