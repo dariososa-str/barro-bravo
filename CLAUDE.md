@@ -8,6 +8,7 @@ JavaScript sin compilar: scripts clásicos con `'use strict'` que comparten ámb
 - `js/cueva.js`: simulación en tiempo real. `cuevaBase` (estado), `cuevaMapa`/`cuevaNueva` (mazmorra procedural), `cuevaPaso(C, entrada, dt)`, `cuevaIA`, `cuevaPega`, `cuevaDuele`. Tablas `BICHO`, `DONES`. Deja sucesos en `C.ev`.
 - `js/pradera.js`: mundo abierto sobre la misma simulación (`C.campo`). `praTerreno` (mapa fijo, 58x58), `LUGAR`, `GENTE`, `ENCARGO`, `praderaPaso`. Guarda en `S.pra`.
 - `js/cueva3d.js`: escena, cámara, partículas y poses de monstruos. `js/pradera3d.js`: terreno, gente, fauna, día y noche. Ambos usan el `kit` de piezas de `js/arena3d.js` (`buildFighter`, `poseFighter`, `mat`, `G`...).
+- `js/figura3d.js`: estilo nuevo (personas, armas, alas, criaturas). Todavía no está conectado al juego. `Pieza` junta formas en una malla por hueso.
 - `js/ui/cueva.js`: controles, marcador, `CUEV` (reacción a sucesos), `cuevaCuadro`. `js/ui/pradera.js`: charlas, tienda, mapa.
 - `js/persistencia.js`: `clean()` es la lista blanca del guardado: todo campo nuevo va ahí, en `newState` y en `KEEP`.
 - Arena por turnos: `combate.js`, `expedicion.js`, `ui/arena.js`, `ui/pelea.js`. `hero`, `enemy` y `fighter` viven en `combate.js` y la acción los usa.
