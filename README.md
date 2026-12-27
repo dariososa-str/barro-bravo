@@ -30,7 +30,7 @@ La partida se guarda en el navegador. Para llevarla a otra PC: **Partida**, **Co
 ## Características
 
 - **La Pradera Vieja.** Mundo abierto: aldea, encargos, campamentos de monstruos, secretos, siete jefes en cadena (cada uno da la llave del siguiente), seis subjefes, élites con poderes, 16 alas que se fabrican con un libro de recetas y 40 clases de criaturas repartidas en seis biomas, con bestiario y recursos por zona. Lo que descubres queda guardado.
-- **La Cueva Honda.** Mazmorra de acción en tiempo real: exploras a pie, peleas contra monstruos, buscas la llave y enfrentas a un jefe gigante. El mapa cambia en cada entrada.
+- **La Cueva Honda.** Mazmorra de acción en tiempo real: exploras a pie, peleas contra monstruos, vences a dos guardianes para juntar la llave y enfrentas al jefe. Hay cuatro temas (gruta, cripta, cuarzo y fragua) y cada entrada es un mapa distinto de 25 a 30 zonas.
 - **Combate con respuestas.** Los rivales anuncian golpes pesados, ráfagas y conjuros. Te cubres, ruedas o interrumpes gastando aliento. También puedes dejarlo en automático.
 - **6 reacciones** entre estados y tipos de golpe: estallido, quiebre, nube tóxica y más.
 - **4 clanes con 36 talentos**, combinables hasta el tercer escalón.
@@ -41,7 +41,7 @@ La partida se guarda en el navegador. Para llevarla a otra PC: **Partida**, **Co
 - **Ascenso:** ciclos nuevos con ascuas, mejoras permanentes y juramentos que suben la dificultad.
 - Misiones, logros, torneo, desafío diario, tótems, reliquias y maestría de armas.
 
-Teclado en la cueva: WASD o flechas para moverse, clic o J pega, Espacio rueda, 1 a 4 habilidades, F furia, Q caldo, Escape pausa. En la Pradera, E habla y usa.
+Teclado en la cueva: WASD o flechas para moverse, clic o J pega, Espacio rueda, 1 a 4 habilidades, F furia, Q caldo, Escape pausa. M abre el mapa. En la Pradera, E habla y usa.
 
 Controles: WASD para moverse, clic para atacar hacia el mouse, 1 a 6 hechizos, Espacio rueda, Q caldo, F furia, E hablar, C campamento, Escape pausa.
 
@@ -63,6 +63,7 @@ npm run balance   # compara clanes y estilos de juego
 | `js/objetos.js`, `economia.js` | Objetos, forja, monedas, cofres, mascotas |
 | `js/progresion.js`, `expedicion.js` | Niveles, talentos, equipo recomendado, ascenso, viajes |
 | `js/pradera.js`, `pradera3d.js`, `ui/pradera.js` | La Pradera: mapa y encargos, escena 3D, charlas y mapa |
+| `js/mazmorra.js`, `mazmorra3d.js` | Mazmorras: forma, temas, jefes y su aspecto |
 | `js/cueva.js`, `cueva3d.js`, `ui/cueva.js` | Cueva Honda: reglas y mapas, escena 3D, controles y marcador |
 | `js/persistencia.js` | Guardado, códigos y migraciones por versión |
 | `js/arena3d.js`, `musica.js`, `js/ui/` | 3D, música, pantallas y botones |

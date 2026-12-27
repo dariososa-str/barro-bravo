@@ -4,13 +4,24 @@ const G=cargar(),X=require('./explorador')(G,rng(99));
 const nueva=(seed,d=1,f)=>{G.setRnd(rng(seed));const S=G.newState();S.cue=50;if(f)f(S);return[S,G.cuevaNueva(S,d)]};
 const quieto=(C,t,I={})=>{for(let i=0;i<t*60;i++)G.cuevaPaso(C,I,1/60)};
 
-test('cueva: 300 mapas conectados, con llave, jefe y secreto, y nadie nace en la roca',()=>{
- for(let s=1;s<=300;s++){const[,C]=nueva(s),n=k=>C.R.filter(r=>r.k===k).length;
-  A.equal(C.R.length,11);A.deepEqual(['inicio','jefe','llave','secreto'].map(n),[1,1,1,1]);
-  const D=X.ruta(C,C.h.x,C.h.z,true),en=o=>D[Math.floor(o.z/G.CQ)*G.CN+Math.floor(o.x/G.CQ)];
-  for(const r of C.R)A.ok(en(r)>=0,`mapa ${s}: sala ${r.k} aislada`);for(const o of[...C.mon,...C.props])A.ok(en(o)>=0,`mapa ${s}: ${o.k} en la roca`);
-  // la llave se alcanza sin pasar por la puerta del jefe ni por el secreto
-  const E=X.ruta(C,C.h.x,C.h.z),L=C.R.find(r=>r.k==='llave'),J=C.R.find(r=>r.k==='jefe');A.ok(E[L.ty*G.CN+L.tx]>=0);A.ok(E[J.ty*G.CN+J.tx]<0,`mapa ${s}: jefe sin puerta`)}G.setRnd()});
+test('cueva: 200 mazmorras conectadas, de 25 a 30 zonas, y nadie nace en la roca',()=>{
+ for(let s=1;s<=200;s++){const[,C]=nueva(s,1+s%4),n=k=>C.R.filter(r=>r.k===k).length,m=`mapa ${s}`;
+  A.ok(C.R.length>=25&&C.R.length<=30,`${m}: ${C.R.length} zonas`);A.deepEqual(['inicio','jefe','sub'].map(n),[1,1,2]);A.ok(n('secreto')>=1&&n('fuente')>=1&&n('santuario')>=1&&n('tesoro')>=1,m);
+  const D=X.ruta(C,C.h.x,C.h.z,true),cel=o=>Math.floor(o.z/G.CQ)*G.CN+Math.floor(o.x/G.CQ);
+  for(const r of C.R)A.ok(D[cel(r)]>=0,`${m}: zona ${r.k} aislada`);for(const o of[...C.mon,...C.props,...C.traps])A.ok(D[cel(o)]>=0,`${m}: ${o.k} en la roca`);
+  for(const o of C.mon)A.equal(C.zn[cel(o)],o.room,`${m}: ${o.k} fuera de su zona`);
+  // los guardianes se alcanzan sin llave; el jefe y los secretos, no
+  const E=X.ruta(C,C.h.x,C.h.z);for(const r of C.R)A.equal(E[cel(r)]>=0,!['jefe','secreto'].includes(r.k),`${m}: ${r.k}`)}G.setRnd()});
+test('mazmorra: el contorno es irregular y cada tema trae lo suyo',()=>{
+ A.equal(G.TEMA.length,4);A.equal(new Set(G.TEMA.map(t=>t.jefe)).size,4);
+ G.TEMA.forEach((t,i)=>{const[S,C]=nueva(70+i,i+1);A.equal(C.tema,t);for(const k of[t.jefe,...t.sub,...t.nido,...t.m.map(x=>x[0])])A.ok(G.BICHO[k]&&G.BICHO[k].t,k);A.ok(C.mon.some(m=>m.k===t.jefe));
+  for(const r of C.R)A.ok(r.cel.length<r.w*r.h*.93,'zona casi rectangular');
+  // recursos: solo los de las tierras de ese tema
+  const m=C.mon.find(m=>m.k===t.sub[0]);G.criaBotin(C,m);const l=C.drops.filter(d=>d.k==='recurso');A.ok(l.length>0);A.ok(l.every(d=>t.rec.includes(+d.n[1])))});G.setRnd()});
+test('mazmorra: los dos guardianes juntan la llave y la fuente cura una vez',()=>{
+ const[,C]=nueva(12),h=C.h,ev=[];const G2=C.R.filter(r=>r.k==='sub');h.f.crit=0;
+ G2.forEach((r,i)=>{h.x=r.x+1;h.z=r.z+1;h.inv=9;G.cuevaPaso(C,{},1/60);A.ok(r.live);for(let j=0;j<60&&!r.done;j++){h.inv=9;for(const m of C.mon)if(m.room===r.i&&m.hp>0)G.cuevaPega(C,m,1e6,{fijo:1});G.cuevaPaso(C,{},1/60)}A.ok(r.done);A.equal(C.med,i+1);A.equal(C.drops.some(d=>d.k==='llave')||!!C.key,i===1);C.pick=null});
+ const p=C.props.find(p=>p.k==='fuente');h.hp=1;h.caldo=0;h.x=p.x+1.2;h.z=p.z;G.cuevaPaso(C,{},1/60);A.ok(p.used);A.ok(h.hp>h.max*.5);A.equal(h.caldo,2);G.setRnd()});
 test('cueva: el bot termina viajes completos sin trabarse ni atravesar paredes',()=>{
  let fin=0;for(let s=1;s<=10;s++){const[S,C]=nueva(s),r=X.juega(C,.7);A.ok(r.over,`viaje ${s} sin final`);A.equal(r.bad,0);if(r.over==='fin')fin++;const o=G.cuevaCierra(S,C,r.over);A.ok(o.gold>=0&&Number.isFinite(o.xp));A.equal(G.cuevaCierra(S,C,r.over),null)}
  A.ok(fin>=6,`solo ${fin} de 10`);G.setRnd()});

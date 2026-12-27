@@ -4,7 +4,7 @@
 const CLASE={
  guerrero:{n:'Guerrero',rol:'Aguanta y pega fuerte de cerca',d:'Mucha vida, armadura pesada y golpes que tumban. Se mete en el medio y sale caminando.',hp:1.25,atk:1.05,per:.5,alc:3.2,c:'#b5313c',st:{str:8,agi:4,vit:8,spd:4}},
  mago:{n:'Maga',rol:'Magia de área a distancia',d:'Fuego, hielo y rayo desde lejos. Poca vida, pero nada llega a tocarla si sabes moverte.',hp:1.08,atk:1.1,per:.46,alc:10,lejos:1,c:'#3a3fa8',st:{str:8,agi:5,vit:5,spd:6}},
- arquero:{n:'Arquero',rol:'Tiros rápidos y trampas',d:'Dispara sin parar, se escapa de un salto y deja trampas en el camino. Lo acompaña un halcón.',hp:1,atk:1.1,per:.4,alc:11.5,lejos:1,c:'#3f7a45',st:{str:7,agi:7,vit:5,spd:5}},
+ arquero:{n:'Arquero',rol:'Tiros rápidos y trampas',d:'Dispara sin parar, se escapa de un salto y deja trampas en el camino. Lo acompaña un halcón.',hp:1.16,atk:1.12,per:.4,alc:11.5,lejos:1,c:'#3f7a45',st:{str:7,agi:7,vit:5,spd:5}},
  nigromante:{n:'Nigromante',rol:'Levanta muertos y roba vida',d:'Sus esqueletos pelean por él. Pudre, drena y hace estallar lo que ya cayó.',hp:1.05,atk:1,per:.54,alc:3.4,c:'#4a3f6b',st:{str:7,agi:4,vit:7,spd:6}},
  asesina:{n:'Asesina',rol:'Rápida, letal por la espalda',d:'Desaparece, aparece atrás y remata. Pega más fuerte por la espalda.',hp:1.36,atk:1.14,per:.28,alc:2.8,c:'#d13a5c',st:{str:7,agi:8,vit:5,spd:4}}};
 const HNIV=[1,2,4,7,11,16],HMAX=5,PAMAX=5; // nivel en que se aprende cada hechizo
@@ -108,7 +108,7 @@ function clasePunto(C,I,R){const h=C.h;let p=I&&I.pun;if(!p){const m=cercanos(C,
 function claseGolpe(C,H){const h=C.h,F=h.f,a=h.dir,A=amp(F),largo=don(C,'largo')?1.3:1,mz=H&&don(C,'mazazo')?1.7:1;
  if(F.cl==='guerrero')cuevaTajo(C,a,(H?2.6:2.2)*A*largo,H?1.75:1.15,(H?1.6:1)*mz,{pesado:H,emp:H?8:3});
  if(F.cl==='mago')claseTiro(C,H?'orbe':'chispa',a,(H?1.25:.82)*mz,{v:15,alc:10*largo,r:H?.42:.3,ex:H?1.8:0,o:{pesado:H,emp:2}});
- if(F.cl==='arquero')claseTiro(C,H?'flechon':'flecha',a,(H?1.15:.74)*mz,{v:22,alc:12*largo,r:H?.36:.26,perf:H,o:{pesado:H,emp:H?5:1.5}});
+ if(F.cl==='arquero')claseTiro(C,H?'flechon':'flecha',a,(H?1.24:.8)*mz,{v:22,alc:12*largo,r:H?.36:.26,perf:H,o:{pesado:H,emp:H?5:1.5}});
  if(F.cl==='nigromante'){cuevaTajo(C,a,(H?2.8:2.5)*A*largo,H?1.9:1.45,(H?1.3:.95)*mz,{pesado:H,emp:H?5:2.5});if(H||h.liche>0)claseTiro(C,'alma',a,.7,{v:11,alc:7,r:.6,perf:1,o:{emp:1}})}
  if(F.cl==='asesina')cuevaTajo(C,a,(H?2.2:1.85)*A*largo,H?1.4:1,(H?1.05:.6)*mz,{pesado:H,emp:H?4:1})}
 function claseHabil(C,k,I){
@@ -131,7 +131,7 @@ function claseHabil(C,k,I){
   case'ventisca':A(k,{r:v.r,cada:.5,dur:v.dur,mult:m,o:{frost:1,emp:0}});break;
   case'meteoro':A(k,{r:v.r,T:1,mult:m,o:{burn:v.burn,emp:8,stun:.5}});break;
   case'abanico':for(let i=0;i<v.n;i++)claseTiro(C,'flecha',p.a+(i-(v.n-1)/2)*.16,m,{v:20,alc:10,o:{emp:3}});break;
-  case'atras':for(let i=-1;i<2;i++)claseTiro(C,'flecha',p.a+i*.14,m,{v:21,alc:10,o:{emp:4}});h.st='salto';h.T=h.t=.38;h.inv=Math.max(h.inv,.5);h.gol={vx:-Math.sin(p.a)*13,vz:-Math.cos(p.a)*13};break;
+  case'atras':for(let i=-1;i<2;i++)claseTiro(C,'flecha',p.a+i*.14,m,{v:21,alc:10,o:{emp:4}});h.st='salto';h.T=h.t=.38;h.inv=Math.max(h.inv,.62);h.gol={vx:-Math.sin(p.a)*13,vz:-Math.cos(p.a)*13};break;
   case'trampa':{const l=C.areas.filter(a=>a.k==='trampa');if(l.length>2)l[0].fin=true;claseArea(C,k,h.x,h.z,{r:v.r,trampa:1,dur:30,mult:m,o:{stun:v.stun,emp:2}});break}
   case'perforante':claseTiro(C,k,p.a,m,{v:28,alc:16,r:.5,perf:1,o:{pesado:1,emp:7}});break;
   case'lluvia':A(k,{r:v.r,T:.35,cada:.25,dur:v.dur,mult:m,o:{emp:.5}});break;

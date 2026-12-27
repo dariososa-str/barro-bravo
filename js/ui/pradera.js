@@ -20,7 +20,7 @@ const praBox=(t,ops)=>box(`<div class="charla"><h2>${GENTE[prHabla].n}</h2><p>${
 function praderaToca(){const C=CU;if(!C||!C.campo||C.over||cuPause||!$('modal').hidden)return;const r=praderaUsa(S,C);if(!r)return;cuK={};cuM.down=false;
  if(r.viaje)return praderaMapaGrande();
  if(r.habla){prHabla=r.habla;snd(300,.08,'triangle',.1,420);setTimeout(()=>snd(380,.1,'triangle',.1,300),90);return praderaCharla()}
- if(r.cueva)box(`<h2>La Cueva Honda</h2><p>De adentro llega un ronquido. Puedes bajar hasta la profundidad ${cueMax(S)}.</p><p class="row"><button class="hot" id="pracueva">Bajar</button><button id="prano">Todavía no</button></p>`)}
+ if(r.cueva)box(`<h2>La Cueva Honda</h2><p>De adentro llega un ronquido. Puedes bajar hasta la profundidad ${cueMax(S)}.</p>${mazTxt(cueMax(S))}<p class="row"><button class="hot" id="pracueva">Bajar</button><button id="prano">Todavía no</button></p>`)}
 function praderaCharla(){const id=prHabla,q=praDe(S,id),chau='<button id="prano">Hasta luego</button>',tienda=id==='trueque'?'<button class="hot" data-pra="tienda">Ver qué vendes</button>':id==='alma'?'<button class="hot" data-pra="alas">Abrir el libro de recetas</button>':'';
  if(!q)return praBox(id==='greda'?hisGuia(S):id==='alma'&&alasListas(S).length?`Tienes todo para tejer: ${alasListas(S).map(k=>ALA[k][0]).join(', ')}. ¿Empezamos?`:pick(GENTE[id].c),tienda+chau);const[k,e]=q,E=ENCARGO[k];
  if(e==='nuevo')return praBox(`${k==='caza'?`Los ${praPresa(S)[1]} están bravos. Si cazas ${E.g}, te pago.`.replace('Los arañas están bravos','Las arañas están bravas'):E.t}<br><small>Premio: ${praPremio(k)}.</small>`,`<button class="hot" data-pra="si:${k}">Cuenta conmigo</button><button id="prano">Ahora no</button>`);

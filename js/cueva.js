@@ -1,7 +1,7 @@
 'use strict';
 // La Cueva Honda: mazmorra de acción en tiempo real. Sin DOM: genera el mapa, avanza la simulación
 // con cuevaPaso(C, entrada, dt) y deja en C.ev los sucesos para que la pantalla los anime.
-const CQ=2,CPASO=14,CLADO=4,CN=CLADO*CPASO+2; // metros por baldosa, baldosas por casilla, casillas por lado, lado del mapa
+const CQ=2,CN=128; // metros por baldosa y lado del mapa de la cueva, en baldosas
 const CUEMAX=50;
 // hp y atk son proporciones de un rival normal de ese nivel; v: metros por segundo; r: radio; cd: pausa entre ataques
 const BICHO={
@@ -28,33 +28,11 @@ const DONES={
  eco:{n:'Eco de la cueva',d:'Tus habilidades se recargan 35% más rápido.',c:'#7747b5'},
  filo:{n:'Ojo de cazador',d:'20% más de golpes críticos.',c:'#2f8a57'}};
 const cidx=(x,y)=>y*CN+x,ctile=v=>Math.floor(v/CQ);
-const cueNivel=(S,d)=>Math.min(FLOORMAX,Math.max(1,S.best)+(d-1)*2);
+// Con clase, la cueva acompaña tu nivel: cada profundidad suma vida y daño (cuevaMon)
+const cueNivel=(S,d)=>Math.min(FLOORMAX,S.cl?Math.max(1,S.lvl-1,1+(d-1)*2):Math.max(1,S.best)+(d-1)*2);
 const cueMax=S=>Math.min(CUEMAX,(S.cue||0)+1);
 
-// ---------- Mapa ----------
-function cuevaMapa(){
- const at={},R=[],E=[],key=(x,y)=>x+','+y,free=r=>[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[r.sx+a,r.sy+b]).filter(([x,y])=>x>=0&&y>=0&&x<CLADO&&y<CLADO&&!at[key(x,y)]);
- const add=(x,y,from)=>{const r={i:R.length,sx:x,sy:y,k:'pelea',d:from?from.d+1:0,nb:[]};R.push(r);at[key(x,y)]=r;if(from){r.nb.push(from.i);from.nb.push(r.i);E.push({a:from.i,b:r.i,k:'libre'})}return r};
- add(ri(0,CLADO-1),CLADO-1,null);
- // Crece como un árbol, con preferencia por las puntas: da pasillos largos y no un cuadrado lleno.
- while(R.length<9){const c=R.filter(r=>free(r).length&&r.nb.length<3),r=rnd()<.6?c[c.length-1]:pick(c);add(...pick(free(r)),r)}
- // El jefe cuelga de la sala más lejana que tenga lugar al lado.
- const far=R.filter(r=>r.i&&free(r).length).sort((a,b)=>b.d-a.d)[0];if(!far)return cuevaMapa();
- const boss=add(...pick(free(far)),far);boss.k='jefe';E[E.length-1].k='llave';
- // Un secreto detrás de una pared rajada.
- const sec=R.filter(r=>r.i&&r!==boss&&r!==far&&free(r).length);if(!sec.length)return cuevaMapa();
- {const o=pick(sec),s=add(...pick(free(o)),o);s.k='secreto';E[E.length-1].k='rajada'}
- // Un atajo entre dos salas comunes vecinas, para que explorar no sea solo ir y volver.
- const com=R.filter(r=>r.k==='pelea');
- loop:for(const a of com)for(const b of com)if(a.i<b.i&&Math.abs(a.sx-b.sx)+Math.abs(a.sy-b.sy)===1&&!a.nb.includes(b.i)){a.nb.push(b.i);b.nb.push(a.i);E.push({a:a.i,b:b.i,k:'libre'});break loop}
- R[0].k='inicio';
- // La llave, en la punta más lejana al jefe; el resto se reparte.
- const dist=cuevaDist(R,boss.i),rest=com.filter(r=>r.i&&r!==far).sort((a,b)=>(b.nb.length===1)-(a.nb.length===1)||dist[b.i]-dist[a.i]);
- rest.shift().k='llave';const mid=rest.sort(()=>rnd()-.5);
- for(const k of['santuario','trampas','tesoro','santuario'])if(mid.length>2)mid.pop().k=k;
- return{R,E}}
-function cuevaDist(R,from){const d=R.map(()=>99),q=[from];d[from]=0;while(q.length){const i=q.shift();for(const j of R[i].nb)if(d[j]>d[i]+1){d[j]=d[i]+1;q.push(j)}}return d}
-
+// El mapa y el armado de cada mazmorra están en mazmorra.js
 // Botín del nivel de la zona y, si hay clase, solo de tu clase
 const botin=(C,r)=>mkItem(C.f,r,undefined,C.h.f.cl);
 const med=a=>a.sort((x,y)=>x-y)[a.length>>1];
@@ -65,38 +43,10 @@ function cuevaBase(S,f,d){
  return{d,f,luck:luckOf(S),R:[],E:[],map:null,doors:[],mon:[],shots:[],zon:[],drops:[],props:[],traps:[],ev:[],t:0,key:false,over:null,room:0,uid:1,kills:0,dones:[],pick:null,bes:S.bes||(S.bes={}),rec:S.rec||(S.rec={}),mios:[],areas:[],siervos:[],tumbas:[],
   ref,n:CN,loot:{gold:0,xp:0,bones:0,items:[]},total:0,
   h:{f:h,x:0,z:0,dir:Math.PI,hp:h.max,max:h.max,sh:h.sh||0,air:3,airM:3,rage:Math.min(100,h.rage),caldo:2,st:'libre',t:0,n:0,chain:0,inv:0,hits:0,buff:0,buffM:1,red:0,redM:0,cd:{},r:.42,vx:0,vz:0,y:0,slow:0,saved:false,pet:h.pet?{k:h.pet.k,x:0,z:0,t:2}:null}}}
-function cuevaNueva(S,d=1){
- d=clamp(Math.floor(d)||1,1,cueMax(S));
- const{R,E}=cuevaMapa(),map=new Uint8Array(CN*CN),C=Object.assign(cuevaBase(S,cueNivel(S,d),d),{R,E,map});
- for(const r of R){const big=r.k==='jefe';r.w=big?11:ri(8,10);r.h=big?11:ri(8,10);if(r.k==='secreto')r.w=r.h=6;
-  const cx=r.sx*CPASO+8,cy=r.sy*CPASO+8;r.x0=cx-(r.w>>1);r.y0=cy-(r.h>>1);r.tx=cx;r.ty=cy;r.x=cx*CQ;r.z=cy*CQ;
-  for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++)map[cidx(r.x0+x,r.y0+y)]=1;
-  if(['pelea','llave','trampas'].includes(r.k)){const p=ri(0,3),w=r.w,g=r.h; // columnas de roca
-   if(p===1)for(const[x,y]of[[1,1],[w-2,1],[1,g-2],[w-2,g-2]])map[cidx(r.x0+x,r.y0+y)]=0;
-   if(p===2)for(const[x,y]of[[0,0],[1,0],[0,1],[w-1,0],[w-2,0],[w-1,1],[0,g-1],[1,g-1],[0,g-2],[w-1,g-1],[w-2,g-1],[w-1,g-2]])map[cidx(r.x0+x,r.y0+y)]=0;
-   if(p===3)for(const[x,y]of[[2,2],[w-3,g-3]])map[cidx(r.x0+x,r.y0+y)]=0}}
- // Pasillos de dos baldosas. Cada sala tiene su reja; el jefe suma una puerta con llave.
- for(const e of E){let a=R[e.a],b=R[e.b];if(a.sx>b.sx||a.sy>b.sy)[a,b]=[b,a];const hor=a.sy===b.sy,cells=[];
-  for(let i=hor?a.x0+a.w:a.y0+a.h;i<(hor?b.x0:b.y0);i++){const c=hor?[[i,a.ty-1],[i,a.ty]]:[[a.tx-1,i],[a.tx,i]];c.forEach(([x,y])=>map[cidx(x,y)]=2);cells.push(c)}
-  const door=(c,k,room)=>C.doors.push({k,room,cells:c.map(([x,y])=>cidx(x,y)),hor,shut:k!=='reja',hp:3,x:(c[0][0]+c[1][0]+1)/2*CQ,z:(c[0][1]+c[1][1]+1)/2*CQ});
-  door(cells[0],'reja',a.i);door(cells[cells.length-1],'reja',b.i);if(e.k!=='libre')door(cells[cells.length>>1],e.k,-1)}
- for(const r of R)cuevaLlena(C,r);
- const s=R[0];C.h.x=s.x;C.h.z=s.z;if(C.h.pet){C.h.pet.x=s.x-1.2;C.h.pet.z=s.z}s.seen=s.done=true;C.total=C.R.filter(r=>r.k!=='secreto').length;
- return C}
 const cuevaSolid=(C,x,z)=>{const a=ctile(x),b=ctile(z);if(a<0||b<0||a>=C.n||b>=C.n)return true;const i=b*C.n+a;return!C.map[i]||C.doors.some(d=>d.shut&&d.cells.includes(i))};
 const cuevaLibre=(C,x,z,r)=>!cuevaSolid(C,x-r,z-r)&&!cuevaSolid(C,x+r,z-r)&&!cuevaSolid(C,x-r,z+r)&&!cuevaSolid(C,x+r,z+r);
-function cuevaLugar(C,r,m=1,lejos=0){for(let i=0;i<60;i++){const x=(r.x0+m+rnd()*(r.w-2*m))*CQ,z=(r.y0+m+rnd()*(r.h-2*m))*CQ;if(cuevaLibre(C,x,z,.75)&&(!lejos||Math.hypot(x-C.h.x,z-C.h.z)>lejos))return[x,z]}return[r.x,r.z]}
+function cuevaLugar(C,r,m=1,lejos=0){for(let i=0;i<60;i++){const x=(r.x0+m+rnd()*(r.w-2*m))*CQ,z=(r.y0+m+rnd()*(r.h-2*m))*CQ;if((!C.zn||C.zn[ctile(z)*C.n+ctile(x)]===r.i)&&cuevaLibre(C,x,z,.75)&&(!lejos||Math.hypot(x-C.h.x,z-C.h.z)>lejos))return[x,z]}return[r.x,r.z]}
 function cuevaMon(C,k,x,z,room,asleep=true){const B=BICHO[k],s=1+.05*(C.d-1),hp=Math.max(1,Math.round(C.ref.max*B.hp*s)),m={i:C.uid++,k,x,z,hx:x,hz:z,room,hp,max:hp,atk:C.ref.atk*B.atk*s,def:C.ref.def,lvl:C.f,r:B.r,dir:rnd()*6.28,st:asleep?'duerme':'nace',t:asleep?0:.7,cd:.5+rnd()*B.cd,y:0,kx:0,kz:0,burn:0,burnN:0,cold:0,a:rnd()*6.28,side:rnd()<.5?1:-1,pat:0};C.mon.push(m);return m}
-const grupo=(C,n)=>{const g=[['babosa',3],['arana',3],['murcielago',C.f>1||C.d>1?2.5:1.5],['hongo',2],['escarabajo',1.6]],o=[];while(n>0){let r=rnd()*g.reduce((a,x)=>a+x[1],0),k=g[0][0];for(const x of g)if((r-=x[1])<=0){k=x[0];break}if(k==='arana'){o.push('arana','arana');n-=1.4}else{o.push(k);n--}}return o};
-function cuevaLlena(C,r){
- const put=(k,...p)=>cuevaMon(C,k,...(p.length?p:cuevaLugar(C,r)),r.i);
- if(r.k==='pelea'){grupo(C,3+Math.min(3,Math.floor(r.d/2))).forEach(k=>put(k));if(C.d>1)criaSortea(C,C.mon.filter(m=>m.room===r.i),.15);if(r.d>1&&rnd()<.6)r.wave=grupo(C,2+Math.min(2,Math.floor(r.d/3)))}
- if(r.k==='llave'){put('golem',r.x,r.z);grupo(C,2).forEach(k=>put(k))}
- if(r.k==='jefe')put('sapo',r.x,r.z);
- if(r.k==='trampas'){grupo(C,2).forEach(k=>put(k));for(let y=1;y<r.h-1;y++)for(let x=1;x<r.w-1;x++)if((x+y)%3===0&&C.map[cidx(r.x0+x,r.y0+y)])C.traps.push({x:(r.x0+x+.5)*CQ,z:(r.y0+y+.5)*CQ,ph:x*.32,up:false})}
- if(r.k==='tesoro'||r.k==='secreto'){C.props.push({k:'cofre',x:r.x,z:r.z,room:r.i,r:.6,fake:r.k==='tesoro'&&rnd()<.35,rare:r.k==='secreto'})}
- if(r.k==='santuario')C.props.push({k:'altar',x:r.x,z:r.z,room:r.i,r:.8});
- if(r.k!=='jefe'&&r.k!=='inicio')for(let i=ri(2,4);i--;){const[x,z]=cuevaLugar(C,r,.6);if(!C.props.some(p=>Math.hypot(p.x-x,p.z-z)<1.6))C.props.push({k:'vasija',x,z,room:r.i,r:.4,v:ri(0,2)})}}
 
 // ---------- Simulación ----------
 const near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),emit=(C,t,o={})=>C.ev.push({t,...o}),don=(C,k)=>C.dones.includes(k);
@@ -129,12 +79,12 @@ function cuevaMuere(C,m){
  if(don(C,'sed'))cuevaCura(C,C.h.max*.05);if(C.h.f.cl){if(C.h.f.M.kheal)cuevaCura(C,C.h.max*C.h.f.M.kheal);if(C.h.f.cl==='nigromante')C.tumbas.push({x:m.x,z:m.z,t:12})}if(rnd()<(B.big?1:.13))cuevaDrop(C,m.x,m.z,'carne',.16);
  if(m.k==='babosa')for(const s of[-1,1]){const b=cuevaMon(C,'babosita',m.x,m.z,m.room,false);b.t=.25;b.kx=s*5;b.kz=(rnd()-.5)*5}
  if(B.parte)for(let i=0;i<B.parte[1];i++){const b=cuevaMon(C,B.parte[0],m.x,m.z,m.room,false);b.t=.25;b.kx=i%2?-5:5}
- if(m.k==='golem'&&!C.campo){cuevaDrop(C,m.x,m.z,'llave',1);C.pend=3}
  if(m.k==='mimo')for(const r of[2,1])cuevaDrop(C,m.x,m.z,'objeto',botin(C,r));
  if(B.boss){for(const o of C.mon)if(vivo(o)&&o.room===m.room){o.hp=0;o.st='muerto';emit(C,'muere',{x:o.x,z:o.z,k:o.k,i:o.i})}C.zon=[];C.shots=[];if(!C.campo)C.props.push({k:'cofre',x:C.R[m.room].x,z:C.R[m.room].z,room:m.room,r:.7,final:true});emit(C,'jefeCae',{x:m.x,z:m.z})}
  const r=C.R[m.room];if(r.live&&!C.mon.some(o=>o.room===m.room&&vivo(o))){
   if(r.wave){const w2=r.wave;r.wave=null;emit(C,'oleada');w2.forEach(k=>cuevaMon(C,k,...cuevaLugar(C,r,1,3),r.i,false))}
-  else{r.live=false;r.done=true;C.doors.forEach(d=>{if(d.k==='reja'&&d.room===r.i)d.shut=false});C.zon=C.zon.filter(z=>z.mio);C.shots=[];emit(C,'limpia',{room:r.i});cuevaCura(C,C.h.max*.06)
+  else{r.live=false;r.done=true;C.doors.forEach(d=>{if(d.k==='reja'&&d.room===r.i)d.shut=false});C.zon=C.zon.filter(z=>z.mio);C.shots=[];emit(C,'limpia',{room:r.i});cuevaCura(C,C.h.max*.06);
+   if(r.k==='sub'){C.med++;C.pend=3;if(C.med>=C.subs)cuevaDrop(C,m.x,m.z,'llave',1);else emit(C,'media',{n:C.med,de:C.subs})}
    if(r.k==='trampas')C.props.push({k:'cofre',x:r.x,z:r.z,room:r.i,r:.6})}}}
 function cuevaDespierta(C,r){if(r.live||r.done)return;const l=C.mon.filter(m=>m.room===r.i&&vivo(m));if(!l.length){r.done=true;return}
  r.live=true;l.forEach(m=>{if(m.st==='duerme'||m.st==='vuelve'){m.st='va';m.cd=.5+rnd()*1.2}});C.doors.forEach(d=>{if(d.k==='reja'&&d.room===r.i)d.shut=true});
@@ -208,7 +158,8 @@ function cuevaPaso(C,I,dt){
  else if(mov){cuevaMueve(C,h,mx*sp*dt,mz*sp*dt);h.dir+=giro(h.dir,Math.atan2(mx,mz))*Math.min(1,dt*16)}
  h.mov=mov&&h.st==='libre';if(h.vx||h.vz){cuevaMueve(C,h,h.vx*dt,h.vz*dt);const k=Math.exp(-dt*9);h.vx*=k;h.vz*=k;if(Math.abs(h.vx)+Math.abs(h.vz)<.05)h.vx=h.vz=0}
  // sala actual
- for(const r of C.R){const x=h.x/CQ-r.x0,z=h.z/CQ-r.y0;if(x>.25&&z>.25&&x<r.w-.25&&z<r.h-.25){C.room=r.i;if(!r.seen){r.seen=true;emit(C,'sala',{room:r.i})}if(!r.done&&!r.live&&x>.7&&z>.7&&x<r.w-.7&&z<r.h-.7)cuevaDespierta(C,r);break}}
+ if(C.zn){const i=C.zn[ctile(h.z)*C.n+ctile(h.x)];if(i>=0){const r=C.R[i];C.room=i;if(!r.seen){r.seen=true;emit(C,'sala',{room:i})}if(!r.done&&!r.live)cuevaDespierta(C,r)}}
+ else for(const r of C.R){const x=h.x/CQ-r.x0,z=h.z/CQ-r.y0;if(x>.25&&z>.25&&x<r.w-.25&&z<r.h-.25){C.room=r.i;if(!r.seen){r.seen=true;emit(C,'sala',{room:r.i})}if(!r.done&&!r.live&&x>.7&&z>.7&&x<r.w-.7&&z<r.h-.7)cuevaDespierta(C,r);break}}
  for(const d of C.doors)if(d.k==='llave'&&d.shut&&near(h,d)<2.6){if(C.key){d.shut=false;emit(C,'abre',{x:d.x,z:d.z})}else if(!(d.msg>C.t)){d.msg=C.t+4;emit(C,'cerrada')}}
  for(const m of[...C.mon])if(vivo(m))cuevaIA(C,m,dt);
  C.mon=C.mon.filter(m=>vivo(m)||(m.fade=(m.fade||0)+dt)<.5);
@@ -216,6 +167,7 @@ function cuevaPaso(C,I,dt){
  for(const p of C.props){if(p.rota||p.used||near(h,p)>p.r+1)continue;
   if(p.k==='cofre'){p.used=true;if(p.fake){p.rota=true;const m=cuevaMon(C,'mimo',p.x,p.z,p.room,false);m.t=.35;const r=C.R[p.room];r.done=false;r.live=false;m.st='duerme';cuevaDespierta(C,r);m.st='nace';emit(C,'mimo',{x:p.x,z:p.z})}
    else{emit(C,'cofre',{x:p.x,z:p.z,final:p.final,id:p.id});const lot=p.final?[Math.min(4,rollRar(.1+C.luck+.01*C.d)),2]:[p.rare?2:Math.min(3,rollRar(.08+C.luck))];lot.forEach((r,i)=>cuevaDrop(C,p.x,p.z,'objeto',botin(C,p.final&&!i?Math.max(3,r):p.rare?Math.max(2,r):Math.max(1,r))));for(let i=0;i<(p.final?16:7);i++)cuevaDrop(C,p.x,p.z,'moneda',winGold(C.f)*.1);if(p.final){C.loot.bones+=1+Math.floor(C.d/3);C.exit={x:p.x,z:p.z+4,t:0}}}}
+  else if(p.k==='fuente'&&!C.R[p.room].live&&(h.hp<h.max*.9||h.caldo<2)){p.used=true;cuevaCura(C,h.max*.6);h.caldo=Math.max(h.caldo,2);emit(C,'fuente',{x:p.x,z:p.z})}
   else if(p.k==='altar'&&!C.R[p.room].live){p.used=true;cuevaDones(C)}}
  if(C.pend){C.pend=0;cuevaDones(C)}
  for(const d of C.drops){d.t+=dt;const k=Math.exp(-dt*5);if(Math.abs(d.vx)+Math.abs(d.vz)>.1)cuevaMueve(C,d,d.vx*dt,d.vz*dt,.2);d.vx*=k;d.vz*=k;const l=near(h,d);if(d.t>.45){if(l<(d.k==='carne'&&h.hp>=h.max?0:2.6)){const s=(9+d.t*2)*dt/Math.max(l,.1);d.x+=(h.x-d.x)*Math.min(1,s);d.z+=(h.z-d.z)*Math.min(1,s)}
