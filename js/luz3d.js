@@ -23,9 +23,35 @@ function makeLuz3D(K) {
   // Dónde se dibuja la escena: hace falta para compilar los materiales con la salida correcta
   const blanco = () => { if (!activa()) return null; mide(gl.width, gl.height); return A; };
   function dibuja(escena, camara) {
+    altK.value.set(sobre === null ? 0 : 1, sobre || 0); holgura = sobre === null ? 0 : 2; try { capas(escena, camara); } finally { altK.value.set(0, 0); holgura = 0; } }
+  function capas(escena, camara) {
     R.info.autoReset = false; R.info.reset(); const a = blanco(); R.setRenderTarget(a); if (!a) { R.setViewport(0, 0, gl.width, gl.height); R.render(escena, camara); R.info.autoReset = true; return; }
     R.render(escena, camara); const [p, q, r, s] = B; capa(saca, a, p, 1 / W, 1 / H); capa(borra, p, q, 1 / p.width, 0); capa(borra, q, p, 0, 1 / p.height); capa(borra, p, r, 2 / r.width, 0); capa(borra, r, s, 0, 2 / s.height); capa(borra, s, r, 1.6 / r.width, 1.6 / r.height);
     uF.t.value = a.texture; uF.b0.value = p.texture; uF.b1.value = r.texture; hoja.material = junta; R.setRenderTarget(null); R.setViewport(0, 0, gl.width, gl.height); R.render(esc, cam); R.info.autoReset = true; }
+
+  // ---------- Relieve ----------
+  // Todos los materiales suben cada punto según el mapa de alturas de relieve.js. Se resta la altura bajo la cámara, así cámara y luces siguen trabajando a ras del suelo.
+  // Las instancias suben enteras, para que un árbol en una ladera no se deforme; con defines.PEGADO siguen el suelo punto por punto.
+  // Un material con onBeforeCompile propio debe llamar antes a T.Material.prototype.onBeforeCompile(s)
+  const plana = new T.DataTexture(new Uint8Array([0]), 1, 1, T.LuminanceFormat), altT = { value: plana }, altK = { value: new T.Vector2() }, vista = { value: new T.Matrix4() }, vistaS = { value: null }, pisa = { value: new T.Vector3() }; let mapa = null, sobre = 0, holgura = 0; plana.needsUpdate = true;
+  const ALZA = `uniform sampler2D altT;uniform vec2 altK;uniform mat4 altV;float alzaY=0.;float alza(vec2 p){return altK.x*(texture2D(altT,p/${(PN * CQ).toFixed(1)}).r*${RELE.toFixed(2)}-${RELB.toFixed(2)}-altK.y);}\n`;
+  T.Material.prototype.onBeforeCompile = function (s) { if (s.uniforms.altT) return; s.uniforms.altT = altT; s.uniforms.altK = altK; s.uniforms.altV = this && this.isMeshDepthMaterial ? vistaS : vista;
+    s.vertexShader = ALZA + s.vertexShader.replace('#include <project_vertex>', `vec4 mvPosition=vec4(transformed,1.);
+#ifdef USE_INSTANCING
+ mvPosition=instanceMatrix*mvPosition;
+#endif
+#if defined(USE_INSTANCING)&&!defined(PEGADO)
+ alzaY=alza((modelMatrix*instanceMatrix[3]).xz);
+#else
+ alzaY=alza((modelMatrix*mvPosition).xz);
+#endif
+ mvPosition=modelViewMatrix*mvPosition+altV*vec4(0.,alzaY,0.,0.);gl_Position=projectionMatrix*mvPosition;`).replace('#include <worldpos_vertex>', T.ShaderChunk.worldpos_vertex.replace('worldPosition = modelMatrix * worldPosition;', 'worldPosition = modelMatrix * worldPosition; worldPosition.y+=alzaY;')).replace('vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );', 'vec4 mvPosition=modelViewMatrix*vec4(0.,0.,0.,1.)+altV*vec4(0.,alza(modelMatrix[3].xz),0.,0.);'); };
+  // Lo que sube o baja no debe desaparecer antes de tiempo en los bordes de la pantalla
+  T.Frustum.prototype.intersectsSphere = function (e) { for (const p of this.planes) if (p.distanceToPoint(e.center) < -e.radius - holgura) return false; return true; };
+  function terreno(B) { if (altT.value !== plana) altT.value.dispose(); const t = altT.value = new T.DataTexture(mapa = B, PN, PN, T.LuminanceFormat); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; }
+  const alto = (x, z) => sobre === null || !mapa ? 0 : relAlto(mapa, x, z) - sobre;
+  // Antes de cada cuadro: x, z es lo que mira la cámara, o null bajo tierra; h, el luchador, que aplasta el pasto
+  function relieve(x, z, camara, sol, h) { sobre = x === null || !mapa ? null : relAlto(mapa, x, z); vista.value = camara.matrixWorldInverse; vistaS.value = sol.shadow.camera.matrixWorldInverse; pisa.value.set(h.x, h.vuela ? 0 : 1, h.z); }
 
   // ---------- Líquidos ----------
   // Agua y lava van en el mismo material del suelo. Máscara: rojo dónde hay líquido, verde cuán lejos está la orilla, azul lo hondo.
@@ -53,8 +79,11 @@ function makeLuz3D(K) {
   c+=(vec3(.5,.62,.6)*(smoothstep(.2,.0,m)*.3+smoothstep(.07,.0,m)*.14)+smoothstep(.16,.0,m2)*.07)*mix(1.,.3,hon)*(.35+dot(base,vec3(.6)));c*=.93+.14*ru(p*.35+t*.12);
   float es=1.-smoothstep(.47,.55,oril+sin(t*1.1+on*5.)*.025),ph=fract(t*.16+ru(p*.12)*2.),an=.6+ph*.32,ola=smoothstep(.035,.0,abs(oril-an))*(1.-ph)*smoothstep(.3,.5,ru(p*1.4));c=mix(c,vec3(.86,.96,.95),clamp(es*.9+ola*.6,0.,1.));
   float ch=smoothstep(.93,.985,ru(p*3.6+vec2(t*.5,-t*.4))*(.72+.4*ru(p*.6-t*.2)));c+=ch*.45*(1.-es);diffuseColor.rgb=mix(base,c,moj);}}}`;
+  // Las laderas que miran al sol se aclaran, las otras se oscurecen y se enfrían; las cimas quedan apenas más claras
+  const LOMA = `{float cu=dot(vAlto.xz,vec2(-.77,.64)),es=clamp(cu*2.3,-.8,.5);vec3 so=mix(vec3(1.),vec3(.52,.6,.78),max(-es,0.)),lu=vec3(1.)+vec3(.62,.5,.24)*max(es,0.);float ba=smoothstep(.2,.42,length(vAlto.xz));diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.72,.66),ba);diffuseColor.rgb*=so*lu*(.9+.15*smoothstep(.0,2.6,vAlto.y*2.));}
+`;
   // Le agrega los líquidos al material de un suelo. masc: lo que devuelve pide()
-  function suelo(m, masc) { m.onBeforeCompile = s => { s.uniforms.masc = masc; s.uniforms.tiempo = tiempo; s.vertexShader = 'varying vec2 vPiso;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPiso=(modelMatrix*vec4(position,1.)).xz;');
-      s.fragmentShader = FUN + '\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + AGUA).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=lavaE;').replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', 'gl_FragColor = vec4( outgoingLight, diffuseColor.a+brilla );'); }; m.customProgramCacheKey = () => 'suelo'; return m; }
-  return { calidad, blanco, dibuja, suelo, mascara, pide, avanza, deja, tiempo };
+  function suelo(m, masc) { m.onBeforeCompile = s => { T.Material.prototype.onBeforeCompile(s); s.uniforms.masc = masc; s.uniforms.tiempo = tiempo; s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec2 vPiso;varying vec3 vAlto;void main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n vPiso=(modelMatrix*vec4(position,1.)).xz;vAlto=vec3(alza(vPiso-vec2(1.,0.))-alza(vPiso+vec2(1.,0.)),alza(vPiso)+altK.x*altK.y,alza(vPiso-vec2(0.,1.))-alza(vPiso+vec2(0.,1.)))*.5;');
+      s.fragmentShader = 'varying vec3 vAlto;' + FUN + '\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + LOMA + AGUA).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=lavaE;').replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', 'gl_FragColor = vec4( outgoingLight, diffuseColor.a+brilla );'); }; m.customProgramCacheKey = () => 'suelo'; return m; }
+  return { calidad, blanco, dibuja, suelo, mascara, pide, avanza, deja, tiempo, terreno, relieve, alto, pisa };
 }

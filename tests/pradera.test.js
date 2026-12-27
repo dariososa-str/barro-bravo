@@ -41,3 +41,8 @@ test('agua: lo claro se pisa, lo hondo solo con alas y la lava quema sin matar',
  A.ok(vio>=3);G.setRnd()});
 test('mundo: el agua no saltea ninguna puerta y hay muchas más criaturas',()=>{let n=0;for(let s=1;s<=20;s++){const[S,C]=nueva(s),V=Uint8Array.from(C.map,(x,i)=>x||C.agu[i]?1:0),E=X.ruta({...C,map:V},C.h.x,C.h.z);for(const r of C.R)if(r.cap||r.id==='secreto'||r.id==='cementerio')A.ok(E[Math.floor(r.z/CQ)*PN+Math.floor(r.x/CQ)]<0,`mundo ${s}: ${r.n}`);
  n+=C.R.reduce((a,r)=>a+(r.m?r.m.length:0)+(r.w2?r.w2.length:0),0);for(const r of C.R)if(r.suelto){G.praPuebla(S,C,r);A.ok(C.mon.filter(m=>m.room===r.i).every(m=>C.map[Math.floor(m.z/CQ)*PN+Math.floor(m.x/CQ)]))}}A.ok(n/20>850&&n/20<1200,`${n/20} criaturas`);G.setRnd()});
+
+test('el relieve deja a ras el agua y los puentes, planos los lugares y sin escalones',()=>{for(const s of [5,4242]){const g=cargar(),W=g.praMundo(s),B=g.praRelieve(W),n=g.PN,cero=B[W.T.findIndex(k=>k===g.TE.agua)];let max=0,salto=0;
+ for(let i=0;i<n*n;i++){if([g.TE.agua,g.TE.lava,g.TE.puente].includes(W.T[i]))A.equal(B[i],cero);max=Math.max(max,B[i]);if(i%n<n-1)salto=Math.max(salto,Math.abs(B[i]-B[i+1]));if(i+n<n*n)salto=Math.max(salto,Math.abs(B[i]-B[i+n]))}
+ const u=g.RELE/255;A.ok(max*u-g.RELB>1.5,'hay lomas');A.ok(salto*u<1.5,'escalón de '+salto*u);
+ const v=W.L.find(r=>r.k==='aldea'),L=[];for(let y=-3;y<4;y++)for(let x=-3;x<4;x++){const i=(Math.round(v.cy)+y)*n+Math.round(v.cx)+x;if(W.T[i]!==g.TE.agua)L.push(B[i]*u)}A.ok(Math.max(...L)-Math.min(...L)<.25,'la aldea es plana')}});

@@ -8,9 +8,9 @@ function makeFigura3D(T) {
   // ---------- Materiales ----------
   const grad = new T.DataTexture(new Uint8Array([92, 150, 218, 255]), 4, 1, T.LuminanceFormat); grad.minFilter = grad.magFilter = T.NearestFilter; grad.needsUpdate = true;
   const toon = new T.MeshToonMaterial({ vertexColors: true, gradientMap: grad });
-  toon.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('gl_FragColor = vec4( outgoingLight', 'float bor=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.2);outgoingLight+=(diffuseColor.rgb*.75+.08)*smoothstep(.25,.5,bor)*.6;\n gl_FragColor = vec4( outgoingLight'); };
+  toon.onBeforeCompile = s => { T.Material.prototype.onBeforeCompile(s); s.fragmentShader = s.fragmentShader.replace('gl_FragColor = vec4( outgoingLight', 'float bor=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.2);outgoingLight+=(diffuseColor.rgb*.75+.08)*smoothstep(.25,.5,bor)*.6;\n gl_FragColor = vec4( outgoingLight'); };
   const luz = new T.MeshBasicMaterial({ vertexColors: true }), borde = new T.MeshBasicMaterial({ color: col('#1d1420'), side: T.BackSide });
-  borde.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed+=normalize(normal+vec3(1e-5))*.0085;'); };
+  borde.onBeforeCompile = s => { T.Material.prototype.onBeforeCompile(s); s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed+=normalize(normal+vec3(1e-5))*.0085;'); };
 
   // ---------- Formas ----------
   const dum = new T.Object3D();

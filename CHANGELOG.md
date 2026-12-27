@@ -6,6 +6,7 @@
 - La arena por turnos y todo lo que dependía de ella: pisos, clanes, talentos, reliquias, brebajes, expediciones, retos, ascenso y modo 2D. Las partidas con clase cargan igual.
 
 ### Cambiado
+- El mundo abierto tiene relieve: terrazas, orillas y dunas. Es visual, no cambia por dónde se camina. El pasto es más denso y se abre a tu paso.
 - La calidad gráfica elegida se mantiene al volver a entrar; antes siempre arrancaba en alta.
 - Agua y lava animadas, resplandor en lo que emite luz, sombras donde las cosas tocan el suelo, y luz y color con más contraste. En calidad baja no hay resplandor ni color final.
 - Con la mochila llena se vende lo menos valioso sin proteger, nunca un legendario, y el aviso dice qué se vendió y por cuánto.
