@@ -4,7 +4,7 @@ const bagOf=i=>S.bag.find(t=>t.i===+i),goTab=k=>{tab=k;try{history.replaceState(
 const DATA={
  pick:i=>{if(!opts||!opts[i])return;take(S,opts[i]);opts=null;rolled=false;save();topUI();if(S.pend)levelUp();else subeFin()},
  grp:g=>{const l=GRP[g][1];goTab(l.find(badge)||l[0]);document.querySelector(`[data-grp=${g}]`).focus({preventScroll:true})},
- tab:k=>{yaw=.32;spin=false;if(document.activeElement)document.activeElement.blur();goTab(k);document.querySelector(`[data-tab=${k}]`).focus({preventScroll:true})},
+ tab:k=>{hzSel=null;yaw=.32;spin=false;if(document.activeElement)document.activeElement.blur();goTab(k);document.querySelector(`[data-tab=${k}]`).focus({preventScroll:true})},
  lead:k=>{S.pet=S.pet===k?null:k;refresh()},feed:k=>{const p=S.pets[k];if(p.l<PETMAX&&spend(S,petCost(k,p))){p.l++;snd(500,.15,'sine',.1,900);refresh()}},rank:k=>{if(rankPet(S,k)){toast(`${PETS[k].n} ahora es ${PRAR[S.pets[k].r][0].toLowerCase()}.`);cheer(.3);award();refresh()}},
  adopt:k=>{if(PETS[k].p&&!S.pets[k]&&spend(S,PETS[k].p)){addPet(S,k);S.pet=k;snd(600,.2,'sine',.1,1000);toast(`${PETS[k].n} ahora te acompaña.`);award();refresh()}},
  eq:i=>{const t=bagOf(i);if(t){wear(S,t);snd(500,.1);award();refresh()}},

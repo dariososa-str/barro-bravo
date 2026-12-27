@@ -3,7 +3,7 @@
 const SAVEV=2;
 const need=l=>18+l*15;
 // Partida sin personaje: claseNueva (clases.js) la completa.
-function newState(){return{v:SAVEV,cl:null,name:'',lvl:1,xp:0,gold:60,pend:0,str:6,agi:6,vit:6,spd:6,hz:{},pas:{},
+function newState(){return{v:SAVEV,cl:null,name:'',lvl:1,xp:0,gold:60,pend:0,str:6,agi:6,vit:6,spd:6,hz:{},ord:[],pas:{},
   gear:{},bag:[],shop:[],cap:24,asell:-1,leg:[],pets:{},pet:null,eggs:0,bones:0,tot:{},cue:0,pra:praNueva(),his:hisNueva(),ala:{},bes:{},rec:{},
   mis:[],ach:[],st:{},tip:{},at:0,mute:false,music:true,vm:55,vs:80,cal:0,cam:100}}
 const hero=S=>heroeClase(S);

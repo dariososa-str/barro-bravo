@@ -85,9 +85,13 @@ const SETSD=cl=>Object.fromEntries(Object.entries(SETC).filter(([k])=>KCL[k]===c
 // ---------- Personaje ----------
 function claseNueva(cl,nombre){const S=newState();S.cl=cl;S.name=String(nombre||CLASE[cl].n).slice(0,16);Object.assign(S,CLASE[cl].st);
  const it=(s,k)=>({...mkItem(1,0,s,cl),k});S.gear={arma:it('arma',Object.keys(ARMAC[cl])[0]),torso:it('torso',Object.keys(SETSD(cl))[0])};claseAprende(S);return S}
+// Hechizos aprendidos en el orden que eligió el jugador (S.ord); los que nunca movió van detrás, en el orden de la clase
+const hechOrden=S=>{const l=hechDe(S.cl).filter(k=>S.hz[k]),o=(S.ord||[]).filter(k=>l.includes(k));return[...o,...l.filter(k=>!o.includes(k))]};
+// Cambia dos hechizos de lugar
+function hechCambia(S,a,b){const l=hechOrden(S),i=l.indexOf(a),j=l.indexOf(b);if(i<0||j<0||i===j)return false;l[i]=b;l[j]=a;S.ord=l;return true}
 function claseAprende(S){const n=[];hechDe(S.cl).forEach((k,i)=>{if(S.lvl>=HNIV[i]&&!S.hz[k]){S.hz[k]=1;n.push(k)}});return n}
 function heroeClase(S){if(S.gear.alas)S.gear.alas.l=S.lvl;const c=CLASE[S.cl],mods=Object.entries(S.pas).map(([k,n])=>escala(PASIVA[k][1],n));
- const f=fighter({name:S.name,lvl:S.lvl,str:S.str,agi:S.agi,vit:S.vit,spd:S.spd,eq:hechDe(S.cl).filter(k=>S.hz[k]),gear:S.gear,mods,hpMul:c.hp*(1+tot(S,'vida')),atkMul:c.atk*(1+tot(S,'fuerza')),rageM:1+tot(S,'furia'),pet:S.pet&&S.pets[S.pet]?{k:S.pet,...S.pets[S.pet]}:null});
+ const f=fighter({name:S.name,lvl:S.lvl,str:S.str,agi:S.agi,vit:S.vit,spd:S.spd,eq:hechOrden(S),gear:S.gear,mods,hpMul:c.hp*(1+tot(S,'vida')),atkMul:c.atk*(1+tot(S,'fuerza')),rageM:1+tot(S,'furia'),pet:S.pet&&S.pets[S.pet]?{k:S.pet,...S.pets[S.pet]}:null});
  const M=f.M={};for(const k in MTXT)M[k]=f.bon[k]||0;f.cl=S.cl;f.wk=S.gear.arma&&S.gear.arma.k;f.hz=S.hz;f.red=M.red;f.save=M.save;f.thorn=M.thorn;f.crit=Math.min(.75,f.crit+S.agi*.0015);
  f.pot={};for(const s in S.gear){const t=S.gear[s];if(t&&t.p)f.pot[LEG[t.p].h]=1}return f}
 function claseElige(S){const h=Object.keys(S.hz).filter(k=>S.hz[k]<HMAX).sort(()=>rnd()-.5),p=Object.keys(PASIVA).filter(k=>(S.pas[k]||0)<PAMAX).sort(()=>rnd()-.5),o=[];
@@ -119,7 +123,7 @@ function claseHabil(C,k,I){
  const h=C.h,F=h.f,s=HECH[k];if(!s||!F.eq.includes(k)||h.cd[k]>0||!['libre','golpe'].includes(h.st))return false;const v=hv(F,k),q=pot(F,k),R={bola:11,cadena:9,ventisca:9.5,meteoro:10,lluvia:11,nube:9,salto:7,paso:v.dist,estallido:9,drenar:8,parpadeo:v.dist}[k]||9,p=clasePunto(C,I,R),dir=(k==='parpadeo'||k==='carga')&&(I&&(I.x||I.z))&&!(I&&I.pun)?Math.atan2(I.x,I.z):p.a;
  if(k==='paso'){const l=cercanos(C,h,v.dist).filter(m=>vista(C,h,m)),m=I&&I.pun?l.sort((a,b)=>near(a,p)-near(b,p))[0]:l[0];if(!m){emit(C,'nada',{x:h.x,z:h.z});return false}
   const a=m.dir+Math.PI;let ok=false;for(const e of[0,.8,-.8,1.6,-1.6,3.1]){const x=m.x+Math.sin(a+e)*(m.r+.65),z=m.z+Math.cos(a+e)*(m.r+.65);if(cuevaLibre(C,x,z,h.r)&&vista(C,m,{x,z})){emit(C,'sombra',{x:h.x,z:h.z});h.x=x;h.z=z;ok=true;break}}h.dir=Math.atan2(m.x-h.x,m.z-h.z);h.inv=Math.max(h.inv,.55);if(ok)emit(C,'sombra',{x:h.x,z:h.z});cuevaPega(C,m,v.m*q,{crit:1,espalda:ok,pesado:1,emp:2})}
- h.cd[k]=s.cd*(1-Math.min(.5,F.M.cdr))*(F.pot[k]?PCD:1)*(don(C,'eco')?.65:1);h.st='libre';h.cast=.35;if(!['nova','torbellino','grito','muro','cuchillas','humo','veneno','liche','esqueletos','halcon','paso'].includes(k))h.dir=dir;emit(C,'hechizo',{k,x:h.x,z:h.z});
+ h.cd[k]=s.cd*(1-Math.min(.5,F.M.cdr))*(F.pot[k]?PCD:1)*(don(C,'eco')?.65:1);h.st='libre';h.cast=.35;h.hech=k;h.hechN=(h.hechN||0)+1;if(!['nova','torbellino','grito','muro','cuchillas','humo','veneno','liche','esqueletos','halcon','paso'].includes(k))h.dir=dir;emit(C,'hechizo',{k,x:h.x,z:h.z});
  const m=(v.m||0)*q,A=(k2,o)=>claseArea(C,k2,p.x,p.z,o);
  switch(k){
   case'torbellino':claseArea(C,k,h.x,h.z,{r:v.r,cada:v.dur/6,dur:v.dur,mult:m,sigue:1,o:{emp:1.5}});h.giro=v.dur;break;

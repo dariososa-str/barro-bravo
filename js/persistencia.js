@@ -13,7 +13,7 @@ function clean(o){
  s.lvl=n(o.lvl,1,1,FLOORMAX);for(const k of['str','agi','vit','spd'])s[k]=n(o[k],b[k],1,1e7);for(const k of['xp','gold','pend','bones','eggs','at'])s[k]=n(o[k],b[k]);
  s.pend=Math.min(s.pend,9999);s.xp=Math.min(s.xp,need(s.lvl)*50);s.cap=24+6*Math.floor((n(o.cap,24,24,CAPMAX)-24)/6);s.asell=n(o.asell,-1,-1,2);
  for(const k of['mute','music'])s[k]=o[k]===undefined?b[k]:!!o[k];s.vm=n(o.vm,55,0,100);s.vs=n(o.vs,80,0,100);s.cal=n(o.cal,0,0,3);s.cam=n(o.cam,100,60,130);
- if(s.cl){for(const k of hechDe(s.cl)){const v=o.hz&&n(o.hz[k],0,0,HMAX);if(v)s.hz[k]=v}s.pas=num(o.pas,Object.keys(PASIVA),PAMAX);claseAprende(s)}
+ if(s.cl){for(const k of hechDe(s.cl)){const v=o.hz&&n(o.hz[k],0,0,HMAX);if(v)s.hz[k]=v}s.ord=[...new Set(arr(o.ord))].filter(k=>typeof k==='string'&&hechDe(s.cl).includes(k)&&s.hz[k]);s.pas=num(o.pas,Object.keys(PASIVA),PAMAX);claseAprende(s)}
  s.bag=list(o.bag,CAPMAX+60);s.shop=list(o.shop,6);for(const k in SLOTC){const t=it(o.gear&&o.gear[k]);if(mia(t)&&t.s===k)s.gear[k]=t}
  for(const k in PETS){const p=o.pets&&o.pets[k];if(p&&typeof p==='object')s.pets[k]={l:n(p.l,1,1,PETMAX),r:n(p.r,0,0,3),c:n(p.c,0,0,1e6)}}s.pet=has(s.pets,o.pet)?o.pet:null;
  s.tot=num(o.tot,Object.keys(TOT),TOTMAX);s.cue=n(o.cue,0,0,CUEMAX);s.pra=praLimpia(o.pra,num);s.his=hisLimpia(o.his,num,s.pra);

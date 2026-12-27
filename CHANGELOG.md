@@ -6,6 +6,9 @@
 - La arena por turnos y todo lo que dependía de ella: pisos, clanes, talentos, reliquias, brebajes, expediciones, retos, ascenso y modo 2D. Las partidas con clase cargan igual.
 
 ### Agregado
+- Barra de experiencia abajo, a todo lo ancho, con el nivel y el porcentaje. Brilla cuando ganas experiencia y al subir de nivel. En las cuevas, lo claro es lo que cobras al salir.
+- Los hechizos se cambian de lugar arrastrando uno sobre otro, en Pausa o en el Campamento, en Hechizos. El orden se guarda en cada personaje.
+- Una pose propia para cada hechizo.
 - La Isla de las Gallinas tiene vida propia: cuidadores que tiran alimento, huevos y botellas, gallinas ninja, con escudo, brujas y gordas, y huevos con patas que sueltan pollitos, monedas o cosas peores.
 - Juanchala, el patrón de la isla: pelea con fajos de billetes y a media vida se vuelve loco, despide a todo el mundo y tira rayos. Es un jefe aparte de la historia, nivel 38.
 - La Bóveda de Juanchala: una mazmorra propia con dos guardianes y la Gallina de los Huevos de Oro. Se abre con la llave que deja Juanchala.
@@ -20,6 +23,7 @@
 - Un personaje por clase: cada uno guarda su nivel, equipo, monedas y mundo. Se cambia desde Campamento, en Personaje o en Partida.
 
 ### Cambiado
+- Movimientos más fluidos: los golpes se encadenan sin volver al reposo, con cadera, torso, brazo y mano uno detrás del otro. Correr, rodar y volar pasan de uno a otro sin saltos, y las criaturas toman impulso, golpean y se asientan. La velocidad de pelea es la misma.
 - El personaje del campamento siempre se abre mirando de frente y ya no gira solo; se lo puede girar con el mouse.
 - El luchador arranca y frena con un poco de inercia, y los golpes de criaturas grandes lo empujan más. Las explosiones empujan desde su centro.
 - Golpes y hechizos con efectos propios: estela del arma, destello de impacto, fuego, hielo, grietas, humo y círculo al lanzar. Los monstruos se aclaran un instante al recibir un golpe, salvo con la opción de reducir movimiento del sistema.

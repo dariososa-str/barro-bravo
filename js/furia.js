@@ -10,7 +10,7 @@ const FURR=6.4,FURMAR=10,FURHOYO=7,FUROLA=8.5; // alcances: espada, marca, aguje
 function cuevaFuria(C,I){const h=C.h,cl=FURIA[h.f.cl]?h.f.cl:'guerrero';if(h.rage<100||h.st==='caido'||C.fur)return false;
  const f={k:cl,t:0,dado:[],q:0,n:0};
  if(cl==='asesina'){f.l=cercanos(C,h,FURMAR*amp(h.f)).filter(m=>m.st!=='duerme'||near(m,h)<6).map(m=>m.i);if(!f.l.length){emit(C,'nada',{x:h.x,z:h.z});return false}}
- if(cl==='mago'){const p=clasePunto(C,I,8);f.x=p.x;f.z=p.z;h.dir=p.a;h.cast=.35}
+ if(cl==='mago'){const p=clasePunto(C,I,8);f.x=p.x;f.z=p.z;h.dir=p.a;h.cast=.35;h.hech='meteoro';h.hechN=(h.hechN||0)+1}
  if(cl==='guerrero'){h.st='furia';h.T=h.t=.95;f.a0=h.dir-2.4;f.a=f.a0}
  if(cl==='nigromante'){h.espec=4.4;h.red=Math.max(h.red||0,4.4);h.redM=Math.max(h.redM||0,.35)}
  h.rage=0;h.inv=Math.max(h.inv,cl==='guerrero'?1.1:.7);C.fur=f;emit(C,'furia',{x:h.x,z:h.z,k:cl});return true}
