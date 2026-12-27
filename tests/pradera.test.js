@@ -1,28 +1,30 @@
 'use strict';
 const test=require('node:test'),A=require('node:assert/strict'),{cargar,rng}=require('./cargar');
-const G=cargar(),X=require('./explorador')(G,rng(7)),{CN,CQ}=G;
+const G=cargar(),X=require('./explorador')(G,rng(7)),{PN,CQ}=G;
 const nueva=(seed=1,f)=>{G.setRnd(rng(seed));const S=G.newState();if(f)f(S);return[S,G.praderaNueva(S)]};
 const pasa=(S,C,t,I={})=>{for(let i=0;i<t*30;i++)G.praderaPaso(S,C,typeof I==='function'?I():I,1/30)};
-const va=(S,C,x,z)=>{C.h.x=x;C.h.z=z;pasa(S,C,.1)};
+const va=(S,C,x,z)=>{C.h.x=x;C.h.z=z;pasa(S,C,.1)},lug=(C,id)=>C.R.find(r=>r.id===id);
 
-test('pradera: se llega a pie a todos los lugares, secretos y personas',()=>{
- const[,C]=nueva(),D=X.ruta(C,C.h.x,C.h.z,true),en=o=>D[Math.floor(o.z/CQ)*CN+Math.floor(o.x/CQ)];
- for(const r of C.R)A.ok(en(r)>0,r.n);for(const o of[...C.props,...C.mon])if(o.k!=='boca')A.ok(en(o)>=0,`${o.k} ${o.id} en ${o.x/CQ|0},${o.z/CQ|0}`);
- const E=X.ruta(C,C.h.x,C.h.z),ce=o=>E[Math.floor(o.z/CQ)*CN+Math.floor(o.x/CQ)];
- A.ok(ce(C.R[8])<0,'el cementerio debe estar sellado');A.ok(ce(C.props.find(p=>p.k==='cofre'&&p.id===0))<0,'el secreto debe estar tapado');
- for(const r of C.R)if(r.i!==8)A.ok(ce(r)>=0,r.n);for(const o of C.props)if(o.k!=='boca'&&!(o.k==='cofre'&&o.id===0))A.ok(ce(o)>=0,`${o.k} ${o.id}`)});
+const revisa=(seed,n)=>{for(let s=seed;s<seed+n;s++){const[S,C]=nueva(s),D=X.ruta(C,C.h.x,C.h.z,true),E=X.ruta(C,C.h.x,C.h.z),en=(M,o)=>M[Math.floor(o.z/CQ)*PN+Math.floor(o.x/CQ)];
+  const b=new Set(C.R.filter(r=>r.m).map(r=>r.b));A.equal(b.size,6,`mundo ${s}: faltan biomas`);A.ok(C.R.length>55,`mundo ${s}: ${C.R.length} lugares`);A.ok(C.R.filter(r=>r.k==='refugio').length>=11);for(const L of G.LUGAR)A.ok(lug(C,L.id),`mundo ${s}: falta ${L.n}`);
+  const cerrado=o=>o.id==='cementerio'||o.id==='secreto'||o.k==='cofre'&&o.id===0;for(const o of[...C.R,...C.props]){const p=o.k==='boca'&&o.act?{x:o.x,z:o.z+4}:o;A.ok(en(D,p)>=0,`mundo ${s}: ${o.k} ${o.n||o.id}`);A.equal(en(E,p)<0,cerrado(o),`mundo ${s}: puerta de ${o.k} ${o.n||o.id}`)}}G.setRnd()};
+for(const i of[0,1,2,3])test(`mundo: 50 semillas donde se llega a todo (${i+1} de 4)`,()=>revisa(1+i*50,50));
+test('mundo: la semilla se repite al volver de la cueva y cambia al entrar',()=>{const[S,C]=nueva(3),s=S.pra.s;S.pra.u[2]=1;const D=G.praderaNueva(S,'cueva');A.equal(S.pra.s,s);A.equal(D.terr,C.terr);A.ok(!D.props.some(p=>p.k==='cofre'&&p.id===2));A.ok(G.cuevaLibre(D,D.h.x,D.h.z,.4));const E=G.praderaNueva(S);A.notEqual(S.pra.s,s);A.ok(E.props.some(p=>p.k==='cofre'&&p.id===2));A.equal(G.clean(JSON.parse(JSON.stringify(S))).pra.s,S.pra.s);
+ const a=G.praMundo(77),b=(G.praMundo(78),G.praMundo(77));A.deepEqual(a.T,b.T);A.equal(JSON.stringify(a.O),JSON.stringify(b.O));G.setRnd()});
+test('mundo: tótems, viaje y niveles por zona',()=>{const[S,C]=nueva(4),r=C.R.find(r=>r.k==='refugio'),a=C.R.filter(r=>r.k==='pelea');A.ok(!G.praderaViaja(S,C,r.i));va(S,C,r.x,r.z);A.ok(S.pra.w[r.i]);va(S,C,...[G.PC*CQ,(G.PC+3)*CQ]);A.ok(S.pra.w[0]);A.ok(G.praderaViaja(S,C,r.i));A.ok(G.cuevaLibre(C,C.h.x,C.h.z,.4));A.ok(G.near(C.h,r)<5);
+ const v=a.find(r=>r.b===5);A.ok(v.lo>=26);va(S,C,v.x,v.z);A.ok(v.live&&v.niv===v.lo&&C.f===v.lo);A.ok(!G.praderaViaja(S,C,0),'en pelea no se viaja');S.lvl=99;A.equal(G.praNivel(S,v),v.lo+8);A.ok(C.mon.length<60);G.setRnd()});
 test('pradera: encargo completo, una sola paga',()=>{
- const[S,C]=nueva();A.equal(G.praDe(S,'greda')[1],'nuevo');A.equal(G.praEntrega(S,C,'babosas'),null);A.ok(G.praAcepta(S,C,'babosas'));A.ok(!G.praAcepta(S,C,'babosas'));
+ const[S,C]=nueva();va(S,C,lug(C,'huerta').x+18,lug(C,'huerta').z);A.equal(G.praDe(S,'greda')[1],'nuevo');A.equal(G.praEntrega(S,C,'babosas'),null);A.ok(G.praAcepta(S,C,'babosas'));A.ok(!G.praAcepta(S,C,'babosas'));
  for(const m of C.mon.filter(m=>m.k==='babosa')){m.st='va';C.h.f.atk=1e9;C.ev.length=0;G.cuevaMuere(C,m)}
  const l=C.ev.splice(0);A.ok(l.length);const p=G.cuevaPaso;for(let i=0;i<8;i++)G.praSuma(S,C,'babosas');
  A.equal(C.marca.greda,'listo');const g=S.gold,o=G.praEntrega(S,C,'babosas');A.ok(S.gold>g&&o.item);A.equal(G.praEntrega(S,C,'babosas'),null);A.equal(G.praDe(S,'greda')[0],'piedras')});
 test('pradera: las tres piedras abren el cementerio y el mundo lo recuerda',()=>{
- const[S,C]=nueva();for(const p of C.props.filter(p=>p.k==='piedra')){C.cerca=p;G.praderaUsa(S,C);A.ok(!p.on,'con monstruos cerca no despierta');C.R[p.room].done=true;C.R[p.room].live=false;C.cerca=p;G.praderaUsa(S,C);A.ok(p.on)}
+ const[S,C]=nueva();for(const p of C.props.filter(p=>p.k==='piedra')){C.R[p.room].pob||G.praPuebla(S,C,C.R[p.room]);C.cerca=p;G.praderaUsa(S,C);A.ok(!p.on,'con monstruos cerca no despierta');C.R[p.room].done=true;C.R[p.room].live=false;C.cerca=p;G.praderaUsa(S,C);A.ok(p.on)}
  A.ok(!C.doors.find(d=>d.k==='sello').shut);S.pra.f[3]=1;const Z=G.clean(JSON.parse(JSON.stringify(S))),D=G.praderaNueva(Z);A.ok(!D.doors.find(d=>d.k==='sello').shut);A.ok(!D.props.some(p=>p.k==='figura'&&p.id===3));
  const v=JSON.parse(JSON.stringify(S));delete v.pra;A.deepEqual(JSON.stringify(G.clean(v).pra),JSON.stringify(G.praNueva()));v.pra={q:{babosas:99,x:1},t:'no'};A.equal(G.clean(v).pra.q.babosas,2)});
 test('pradera: los monstruos vuelven a su lugar si huyes y la aldea es segura',()=>{
- const[S,C]=nueva(),r=C.R[1];va(S,C,r.x,r.z);A.ok(r.live);va(S,C,29*CQ,48*CQ);A.ok(!r.live);C.h.hp=10;C.h.caldo=0;pasa(S,C,15);A.equal(C.h.caldo,2);A.ok(C.h.hp===C.h.max);
+ const[S,C]=nueva(),r=lug(C,'huerta');va(S,C,r.x,r.z);A.ok(r.live);va(S,C,G.PC*CQ,(G.PC+3)*CQ);A.ok(!r.live);C.h.hp=10;C.h.caldo=0;pasa(S,C,15);A.equal(C.h.caldo,2);A.ok(C.h.hp===C.h.max);
  A.ok(C.mon.filter(m=>m.room===1).every(m=>m.st==='duerme'&&m.hp===m.max))});
 test('pradera: el bot limpia campamentos y vence al Viejo Colmillo',()=>{
- let gana=0,n=0;for(let s=1;s<=4;s++)for(const i of[1,2,3,4,5,6,7,8]){const[S,C]=nueva(s*10+i);C.doors.forEach(d=>d.shut=false);const r=C.R[i],M={};C.h.x=r.x+(i===8?5:0);C.h.z=r.z+(i===8?5:0);while(!C.over&&!r.done&&C.t<240){G.praderaPaso(S,C,X.piensa(C,M,.75),1/30);C.ev.length=0;A.ok(G.cuevaLibre(C,C.h.x,C.h.z,.2));A.ok(Number.isFinite(C.h.hp))}
+ let gana=0,n=0;for(let s=1;s<=4;s++)for(let j=1;j<=8;j++){const[S,C]=nueva(s*10+j),i=[...['huerta','bosque','orilla','ruinas','cementerio'].map(k=>lug(C,k).i),...C.R.filter(r=>r.k==='pelea'&&!r.id).map(r=>r.i)][j-1];S.lvl=C.R[i].lo;G.praderaHeroe(S,C);C.doors.forEach(d=>d.shut=false);const r=C.R[i],M={};C.h.x=r.x+(C.R[i].k==='jefe'?5:0);C.h.z=r.z+(C.R[i].k==='jefe'?5:0);while(!C.over&&!r.done&&C.t<240){G.praderaPaso(S,C,X.piensa(C,M,.75),1/30);C.ev.length=0;A.ok(G.cuevaLibre(C,C.h.x,C.h.z,.2));A.ok(Number.isFinite(C.h.hp))}
   n++;if(r.done)gana++;else if(process.env.VER)console.log(r.n,s,C.over,C.t.toFixed(0),C.mon.filter(m=>m.room===i).map(m=>m.k+(m.hp/m.max).toFixed(2)).join());if(process.env.VER)console.log(r.n,C.t.toFixed(0),(C.h.hp/C.h.max).toFixed(2));if(C.over){G.praderaRevive(S,C);A.equal(C.over,null);A.equal(C.h.hp,C.h.max)}const o=G.praderaCobra(S,C);if(r.done)A.ok(o.xp>0);A.equal(G.praderaCobra(S,C),null)}A.ok(gana>=n*.7,`${gana} de ${n}`);G.setRnd()});

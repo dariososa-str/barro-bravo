@@ -59,10 +59,11 @@ function cuevaDist(R,from){const d=R.map(()=>99),q=[from];d[from]=0;while(q.leng
 const botin=(C,r)=>mkItem(C.f,r,undefined,C.h.f.cl);
 const med=a=>a.sort((x,y)=>x-y)[a.length>>1];
 // Estado común a la cueva y al mundo abierto: luchador, referencias de monstruos y listas vacías.
+const cuevaRef=(S,f)=>{const ref=[...Array(9)].map(()=>enemy(f,{plain:true}));return{max:med(ref.map(e=>e.max))*(S.cl?1.45+.004*Math.min(f,50):1),atk:med(ref.map(e=>e.atk))*(S.cl?1.45:1),def:med(ref.map(e=>e.def))*.7}};
 function cuevaBase(S,f,d){
- const ref=[...Array(9)].map(()=>enemy(f,{plain:true})),h=hero(S);
+ const ref=cuevaRef(S,f),h=hero(S);
  return{d,f,luck:luckOf(S),R:[],E:[],map:null,doors:[],mon:[],shots:[],zon:[],drops:[],props:[],traps:[],ev:[],t:0,key:false,over:null,room:0,uid:1,kills:0,dones:[],pick:null,mios:[],areas:[],siervos:[],tumbas:[],
-  ref:{max:med(ref.map(e=>e.max))*(S.cl?1.45+.004*Math.min(f,50):1),atk:med(ref.map(e=>e.atk))*(S.cl?1.45:1),def:med(ref.map(e=>e.def))*.7},loot:{gold:0,xp:0,bones:0,items:[]},total:0,
+  ref,n:CN,loot:{gold:0,xp:0,bones:0,items:[]},total:0,
   h:{f:h,x:0,z:0,dir:Math.PI,hp:h.max,max:h.max,sh:h.sh||0,air:3,airM:3,rage:Math.min(100,h.rage),caldo:2,st:'libre',t:0,n:0,chain:0,inv:0,hits:0,buff:0,buffM:1,red:0,redM:0,cd:{},r:.42,vx:0,vz:0,y:0,slow:0,saved:false,pet:h.pet?{k:h.pet.k,x:0,z:0,t:2}:null}}}
 function cuevaNueva(S,d=1){
  d=clamp(Math.floor(d)||1,1,cueMax(S));
@@ -82,7 +83,7 @@ function cuevaNueva(S,d=1){
  for(const r of R)cuevaLlena(C,r);
  const s=R[0];C.h.x=s.x;C.h.z=s.z;if(C.h.pet){C.h.pet.x=s.x-1.2;C.h.pet.z=s.z}s.seen=s.done=true;C.total=C.R.filter(r=>r.k!=='secreto').length;
  return C}
-const cuevaSolid=(C,x,z)=>{const a=ctile(x),b=ctile(z);if(a<0||b<0||a>=CN||b>=CN)return true;const i=cidx(a,b);return!C.map[i]||C.doors.some(d=>d.shut&&d.cells.includes(i))};
+const cuevaSolid=(C,x,z)=>{const a=ctile(x),b=ctile(z);if(a<0||b<0||a>=C.n||b>=C.n)return true;const i=b*C.n+a;return!C.map[i]||C.doors.some(d=>d.shut&&d.cells.includes(i))};
 const cuevaLibre=(C,x,z,r)=>!cuevaSolid(C,x-r,z-r)&&!cuevaSolid(C,x+r,z-r)&&!cuevaSolid(C,x-r,z+r)&&!cuevaSolid(C,x+r,z+r);
 function cuevaLugar(C,r,m=1,lejos=0){for(let i=0;i<60;i++){const x=(r.x0+m+rnd()*(r.w-2*m))*CQ,z=(r.y0+m+rnd()*(r.h-2*m))*CQ;if(cuevaLibre(C,x,z,.75)&&(!lejos||Math.hypot(x-C.h.x,z-C.h.z)>lejos))return[x,z]}return[r.x,r.z]}
 function cuevaMon(C,k,x,z,room,asleep=true){const B=BICHO[k],s=1+.05*(C.d-1),hp=Math.max(1,Math.round(C.ref.max*B.hp*s)),m={i:C.uid++,k,x,z,hx:x,hz:z,room,hp,max:hp,atk:C.ref.atk*B.atk*s,def:C.ref.def,lvl:C.f,r:B.r,dir:rnd()*6.28,st:asleep?'duerme':'nace',t:asleep?0:.7,cd:.5+rnd()*B.cd,y:0,kx:0,kz:0,burn:0,burnN:0,cold:0,a:rnd()*6.28,side:rnd()<.5?1:-1,pat:0};C.mon.push(m);return m}
