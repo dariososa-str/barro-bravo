@@ -16,7 +16,7 @@ function mkItem(l,r=rollRar(),s,cl='guerrero'){
  if(!s)s=pick(['arma','arma','arma','cabeza','torso','manos','pies','pies']);
  l=clamp(Math.floor(l)||1,1,FLOORMAX);
  const a=[];for(let i=0;i<Math.min(3,r);i++)a.push([pick(Object.keys(STAT)),rollStat(l)]);
- return{i:uid++,s,k:pick(Object.keys(kinds(s)).filter(k=>KCL[k]===cl)),r,l,c:ri(0,COLS.length-1),a,e:s==='arma'&&r>0&&rnd()<.2+.12*r?pick(Object.keys(ELEM)):null,p:r===4?'h_'+pick(hechDe(cl)):null}}
+ return{i:uid++,s,k:pick(Object.keys(kinds(s)).filter(k=>KCL[k]===cl&&!UNI[k])),r,l,c:ri(0,COLS.length-1),a,e:s==='arma'&&r>0&&rnd()<.2+.12*r?pick(Object.keys(ELEM)):null,p:r===4?'h_'+pick(hechDe(cl)):null}}
 const rollStat=l=>Math.max(1,Math.round((1+l*.22)*(.7+rnd()*.6)));
 const iname=t=>t.p?`${kinds(t.s)[t.k][0]}: ${LEG[t.p].n}`:kinds(t.s)[t.k][0]+(t.e?' de '+ELEM[t.e][0]:'');
 const ipow=t=>t.s==='arma'?(8+3.2*t.l)*RAR[t.r][2]*kinds('arma')[t.k][1]:(3+2*t.l)*RAR[t.r][2]*kinds(t.s)[t.k][1];

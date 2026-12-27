@@ -13,8 +13,8 @@ test('cueva: 200 mazmorras conectadas, de 25 a 30 zonas, y nadie nace en la roca
   // los guardianes se alcanzan sin llave; el jefe y los secretos, no
   const E=X.ruta(C,C.h.x,C.h.z);for(const r of C.R)A.equal(E[cel(r)]>=0,!['jefe','secreto'].includes(r.k),`${m}: ${r.k}`)}G.setRnd()});
 test('mazmorra: el contorno es irregular y cada tema trae lo suyo',()=>{
- A.equal(G.TEMA.length,4);A.equal(new Set(G.TEMA.map(t=>t.jefe)).size,4);
- G.TEMA.forEach((t,i)=>{const[S,C]=nueva(70+i,i+1);A.equal(C.tema,t);for(const k of[t.jefe,...t.sub,...t.nido,...t.m.map(x=>x[0])])A.ok(G.BICHO[k]&&G.BICHO[k].t,k);A.ok(C.mon.some(m=>m.k===t.jefe));
+ const TE4=G.TEMA.filter(t=>!t.fijo);A.equal(TE4.length,4);A.equal(new Set(G.TEMA.map(t=>t.jefe)).size,5);
+ TE4.forEach((t,i)=>{const[S,C]=nueva(70+i,i+1);A.equal(C.tema,t);for(const k of[t.jefe,...t.sub,...t.nido,...t.m.map(x=>x[0])])A.ok(G.BICHO[k]&&G.BICHO[k].t,k);A.ok(C.mon.some(m=>m.k===t.jefe));
   for(const r of C.R)A.ok(r.cel.length<r.w*r.h*.93,'zona casi rectangular');
   // recursos: solo los de las tierras de ese tema
   const m=C.mon.find(m=>m.k===t.sub[0]);G.criaBotin(C,m);const l=C.drops.filter(d=>d.k==='recurso');A.ok(l.length>0);A.ok(l.every(d=>t.rec.includes(+d.n[1])))});G.setRnd()});

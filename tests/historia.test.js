@@ -6,12 +6,12 @@ const vacia=C=>{C.mon=[];C.R.forEach(r=>{r.m=null;r.pob=true;r.done=true})};
 const nivel=(S,lv,cl)=>{while(S.lvl<lv)G.gainXp(S,G.need(S.lvl));S.pend=0;G.hechDe(cl).forEach((q,i)=>{if(lv>=G.HNIV[i])S.hz[q]=Math.min(5,1+Math.floor(lv/8))});for(const q of['arma','cabeza','torso','manos','pies'])S.gear[q]=G.mkItem(Math.max(1,lv-1),Math.min(3,1+Math.floor(lv/8)),q,cl)};
 
 test('historia: siete jefes cada vez más fuertes, con guarida, fases y un subjefe por bioma',()=>{
- A.equal(JEFES.length,7);JEFES.forEach((j,i)=>{const B=BICHO[j.k],L=LUGAR.find(l=>l.id===j.l);A.ok(B.boss&&L&&L.m[0]===j.k&&L.cerco,j.k);A.ok(j.ll&&j.es&&j.a&&j.z);if(i){A.ok(j.lv>JEFES[i-1].lv);A.equal(L.lo,j.lv);A.ok(B.fases.length>=2);A.ok(new Set(B.fases.flat()).size>=4)}});
+ A.equal(G.JEFN,7);JEFES.slice(0,7).forEach((j,i)=>{const B=BICHO[j.k],L=LUGAR.find(l=>l.id===j.l);A.ok(B.boss&&L&&L.m[0]===j.k&&L.cerco,j.k);A.ok(j.ll&&j.es&&j.a&&j.z);if(i){A.ok(j.lv>JEFES[i-1].lv);A.equal(L.lo,j.lv);A.ok(B.fases.length>=2);A.ok(new Set(B.fases.flat()).size>=4)}});
  A.equal(BICHO.rey.fases.length,3);for(let b=0;b<6;b++)A.ok(LUGAR.some(l=>l.sub&&l.b[0]===b&&BICHO[l.sub].sub));
  for(const k in BICHO)for(const q of(BICHO[k].fases||[]).flat())A.ok(ATAQ[q],k+' '+q)});
 test('historia: cada mundo tiene todas las guaridas y subjefes en su bioma',()=>{for(let s=1;s<=25;s++){const L=G.praMundo(s*97).L;for(const o of LUGAR)if(o.cap||o.sub){const r=L.find(r=>r.id===o.id);A.ok(r&&o.b.includes(r.b),`${s} ${o.id}`)}}});
 test('historia: la cadena de llaves es estricta y cada jefe abre solo la guarida siguiente',()=>{
- const[S,C]=campo(),ab=()=>C.doors.filter(d=>d.cap).sort((a,b)=>a.cap-b.cap).map(d=>d.shut?0:1).join('');vacia(C);const h=C.h;A.equal(ab(),'000000');
+ const[S,C]=campo(),ab=()=>C.doors.filter(d=>d.cap&&d.cap<G.JEFN).sort((a,b)=>a.cap-b.cap).map(d=>d.shut?0:1).join('');vacia(C);const h=C.h;A.equal(ab(),'000000');
  G.hisVence(S,C,3,h.x,h.z);A.equal(ab(),'000000');A.equal(S.his.k,0);
  for(let i=0;i<7;i++){A.equal(G.hisAbierta(S,i),i>0);const m=G.cuevaMon(C,JEFES[i].k,h.x+2,h.z,1,false);m.st='va';m.hp=1;m.burn=3;m.burnN=9;m.burnT=0;for(let q=0;q<90&&S.his.k===i;q++){h.hp=h.max;C.over=null;G.praderaPaso(S,C,{},1/60);C.ev.length=0}A.equal(S.his.k,i+1,JEFES[i].k);A.equal(ab(),'1'.repeat(Math.min(6,i+1)).padEnd(6,'0'));A.ok(S.his.e[i]>=1)}
  const D=G.clean(JSON.parse(JSON.stringify(S)));for(const q of['k','d','v','e'])A.equal(JSON.stringify(D.his[q]),JSON.stringify(S.his[q]));A.ok(G.hisGuia(S));

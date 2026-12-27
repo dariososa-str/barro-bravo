@@ -39,7 +39,7 @@ test('agua: lo claro se pisa, lo hondo solo con alas y la lava quema sin matar',
   {G.cuevaPaso(C,{golpe:true},1/30);G.cuevaPaso(C,{},1/30);A.ok(!h.vuela,'pelear lo baja');h.paz=9;h.st='libre'}
   if(d){pon(d);const x=h.x;delete h.f.gear.alas;for(let i=0;i<30*40&&G.cuevaSolid(C,h.x,h.z);i++)G.cuevaPaso(C,{x:1},1/30);A.ok(!G.cuevaSolid(C,h.x,h.z),'sin alas sobre lo hondo se puede salir')}}
  A.ok(vio>=3);G.setRnd()});
-test('mundo: el agua no saltea ninguna puerta y hay muchas más criaturas',()=>{let n=0;for(let s=1;s<=20;s++){const[S,C]=nueva(s),V=Uint8Array.from(C.map,(x,i)=>x||C.agu[i]?1:0),E=X.ruta({...C,map:V},C.h.x,C.h.z);for(const r of C.R)if(r.cap||r.id==='secreto'||r.id==='cementerio')A.ok(E[Math.floor(r.z/CQ)*PN+Math.floor(r.x/CQ)]<0,`mundo ${s}: ${r.n}`);
+test('mundo: el agua no saltea ninguna puerta y hay muchas más criaturas',()=>{let n=0;for(let s=1;s<=20;s++){const[S,C]=nueva(s),V=Uint8Array.from(C.map,(x,i)=>x||C.agu[i]?1:0),E=X.ruta({...C,map:V},C.h.x,C.h.z);for(const r of C.R)if(r.cap&&r.cap<G.JEFN||r.id==='secreto'||r.id==='cementerio')A.ok(E[Math.floor(r.z/CQ)*PN+Math.floor(r.x/CQ)]<0,`mundo ${s}: ${r.n}`);
  n+=C.R.reduce((a,r)=>a+(r.m?r.m.length:0)+(r.w2?r.w2.length:0),0);for(const r of C.R)if(r.suelto){G.praPuebla(S,C,r);A.ok(C.mon.filter(m=>m.room===r.i).every(m=>C.map[Math.floor(m.z/CQ)*PN+Math.floor(m.x/CQ)]))}}A.ok(n/20>3800&&n/20<6500,`${n/20} criaturas`);G.setRnd()});
 
 test('el relieve deja a ras el agua y los puentes, planos los lugares y sin escalones',()=>{for(const s of [5,4242]){const g=cargar(),W=g.praMundo(s),B=g.praRelieve(W),n=g.PN,cero=B[W.T.findIndex(k=>k===g.TE.agua)];let max=0,salto=0;

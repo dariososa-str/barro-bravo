@@ -38,8 +38,9 @@ const LUGAR=[
  {id:'secreto',k:'secreto',n:'Pared hueca',d:'Alguien escondió algo aquí.',b:[0,1],r:[18,60],w:3,h:3,cerco:1},
  {id:'cementerio',k:'jefe',n:'Cementerio de Mamuts',d:'El último sigue de pie.',b:[0],r:[28,80],w:11,h:11,cerco:1,m:['mamut'],dur:1.3},
  {id:'boca',k:'boca',n:'Boca de la Cueva Honda',d:'De adentro sale aire frío.',b:[0,1],r:[18,48],w:7,h:5},
- {id:'rosal',cap:1,b:[1],r:[60,150],n:'El Rosal Negro',d:'Las espinas apuntan hacia adentro.'},{id:'fauces',cap:2,b:[2],r:[60,170],n:'La Poza de las Fauces',d:'El barro respira.'},{id:'nido',cap:3,b:[3],r:[110,260],n:'Nido de Ventisca',d:'Escarcha con forma de garras.'},{id:'coliseo',cap:4,b:[4],r:[110,260],n:'Coliseo de Bronce',d:'Algo hace tictac bajo la arena.'},{id:'abismo',cap:5,b:[5],r:[180,300],n:'Boca del Abismo',d:'El calor te dice que no.'},{id:'trono',cap:6,b:[5],r:[180,300],n:'Trono del Rey Hueco',d:'Silencio.'},
- {id:'subavispa',sub:'reinavispa',b:[0],r:[26,80],n:'Colmena Alta',d:'Zumba hasta el suelo.',m:['reinavispa','avispa','avispa']},{id:'subarana',sub:'viudamadre',b:[1],r:[60,150],n:'Telar de la Viuda',d:'Hay capullos del tamaño de una persona.',m:['viudamadre','arana','arana']},{id:'subcapitan',sub:'capitan',b:[2],r:[60,170],n:'Naufragio Seco',d:'Nadie sabe cómo llegó un barco aquí.',m:['capitan','ahogado','ahogado']},{id:'sublobo',sub:'lobofiero',b:[3],r:[110,260],n:'Roca del Aullido',d:'La manada tiene dueño.',m:['lobofiero','lobo','lobo']},{id:'subfaraon',sub:'faraon',b:[4],r:[110,260],n:'Tumba Abierta',d:'La puerta se rompió desde adentro.',m:['faraon','esqueleto','esqueleto']},{id:'subyunque',sub:'yunque',b:[5],r:[180,300],n:'Playa de Escoria',d:'Pinzas marcadas en la piedra.',m:['yunque','cangrejo']}];
+ {id:'rosal',cap:1,b:[1],r:[60,150],n:'El Rosal Negro',d:'Las espinas apuntan hacia adentro.'},{id:'fauces',cap:2,b:[2],r:[60,170],n:'La Poza de las Fauces',d:'El barro respira.'},{id:'nido',cap:3,b:[3],r:[110,260],n:'Nido de Ventisca',d:'Escarcha con forma de garras.'},{id:'coliseo',cap:4,b:[4],r:[110,260],n:'Coliseo de Bronce',d:'Algo hace tictac bajo la arena.'},{id:'abismo',cap:5,b:[5],r:[180,300],n:'Boca del Abismo',d:'El calor te dice que no.'},{id:'trono',cap:6,b:[5],r:[180,300],n:'Trono del Rey Hueco',d:'Silencio.'},{id:'gerencia',cap:7,b:[9],n:'La Gerencia',d:'Huele a billete nuevo.'},
+ {id:'subavispa',sub:'reinavispa',b:[0],r:[26,80],n:'Colmena Alta',d:'Zumba hasta el suelo.',m:['reinavispa','avispa','avispa']},{id:'subarana',sub:'viudamadre',b:[1],r:[60,150],n:'Telar de la Viuda',d:'Hay capullos del tamaño de una persona.',m:['viudamadre','arana','arana']},{id:'subcapitan',sub:'capitan',b:[2],r:[60,170],n:'Naufragio Seco',d:'Nadie sabe cómo llegó un barco aquí.',m:['capitan','ahogado','ahogado']},{id:'sublobo',sub:'lobofiero',b:[3],r:[110,260],n:'Roca del Aullido',d:'La manada tiene dueño.',m:['lobofiero','lobo','lobo']},{id:'subfaraon',sub:'faraon',b:[4],r:[110,260],n:'Tumba Abierta',d:'La puerta se rompió desde adentro.',m:['faraon','esqueleto','esqueleto']},{id:'subyunque',sub:'yunque',b:[5],r:[180,300],n:'Playa de Escoria',d:'Pinzas marcadas en la piedra.',m:['yunque','cangrejo']},{id:'subcapataz',sub:'capataz',b:[9],n:'El Fichero',d:'Aquí se marca la entrada. Nadie marca la salida.',m:['capataz','cuidador','cuidador']},
+ {id:'boveda',k:'boca',n:'La Bóveda',d:'Una puerta blindada debajo de un gallinero.',b:[9],w:7,h:5}];
 for(const o of LUGAR){if(o.cap)Object.assign(o,{k:'jefe',w:11,h:11,cerco:1,lo:JEFES[o.cap].lv,m:[JEFES[o.cap].k],dur:1.25});if(o.sub)Object.assign(o,{k:'pelea',w:10,h:10,dur:1})}
 const PLUG=1300,PLUGC=680,PSUEL=460,PCOF=260,PISLA=16; // topes de lugares, de lugares con nombre, de manadas sueltas y de cofres por mundo; mínimo de lugares en la isla
 const GENTE={
@@ -99,7 +100,7 @@ function praMundo(seed){
  const seco=r=>{let n=0;for(let y=-1;y<=r.h;y+=2)for(let x=-1;x<=r.w;x+=2)if(liq(T[pidx(r.x0+x,r.y0+y)]))n++;return n<3};
  // va probando y afloja: primero sin bioma exacto, después sin distancia
  const busca=(o,bs,r1,r2,cx=PC,cy=PC,sep=4)=>{for(let t=0;t<3000;t++){const a=al()*6.28,d=t<2600?r1+al()*(r2-r1):r1+al()*(r2-r1)*1.4,r={...o,x0:M.round(cx+M.cos(a)*d-o.w/2),y0:M.round(cy+M.sin(a)*d-o.h/2)};if(!cabe(r,t<2700?sep:3))continue;r.b=B[pidx(r.x0+(r.w>>1),r.y0+(r.h>>1))];if(t<(o.cap||o.sub?2900:2500)&&!bs.includes(r.b)||(r.b===9)!==bs.includes(9)||(t<2700||r.b===9)&&!seco(r)||M.hypot(r.x0-PC,r.y0-PC)<13)continue;return suma(r)}return null};
- for(const o of LUGAR.slice(1))busca(o,o.b,...o.r);
+ for(const o of LUGAR.slice(1))o.b[0]===9?busca(o,o.b,18,PISR-12,IX,IY):busca(o,o.b,...o.r);
  const cre=BIOMA.map(()=>0);REG.slice(1).forEach(g=>busca({k:'refugio',id:g.b===9?'isla':undefined,n:`${['Refugio','Segundo refugio','Tercer refugio'][cre[g.b]++]||'Refugio lejano'} ${['de la Pradera','del Bosque','del Pantano','de la Nieve','del Desierto','del Volcán','de la Selva','de Cristal','Maldito','de las Gallinas'][g.b]}`,d:'Un fuego de viajeros. Descansa y sigue.',w:5,h:5,viaje:1},[g.b],0,g.b===9?16:26,g.x,g.y));
  const nom=BIOMA.map((b,i)=>[...mez(BIONOM[i][0].flatMap(x=>[...BIONOM[i][1],'del Norte','del Sur','del Este','del Oeste','de Arriba','de Abajo'].map(y=>x+' '+y))),...mez(b.l)]);let falla=0;
  const criaDeBioma=(Z,n)=>{const g=()=>{let v=al()*Z.m.reduce((a,x)=>a+x[1],0);for(const x of Z.m)if((v-=x[1])<=0)return x[0];return Z.m[0][0]},l=[];let big=0,t=0;while(l.length<n&&t++<99){const k=g();if(BICHO[k].big&&(n<4||big++))continue;l.push(k);if(BICHO[k].big)n=M.max(2,n-2)}return l};
@@ -157,24 +158,24 @@ function praCerca(S,C){const h=C.h;let viva=null;for(const r of C.R){if(r.live)v
  C.f=viva?viva.niv:S.lvl;if(viva)C.ref=viva.ref;const a=Math.floor(h.x/CQ/PZ),b=Math.floor(h.z/CQ/PZ),N=PN/PZ,k=b*N+a;if(C.zv!==k){C.zv=k;for(let y=-2;y<3;y++)for(let x=-2;x<3;x++)if(Math.abs(x)+Math.abs(y)<4&&a+x>=0&&b+y>=0&&a+x<N&&b+y<N)S.pra.v[(b+y)*N+a+x]=1}
  for(const d of C.doors)if(d.cap&&d.shut&&near(h,d)<3.4&&!(d.msg>C.t)){d.msg=C.t+6;emit(C,'cerrojo',{i:d.cap})}
  for(const d of C.doors)if(d.k==='sello'&&d.shut&&near(h,d)<3.4&&!(d.msg>C.t)){d.msg=C.t+6;emit(C,'sellado',{n:praCuenta(S.pra.t)})}}
-// donde: 'aldea' estrena un mundo; 'cueva' vuelve al mismo, junto a la boca
+// donde: 'aldea' estrena un mundo; 'cueva' vuelve al mismo, junto a la boca; 'boveda', junto a la Bóveda de la isla
 function praderaNueva(S,donde='aldea'){
- if(donde!=='cueva'||!S.pra.s)praRenueva(S);const W=praMundo(S.pra.s),C=cuevaBase(S,S.lvl,1);Object.assign(C,{campo:true,n:PN,terr:W.T,bio:W.B,mundo:W,map:W.T.map(k=>PISA.includes(k)?1:0),agu:W.A,dia:.12,cerca:null,marca:{},tm:0});
+ const deBov=donde==='boveda';if(deBov)donde='cueva';if(donde!=='cueva'||!S.pra.s)praRenueva(S);const W=praMundo(S.pra.s),C=cuevaBase(S,S.lvl,1);Object.assign(C,{campo:true,n:PN,terr:W.T,bio:W.B,mundo:W,map:W.T.map(k=>PISA.includes(k)?1:0),agu:W.A,dia:.12,cerca:null,marca:{},tm:0});
  for(const L of W.L)C.R.push({...L,d:0,lo:L.lo+HISN*S.his.d,txt:L.d,nb:[],tx:L.cx,ty:L.cy,seen:!!S.pra.m[L.i],x:(L.x0+L.w/2)*CQ,z:(L.y0+L.h/2)*CQ,done:!L.m,live:false,pob:false});
  const lug=k=>C.R.find(r=>r.id===k),puerta=(k,r,shut)=>C.doors.push({k,room:-1,cells:[pidx(r.gx,r.cy-1),pidx(r.gx,r.cy)],hor:true,shut,hp:3,x:(r.gx+.5)*CQ,z:r.cy*CQ});
  puerta('sello',lug('cementerio'),praCuenta(S.pra.t)<3);puerta('rajada',lug('secreto'),!S.pra.u[0]);for(const r of C.R)if(r.cap){puerta('guarida',r,!hisAbierta(S,r.cap));C.doors[C.doors.length-1].cap=r.cap}
- const P=(k,p,o={})=>{const q={k,x:(p[0]+.5)*CQ,z:(p[1]+.5)*CQ,r:.5,room:-1,...o};C.props.push(q);return q},boca=lug('boca');
+ const P=(k,p,o={})=>{const q={k,x:(p[0]+.5)*CQ,z:(p[1]+.5)*CQ,r:.5,room:-1,...o};C.props.push(q);return q},boca=(deBov&&W.L.find(r=>r.id==='boveda'))||lug('boca');
  for(const{k,c,...o}of W.O){if(k==='cofre'){if(!S.pra.u[o.id])P(k,c,o)}else if(k==='figura'){if(!S.pra.f[o.id])P(k,c,o)}else if(k==='baya')P(k,c,{hay:true});
   else if(k==='piedra')P(k,c,{...o,on:!!S.pra.t[o.id],act:'Despertar la piedra'});else if(k==='olla'){if(!S.pra.n.olla)P(k,c,{...o,act:'Recoger la olla'})}else if(k==='cachorro'){if(!S.pra.n.cachorro)P(k,c,{...o,act:'Llamar a Tita'})}
   else if(k==='totem')P(k,c,{...o,act:'Viajar',vivo:!!S.pra.w[o.room]});else if(k==='ramona')P('gente',c,{id:'ramona',act:'Hablar'});else P(k,c,o)}
  for(const id in GENTE)if(!GENTE[id].boca)P('gente',[GENTE[id].x,GENTE[id].y],{id,act:'Hablar'});
- P('fogata',[PC,PC+1]);P('boca',[boca.x0+3,boca.y0],{act:'Entrar a la cueva',r:1.4});C.fuegos=C.props.filter(p=>p.k==='fogata');
+ P('fogata',[PC,PC+1]);P('boca',[boca.x0+3,boca.y0],{act:'Entrar a la cueva',r:1.4});{const b=lug('boveda');P('boca',[b.x0+3,b.y0],{act:'Entrar a la Bóveda',r:1.4,bov:1})}C.fuegos=C.props.filter(p=>p.k==='fogata');
  const at=donde==='cueva'?[boca.x0+3.5,boca.y0+3]:[PC,PC+3];C.h.x=at[0]*CQ;C.h.z=at[1]*CQ;C.h.dir=donde==='cueva'?0:Math.PI;if(C.h.pet){C.h.pet.x=C.h.x-1.2;C.h.pet.z=C.h.z}C.room=donde==='cueva'?boca.i:0;C.h.caldo=C.caldos=S.pra.q.olla===2?3:2;
  praCerca(S,C);C.ev=[];praMarcas(S,C);return C}
 
 // ---------- Encargos ----------
 // Lugares que piden los encargos en curso; los cumplidos señalan a quien paga
-const praMetas=(S,C)=>{const o=new Set();for(const k of praLista(S)){const e=ENCARGO[k];if(praHecho(S,k)>=e.g){o.add(C.props.find(p=>p.k==='gente'&&p.id===e.de));continue}(e.en||[]).forEach(id=>{const i=PIEDRA.indexOf(id);if(k==='piedras'&&(i>=0?S.pra.t[i]:praCuenta(S.pra.t)<3))return;o.add(C.R.find(r=>r.id===id))})}if(hisAbierta(S,0)&&S.his.k+S.his.d>0&&S.his.k<JEFES.length)o.add(C.R.find(r=>r.id===JEFES[S.his.k].l));return o};
+const praMetas=(S,C)=>{const o=new Set();for(const k of praLista(S)){const e=ENCARGO[k];if(praHecho(S,k)>=e.g){o.add(C.props.find(p=>p.k==='gente'&&p.id===e.de));continue}(e.en||[]).forEach(id=>{const i=PIEDRA.indexOf(id);if(k==='piedras'&&(i>=0?S.pra.t[i]:praCuenta(S.pra.t)<3))return;o.add(C.R.find(r=>r.id===id))})}if(hisAbierta(S,0)&&S.his.k+S.his.d>0&&S.his.k<JEFN)o.add(C.R.find(r=>r.id===JEFES[S.his.k].l));return o};
 const praLista=S=>Object.keys(ENCARGO).filter(k=>S.pra.q[k]===1);
 function praDe(S,quien){for(const k in ENCARGO){const e=ENCARGO[k];if(e.de!==quien||S.pra.q[k]===2||e.req&&S.pra.q[e.req]!==2)continue;return[k,!S.pra.q[k]?'nuevo':praHecho(S,k)>=e.g?'listo':'sigue']}return null}
 const praMarcas=(S,C)=>{for(const id in GENTE){const q=praDe(S,id);C.marca[id]=q?q[1]:id==='alma'&&alasListas(S).length?'listo':null}};
@@ -183,9 +184,9 @@ function praEntrega(S,C,k){const e=ENCARGO[k],q=praDe(S,e.de);if(!q||q[0]!==k||q
  if(e.p.item){o.item=botin(C,e.p.item);o.txt=give(S,o.item)}
  if(e.rep){S.pra.n.cazas=(S.pra.n.cazas||0)+1;delete S.pra.q[k];delete S.pra.n[k]}else S.pra.q[k]=2;if(k==='olla'){C.caldos=3;C.h.caldo=3}praMarcas(S,C);return o}
 function praSuma(S,C,k,n=1){const e=ENCARGO[k],a=S.pra.n[k]||0;if(a>=e.g)return;S.pra.n[k]=a+n;emit(C,'encargo',{k,n:a+n,g:e.g,id:k});praMarcas(S,C)}
-// Usa lo que está cerca. Devuelve {habla:id}, {cueva:true} o null.
+// Usa lo que está cerca. Devuelve {habla:id}, {cueva:true}, {boveda:true} o null.
 function praderaUsa(S,C){const p=C.cerca;if(!p||C.over)return null;
- if(p.k==='gente')return{habla:p.id};if(p.k==='boca')return{cueva:true};if(p.k==='totem')return{viaje:true};
+ if(p.k==='gente')return{habla:p.id};if(p.k==='boca')return p.bov?{boveda:true}:{cueva:true};if(p.k==='totem')return{viaje:true};
  const r=C.R[p.room];if(r&&!r.done){emit(C,'ocupado',{n:r.n});cuevaDespierta(C,r);return null}
  if(p.k==='piedra'&&!p.on){p.on=true;S.pra.t[p.id]=1;const n=praCuenta(S.pra.t);emit(C,'piedra',{x:p.x,z:p.z,n});if(n>=3){C.doors.find(d=>d.k==='sello').shut=false;emit(C,'sello')}}
  if(p.k==='olla'||p.k==='cachorro'){p.rota=true;emit(C,p.k,{x:p.x,z:p.z});praSuma(S,C,p.k)}return null}

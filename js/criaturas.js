@@ -43,7 +43,7 @@ Object.assign(BICHO,{
  const t={babosa:'Las babosas se parten en dos. Junta a las babositas y remátalas de un golpe.',babosita:'Rápidas y frágiles. Un solo golpe de zona alcanza.',mimo:'Parece un cofre. Si tiene dientes, no es un cofre.',murcielago:'El murciélago se frena antes de lanzarse: rueda hacia un costado.',hongo:'El hongo escupe de lejos. Acércate rodando.',escarabajo:'El caparazón frena los golpes de frente. Esquiva su embestida: si choca, queda mareado.',arana:'Las arañas saltan juntas. No dejes que te rodeen.',golem:'El guardián tiene la llave. Sal del círculo rojo antes de que se llene.',sapo:'Cuando salta, corre fuera del círculo y pégale al caer.'};for(const k in t)BICHO[k].t=t[k]}
 // Criaturas que aparecen en cada bioma: [clave, frecuencia]
 // Las tierras nuevas toman criaturas prestadas hasta tener las suyas
-const CRIAP={6:['rana','vibora','arana','cobra','tigre','libelula','tocon','cocodrilo'],7:['anima','buho','fatuo','escarabajo','zorro','libelula','murcielago','guiverno'],8:['esqueleto','caballero','ahogado','murcielago','buitre','diablillo','anima','gusano'],9:['zorro','espanta','cabra','topo','avispa','duende','jabali','tocon']};
+const CRIAP={6:['rana','vibora','arana','cobra','tigre','libelula','tocon','cocodrilo'],7:['anima','buho','fatuo','escarabajo','zorro','libelula','murcielago','guiverno'],8:['esqueleto','caballero','ahogado','murcielago','buitre','diablillo','anima','gusano']};
 const criaVive=(k,b)=>(BICHO[k].b||[]).includes(b)||(CRIAP[b]||[]).includes(k);
 const criaDe=b=>Object.keys(BICHO).filter(k=>BICHO[k].w&&criaVive(k,b)).map(k=>[k,BICHO[k].w]);
 
@@ -53,7 +53,7 @@ const BICHV=new Set(['avispa','libelula','buho','buitre','murcielago','anima','f
 // ---------- Recursos: uno común y uno raro por bioma ----------
 const REC={c0:['Cuero curtido','#b5764a'],r0:['Colmillo dorado','#ffd447'],c1:['Savia dulce','#e8a13a'],r1:['Corazón de roble','#6fe07a'],c2:['Baba espesa','#8fcf4a'],r2:['Perla de fango','#d8b8ff'],c3:['Pelaje blanco','#e8f2fb'],r3:['Cristal de escarcha','#7fe0ff'],c4:['Quitina','#d99a4a'],r4:['Ojo de ámbar','#ff9a2e'],c5:['Ceniza viva','#a08a90'],r5:['Núcleo de magma','#ff5a2a'],c6:['Fibra de liana','#6fbf4a'],r6:['Ídolo de jade','#3fe0a0'],c7:['Polvo de cristal','#a99cff'],r7:['Lágrima de luna','#8ff0ff'],c8:['Hueso maldito','#b8b0a0'],r8:['Rubí de sangre','#e0244f'],c9:['Pluma suave','#fff1dc'],r9:['Huevo de oro','#ffcf3d']};
 function criaBotin(C,m){const B=BICHO[m.k];if(!C.campo&&!C.tema||m.k==='babosita'||m.cria)return;const b=C.tema?pick(C.tema.rec):C.bio?C.bio[pidx(clamp(Math.floor(m.x/CQ),0,PN-1),clamp(Math.floor(m.z/CQ),0,PN-1))]:0;
- for(let i=B.boss?8:B.sub?5:B.big?C.campo?1:2:m.eli?C.campo?2:3:rnd()<(C.campo?.28:.6)?1:0;i--;)cuevaDrop(C,m.x,m.z,'recurso','c'+b);if(rnd()<(B.boss||B.sub?1:m.eli?C.campo?.25:.4:B.big?C.campo?.12:.25:C.campo?.02:.05))cuevaDrop(C,m.x,m.z,'recurso','r'+b)}
+ for(let i=B.boss?8:B.sub?5:B.big?C.campo?1:2:m.eli?C.campo?2:3:rnd()<(C.campo?.28:.6)?1:0;i--;)cuevaDrop(C,m.x,m.z,'recurso','c'+b);if(rnd()<(B.boss||B.sub?1:m.eli?C.campo?.25:.4:B.big?C.campo?.12:.25:C.campo?.02:.05))cuevaDrop(C,m.x,m.z,'recurso','r'+b);if(b===9&&m.k!=='juanchala')islaBotin(C,m)}
 
 // ---------- Bestiario: conocer a una criatura da ventaja contra ella ----------
 const BESR=[10,40,120],besRango=n=>BESR.filter(x=>(n||0)>=x).length,BESM=.05;
@@ -88,7 +88,8 @@ function criaEstado(C,m,h,B){
  else{m.up=false;m.st='nace';m.t=.3;emit(C,'temblor',{x:m.x,z:m.z,chico:!B.big})}}
 function criaIA(C,m,dt,e){const B=BICHO[m.k],{d,a,v,ir,mira,h}=e,mo=B.mo;mira(mo==='acecha'?5:8);m.gol=Math.max(0,(m.gol||0)-dt);
  if(rnd()<dt*.4)m.side*=-1;
- if(mo==='lejos'){if(d<3.8){ir(a+Math.PI,v*.8);m.mov=true}else if(d>7){ir(a);m.mov=true}else{ir(a+m.side*1.5,v*.5);m.mov=true}}
+ if(mo==='huye'){if(d<9){ir(a+Math.PI+m.side*.5);m.mov=true}}
+ else if(mo==='lejos'){if(d<3.8){ir(a+Math.PI,v*.8);m.mov=true}else if(d>7){ir(a);m.mov=true}else{ir(a+m.side*1.5,v*.5);m.mov=true}}
  else if(mo==='ronda'&&m.cd>.25){if(d>4.2)ir(a);else if(d<2.4)ir(a+Math.PI,v*.6);else ir(a+m.side*1.45,v*.65);m.mov=true}
  else if(d>m.r+h.r+.35){ir(a,mo==='brinca'?v*(.45+.9*Math.max(0,Math.sin(C.t*6+m.i))):v);m.mov=true}
  if(m.cd>0)return;const l=B.at,n=l.length,ok=k=>d-m.r*.8<ATAQ[k].d&&d>=(ATAQ[k].min||0);let k=m.prox;m.prox=null;

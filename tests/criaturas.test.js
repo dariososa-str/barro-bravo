@@ -4,11 +4,11 @@ const G=cargar(),{BICHO,ATAQ}=G,TODAS=Object.keys(BICHO),campo=(cl='guerrero',s=
 const libre=C=>{const r=C.R.find(r=>r.k==='jefe');return[r.x,r.z]};
 
 test('criaturas: 40 clases o más, con datos completos y repartidas en los seis biomas',()=>{
- A.ok(TODAS.length>=40);for(const k of TODAS){const B=BICHO[k];A.match(k,/^[a-z]{3,11}$/);A.ok(B.n&&B.t&&B.col.length>1&&B.hp>0&&B.atk>0&&(B.v>0||B.quieto)&&B.r>0&&B.cd>0,k);for(const q of[...(B.at||[]),...(B.fases||[]).flat()])A.ok(ATAQ[q],`${k}: ${q}`);if(B.parte)A.ok(BICHO[B.parte[0]])}
+ A.ok(TODAS.length>=40);for(const k of TODAS){const B=BICHO[k];A.match(k,/^[a-z]{3,13}$/);A.ok(B.n&&B.t&&B.col.length>1&&B.hp>0&&B.atk>0&&(B.v>0||B.quieto)&&B.r>0&&B.cd>0,k);for(const q of[...(B.at||[]),...(B.fases||[]).flat()])A.ok(ATAQ[q],`${k}: ${q}`);if(B.parte)A.ok(BICHO[B.parte[0]])}
  for(let b=0;b<10;b++){const l=G.criaDe(b);A.ok(l.length>=6,`bioma ${b}: ${l.length}`);A.ok(b===0||l.some(([k])=>BICHO[k].big))}
  A.ok(new Set(TODAS.flatMap(k=>BICHO[k].at||[])).size>=12);for(const p of G.PRESA)A.ok(BICHO[p[0]].w)});
 test('criaturas: todas atacan, hacen daño y se quedan en piso libre',()=>{
- for(const k of TODAS)for(const s of[1,2]){const[S,C]=campo('guerrero',s),[x,z]=libre(C),h=C.h;h.x=x;h.z=z;h.f.dodge=0;h.f.block=0;const m=G.cuevaMon(C,k,x+3,z,1,false);m.max=m.hp=1e9;let dano=0;const h0=h.max;for(let i=0;i<30*24&&vivoAun(m);i++){h.hp=h0;h.sh=0;G.cuevaPaso(C,{},1/30);dano+=h0-h.hp;C.over=null;if(h.st==='caido')h.st='libre';A.ok(Number.isFinite(m.x+m.z+h.x),k);A.ok(m.hp<=0||G.cuevaLibre(C,m.x,m.z,.2),`${k} en la pared`)}A.ok(dano>0,`${k} no hace daño`)}G.setRnd()});
+ for(const k of TODAS)for(const s of[1,2]){const[S,C]=campo('guerrero',s),[x,z]=libre(C),h=C.h;h.x=x;h.z=z;h.f.dodge=0;h.f.block=0;const m=G.cuevaMon(C,k,x+3,z,1,false);m.max=m.hp=1e9;let dano=0;const h0=h.max;for(let i=0;i<30*24&&vivoAun(m);i++){h.hp=h0;h.sh=0;G.cuevaPaso(C,{},1/30);dano+=h0-h.hp;C.over=null;if(h.st==='caido')h.st='libre';A.ok(Number.isFinite(m.x+m.z+h.x),k);A.ok(m.hp<=0||G.cuevaLibre(C,m.x,m.z,.2),`${k} en la pared`)}A.ok(dano>0||BICHO[k].mo==="huye",`${k} no hace daño`)}G.setRnd()});
 const vivoAun=m=>m.hp>0;
 test('criaturas: rasgos especiales',()=>{
  {const[S,C]=campo(),h=C.h,m=G.cuevaMon(C,'lodo',h.x+2,h.z,1,false);m.st='va';m.hp=1;G.cuevaPega(C,m,5);A.equal(C.mon.filter(o=>o.k==='babosa'&&o.hp>0).length,2)}

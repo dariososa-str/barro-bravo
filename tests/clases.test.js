@@ -6,10 +6,10 @@ const campo=(cl,lvl)=>{const S=heroe(cl,lvl),C=G.praderaNueva(S);C.mon=[];return
 const pasa=(C,t,I={})=>{for(let i=0;i<t*60;i++)G.cuevaPaso(C,I,1/60)};
 
 test('clases: cada una tiene 6 hechizos, 4 armas, 3 conjuntos completos y hay 16 alas y 20 pasivas',()=>{
- for(const c of CL){A.equal(G.hechDe(c).length,6);A.equal(Object.keys(G.ARMAC[c]).length,4);A.equal(Object.keys(G.SETSD(c)).length,3)}A.equal(Object.keys(G.ALA).length,16);A.equal(Object.keys(G.PASIVA).length,20);
+ for(const c of CL){A.equal(G.hechDe(c).length,6);A.equal(Object.keys(G.ARMAC[c]).length,5);A.equal(Object.keys(G.SETSD(c)).length,4)}A.equal(Object.keys(G.ALA).length,17);A.equal(Object.keys(G.PASIVA).length,20);
  for(const t of[G.PASIVA,G.ALA])for(const k in t)for(const m in t[k][1])A.ok(G.MTXT[m],m);for(const k in G.CONJ)for(const o of G.CONJ[k].slice(3))for(const m in o)A.ok(G.MTXT[m],m);
  for(const k in G.HECH)for(let r=1;r<=5;r++)A.doesNotMatch(G.HECH[k].d(G.HECH[k].v(r)),/undefined|NaN/,k)});
-test('clases: el botín solo es de tu clase',()=>{G.setRnd(rng(1));for(const c of CL)for(let i=0;i<300;i++){const t=G.mkItem(5,i%5,undefined,c);A.equal(G.KCL[t.k],c);A.ok(t.s!=='escudo'&&t.s!=='alas');A.ok(G.iname(t)&&G.ipow(t)>0);if(t.r===4)A.equal(G.HECH[G.LEG[t.p].h].cl,c)}G.setRnd()});
+test('clases: el botín solo es de tu clase',()=>{G.setRnd(rng(1));for(const c of CL)for(let i=0;i<300;i++){const t=G.mkItem(5,i%5,undefined,c);A.equal(G.KCL[t.k],c);A.ok(!G.UNI[t.k]);A.ok(t.s!=='escudo'&&t.s!=='alas');A.ok(G.iname(t)&&G.ipow(t)>0);if(t.r===4)A.equal(G.HECH[G.LEG[t.p].h].cl,c)}G.setRnd()});
 test('clases: los hechizos se aprenden por nivel y todos hacen algo sin romper números',()=>{G.setRnd(rng(2));
  for(const c of CL){A.equal(Object.keys(heroe(c,1).hz).length,1);A.equal(Object.keys(heroe(c,16).hz).length,6);
   for(const k of G.hechDe(c)){const[S,C]=campo(c,20),h=C.h;S.hz[k]=5;h.f=G.hero(S);h.f.dodge=0;h.hp=Math.round(h.max*.5);h.dir=0;const l=[2.2,3].map(z=>{const m=G.cuevaMon(C,'babosa',h.x,h.z+z,1,false);m.st='mareo';m.t=99;m.atk=0;m.hp=m.max=1e7;return m}),v=h.hp;C.tumbas.push({x:h.x,z:h.z+2,t:5});

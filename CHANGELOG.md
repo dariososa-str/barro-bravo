@@ -6,6 +6,11 @@
 - La arena por turnos y todo lo que dependía de ella: pisos, clanes, talentos, reliquias, brebajes, expediciones, retos, ascenso y modo 2D. Las partidas con clase cargan igual.
 
 ### Agregado
+- La Isla de las Gallinas tiene vida propia: cuidadores que tiran alimento, huevos y botellas, gallinas ninja, con escudo, brujas y gordas, y huevos con patas que sueltan pollitos, monedas o cosas peores.
+- Juanchala, el patrón de la isla: pelea con fajos de billetes y a media vida se vuelve loco, despide a todo el mundo y tira rayos. Es un jefe aparte de la historia, nivel 38.
+- La Bóveda de Juanchala: una mazmorra propia con dos guardianes y la Gallina de los Huevos de Oro. Se abre con la llave que deja Juanchala.
+- Un arma única por clase (Sartén gigante, Báculo del Gran Huevo, Arco emplumado, Báculo de Pata de Gallo y Cuchillas de Cresta), cada una con su efecto, y un conjunto único que deja un huevo explosivo al rodar. Solo caen en la isla.
+- Alas nuevas: Gallina con suerte.
 - Un mundo seis veces más grande (637 por 637 baldosas) con cuatro biomas nuevos: Selva con ruinas, Bosque de Cristal (siempre de noche), Tierras Malditas e Isla de las Gallinas, rodeada de mar y a la que solo se llega volando. Por ahora viven en ellos criaturas de otras tierras.
 - Más de 1.100 lugares y manadas, 26 refugios con tótem y recursos propios de cada tierra nueva.
 - Mapa con zoom: rueda o botones para acercar, arrastrar para moverse y un botón que te ubica.
