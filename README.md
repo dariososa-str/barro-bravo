@@ -21,7 +21,7 @@ La partida se guarda en el navegador. Para llevarla a otra PC: **Partida**, **Co
 
 ## Características
 
-- **La Pradera Vieja.** Mundo abierto: aldea, encargos, campamentos de monstruos, secretos, siete jefes en cadena (cada uno da la llave del siguiente), seis subjefes, élites con poderes, 16 alas que se fabrican con un libro de recetas y 40 clases de criaturas repartidas en seis biomas, con bestiario y recursos por zona. Lo que descubres queda guardado.
+- **La Pradera Vieja.** Mundo abierto: aldea, encargos, campamentos de monstruos, secretos, siete jefes en cadena (cada uno da la llave del siguiente), seis subjefes, élites con poderes, 16 alas que se fabrican con un libro de recetas y 40 clases de criaturas repartidas en diez biomas, con bestiario y recursos por zona. Lo que descubres queda guardado.
 - **La Cueva Honda.** Mazmorra de acción en tiempo real: exploras a pie, peleas contra monstruos, vences a dos guardianes para juntar la llave y enfrentas al jefe. Hay cuatro temas (gruta, cripta, cuarzo y fragua) y cada entrada es un mapa distinto de 25 a 30 zonas.
 - **5 clases** con 6 hechizos cada una, armas y conjuntos propios, y pasivas que sirven para todas.
 - **30 poderes legendarios** que potencian un hechizo, conjuntos que se ven sobre el personaje y forja.

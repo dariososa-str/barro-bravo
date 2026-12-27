@@ -1,9 +1,9 @@
 'use strict';
-// Mundo abierto. Usa la misma simulación de la cueva (cuevaPaso) sobre un mapa de 260x260 baldosas que sale de una semilla:
-// aldea fija en el centro, seis biomas, lugares, caminos y secretos. Cada entrada estrena semilla. Sin DOM. Todo queda en S.pra.
+// Mundo abierto. Usa la misma simulación de la cueva (cuevaPaso) sobre un mapa de 637x637 baldosas que sale de una semilla:
+// aldea fija en el centro, diez biomas en anillos (el décimo es una isla a la que solo se llega volando), lugares, caminos y secretos. Cada entrada estrena semilla. Sin DOM. Todo queda en S.pra.
 // Terrenos. Se camina por los que están en PISA.
 const TE={pasto:0,camino:1,agua:2,arbol:3,roca:4,choza:5,puente:6,huerta:7,arena:8,ruina:9,cerco:10,lava:11},PISA=[0,1,6,7,8];
-const PN=260,PC=130,PZ=13,PVX=101,PVY=85,pidx=(x,y)=>y*PN+x; // lado del mapa, centro, lado de una zona de dibujo y de niebla, corrimiento de la aldea
+const PN=637,PC=318,PZ=13,PVX=PC-29,PVY=PC-45,PISR=62,PMAR=96,pidx=(x,y)=>y*PN+x; // lado del mapa, centro, lado de una zona de dibujo y de niebla, corrimiento de la aldea, radio de la isla y del mar que la rodea
 // Biomas: nivel mínimo, densidad de árboles y rocas, desde qué valor del ruido hay agua (o lava), monstruos con su peso y nombres de lugares
 const BIOMA=[
  {n:'Pradera',min:1,arb:.075,roc:.012,agua:.75,l:['Loma Ventosa','Campo de Tréboles','Los Tres Montículos','Prado del Zorzal','Hondonada Verde','Pastos Altos','Colina Pelada','El Bebedero','Vado de las Liebres','Llano del Trueno']},
@@ -11,29 +11,44 @@ const BIOMA=[
  {n:'Pantano',min:10,arb:.12,roc:.015,agua:.6,l:['Charca Podrida','El Lodazal','Aguas Quietas','Junco Ahogado','Fango Viejo','Isla de Hongos','Barro Sin Fondo','La Ciénaga','Ojo de Sapo','Bruma Baja']},
  {n:'Nieve',min:15,arb:.13,roc:.035,agua:.77,l:['Ventisquero','Pinar Helado','Diente Blanco','Lago Dormido','Paso del Lobo','Cumbre Callada','La Grieta Azul','Nevada Eterna','Hielo Quebrado','Campo Mudo']},
  {n:'Desierto',min:20,arb:.03,roc:.03,agua:.88,l:['Dunas Rojas','Huesos al Sol','Pozo Seco','Mar de Arena','El Espejismo','Roca Partida','Valle del Alacrán','Sombra Escasa','Cañón Mudo','Columnas Caídas']},
- {n:'Volcán',min:26,arb:.045,roc:.1,agua:.68,l:['Campo de Ceniza','Boca de Humo','Río de Fuego','Yunque Negro','La Costra','Garganta Roja','Piedra Quemada','Lengua de Lava','El Rescoldo','Colmillo Negro']}];
+ {n:'Volcán',min:26,arb:.045,roc:.1,agua:.68,l:['Campo de Ceniza','Boca de Humo','Río de Fuego','Yunque Negro','La Costra','Garganta Roja','Piedra Quemada','Lengua de Lava','El Rescoldo','Colmillo Negro']},
+ {n:'Selva',min:13,arb:.3,roc:.02,agua:.74,rui:.012,l:['Templo Tapado','El Ídolo Verde','Lianas Bajas','Escalera Rota','La Boca de Jade','Río de Monos','Patio del Sol','Raíz de Piedra','El Altar Dormido','Hojas Gigantes']},
+ {n:'Bosque de Cristal',min:28,arb:.13,roc:.03,agua:.78,rui:.02,l:['Aguja Violeta','El Prisma','Noche Quieta','Claro de Estrellas','La Geoda','Espejo Roto','Hongos de Luna','Canto de Vidrio','El Destello','Jardín Mineral']},
+ {n:'Tierras Malditas',min:32,arb:.07,roc:.03,agua:.79,rui:.028,l:['Fosa Común','La Capilla Rota','Torre Sin Rey','El Cadalso','Cripta Abierta','Muro Caído','Campana Muda','Las Mil Cruces','Foso Seco','Puerta Sin Casa']},
+ {n:'Isla de las Gallinas',min:36,arb:.06,roc:.012,agua:.86,rui:.022,l:['El Gran Ponedero','Reparto Atrasado','Granja Juanchala','El Corral Vacío','Nido Real','Ruta del Huevo','Pico y Pala','La Clara y la Yema','Cresta Roja','El Último Camión']}];
+// Nombres de sobra para los lugares sin historia: "Loma" + "del Zorzal"
+const BIONOM=[[['Loma','Prado','Vado','Arroyo','Cerco','Molino'],['del Zorzal','de la Liebre','del Trébol','de Barro','del Viento','del Abuelo','de las Moras','del Burro']],
+ [['Claro','Senda','Arboleda','Tocón','Hueco','Cruce'],['del Búho','de la Zarza','del Hacha','de las Sombras','del Musgo','de la Bellota','del Lobo Viejo','de las Ramas']],
+ [['Charca','Fango','Orilla','Bruma','Junco','Pozo'],['del Sapo','de la Víbora','de los Ahogados','de la Peste','del Barquero','de las Moscas','del Hongo','de la Raíz']],
+ [['Cumbre','Paso','Pinar','Ventisca','Grieta','Risco'],['del Yeti','de la Escarcha','del Trineo','de los Lobos','del Silencio','de Hielo','del Búho Blanco','de la Avalancha']],
+ [['Duna','Pozo','Cañón','Columna','Oasis','Osario'],['del Alacrán','de la Sed','del Faraón','de los Buitres','del Mediodía','de Arena','de la Cobra','del Camello']],
+ [['Cráter','Yunque','Garganta','Humareda','Costra','Fragua'],['de Ceniza','del Diablo','de la Brasa','del Coloso','de Azufre','del Cangrejo','de la Chispa','de Hollín']],
+ [['Templo','Ídolo','Escalera','Liana','Altar','Cascada'],['de Jade','del Mono','de la Serpiente','del Jaguar','de la Lluvia','del Tambor','de las Orquídeas','de la Luna Verde']],
+ [['Aguja','Espejo','Geoda','Claro','Prisma','Jardín'],['de Luna','de las Estrellas','del Eco','de Vidrio','de la Noche','de los Hongos','del Destello','de Amatista']],
+ [['Cripta','Fosa','Torre','Capilla','Muralla','Horca'],['del Conde','de los Olvidados','del Cuervo','de la Viuda','del Verdugo','de las Cruces','sin Nombre','de la Campana']],
+ [['Gallinero','Nido','Corral','Granja','Depósito','Rampa'],['del Huevo','de la Cresta','del Maíz','de los Pollitos','del Gallo Tuerto','de las Plumas','del Reparto','de la Yema']]];
 BIOMA.forEach((b,i)=>b.m=criaDe(i));
 // Lugares con papel en los encargos. b: biomas posibles; r: distancia a la aldea en baldosas. El orden es su número en C.R.
 const LUGAR=[
  {id:'aldea',k:'aldea',n:'Aldea Terracota',d:'Aquí nadie te ataca. Descansa junto al fuego.',w:14,h:13},
  {id:'huerta',k:'pelea',n:'La Huerta',d:'Las babosas se comen todo.',b:[0],r:[15,30],w:9,h:9,m:['babosa','babosa','babosa','babosa','babosa'],dur:.95},
- {id:'bosque',k:'pelea',n:'Bosque Enredado',d:'Algo se mueve entre las ramas.',b:[1],r:[34,75],w:9,h:9,m:['arana','arana','arana','murcielago','arana'],w2:['arana','arana','murcielago'],dur:1.1},
+ {id:'bosque',k:'pelea',n:'Bosque Enredado',d:'Algo se mueve entre las ramas.',b:[1],r:[50,125],w:9,h:9,m:['arana','arana','arana','murcielago','arana'],w2:['arana','arana','murcielago'],dur:1.1},
  {id:'orilla',k:'pelea',n:'La Orilla',d:'Hongos, barro y agua quieta.',b:[0],r:[16,42],w:8,h:7,m:['hongo','babosa','hongo','babosa'],dur:1},
- {id:'ruinas',k:'pelea',n:'Ruinas del Primer Clan',d:'Nadie recuerda quién las levantó.',b:[0,1],r:[24,62],w:10,h:10,m:['esqueleto','murcielago','esqueleto','murcielago','topo'],w2:['jabali','hongo'],dur:1.1},
+ {id:'ruinas',k:'pelea',n:'Ruinas del Primer Clan',d:'Nadie recuerda quién las levantó.',b:[0,1],r:[24,95],w:10,h:10,m:['esqueleto','murcielago','esqueleto','murcielago','topo'],w2:['jabali','hongo'],dur:1.1},
  {id:'secreto',k:'secreto',n:'Pared hueca',d:'Alguien escondió algo aquí.',b:[0,1],r:[18,60],w:3,h:3,cerco:1},
- {id:'cementerio',k:'jefe',n:'Cementerio de Mamuts',d:'El último sigue de pie.',b:[0],r:[28,75],w:11,h:11,cerco:1,m:['mamut'],dur:1.3},
+ {id:'cementerio',k:'jefe',n:'Cementerio de Mamuts',d:'El último sigue de pie.',b:[0],r:[28,80],w:11,h:11,cerco:1,m:['mamut'],dur:1.3},
  {id:'boca',k:'boca',n:'Boca de la Cueva Honda',d:'De adentro sale aire frío.',b:[0,1],r:[18,48],w:7,h:5},
- {id:'rosal',cap:1,b:[1],r:[42,95],n:'El Rosal Negro',d:'Las espinas apuntan hacia adentro.'},{id:'fauces',cap:2,b:[2],r:[42,100],n:'La Poza de las Fauces',d:'El barro respira.'},{id:'nido',cap:3,b:[3],r:[80,122],n:'Nido de Ventisca',d:'Escarcha con forma de garras.'},{id:'coliseo',cap:4,b:[4],r:[80,122],n:'Coliseo de Bronce',d:'Algo hace tictac bajo la arena.'},{id:'abismo',cap:5,b:[5],r:[80,122],n:'Boca del Abismo',d:'El calor te dice que no.'},{id:'trono',cap:6,b:[5],r:[80,122],n:'Trono del Rey Hueco',d:'Silencio.'},
- {id:'subavispa',sub:'reinavispa',b:[0],r:[26,70],n:'Colmena Alta',d:'Zumba hasta el suelo.',m:['reinavispa','avispa','avispa']},{id:'subarana',sub:'viudamadre',b:[1],r:[40,95],n:'Telar de la Viuda',d:'Hay capullos del tamaño de una persona.',m:['viudamadre','arana','arana']},{id:'subcapitan',sub:'capitan',b:[2],r:[40,100],n:'Naufragio Seco',d:'Nadie sabe cómo llegó un barco aquí.',m:['capitan','ahogado','ahogado']},{id:'sublobo',sub:'lobofiero',b:[3],r:[75,122],n:'Roca del Aullido',d:'La manada tiene dueño.',m:['lobofiero','lobo','lobo']},{id:'subfaraon',sub:'faraon',b:[4],r:[75,122],n:'Tumba Abierta',d:'La puerta se rompió desde adentro.',m:['faraon','esqueleto','esqueleto']},{id:'subyunque',sub:'yunque',b:[5],r:[75,122],n:'Playa de Escoria',d:'Pinzas marcadas en la piedra.',m:['yunque','cangrejo']}];
+ {id:'rosal',cap:1,b:[1],r:[60,150],n:'El Rosal Negro',d:'Las espinas apuntan hacia adentro.'},{id:'fauces',cap:2,b:[2],r:[60,170],n:'La Poza de las Fauces',d:'El barro respira.'},{id:'nido',cap:3,b:[3],r:[110,260],n:'Nido de Ventisca',d:'Escarcha con forma de garras.'},{id:'coliseo',cap:4,b:[4],r:[110,260],n:'Coliseo de Bronce',d:'Algo hace tictac bajo la arena.'},{id:'abismo',cap:5,b:[5],r:[180,300],n:'Boca del Abismo',d:'El calor te dice que no.'},{id:'trono',cap:6,b:[5],r:[180,300],n:'Trono del Rey Hueco',d:'Silencio.'},
+ {id:'subavispa',sub:'reinavispa',b:[0],r:[26,80],n:'Colmena Alta',d:'Zumba hasta el suelo.',m:['reinavispa','avispa','avispa']},{id:'subarana',sub:'viudamadre',b:[1],r:[60,150],n:'Telar de la Viuda',d:'Hay capullos del tamaño de una persona.',m:['viudamadre','arana','arana']},{id:'subcapitan',sub:'capitan',b:[2],r:[60,170],n:'Naufragio Seco',d:'Nadie sabe cómo llegó un barco aquí.',m:['capitan','ahogado','ahogado']},{id:'sublobo',sub:'lobofiero',b:[3],r:[110,260],n:'Roca del Aullido',d:'La manada tiene dueño.',m:['lobofiero','lobo','lobo']},{id:'subfaraon',sub:'faraon',b:[4],r:[110,260],n:'Tumba Abierta',d:'La puerta se rompió desde adentro.',m:['faraon','esqueleto','esqueleto']},{id:'subyunque',sub:'yunque',b:[5],r:[180,300],n:'Playa de Escoria',d:'Pinzas marcadas en la piedra.',m:['yunque','cangrejo']}];
 for(const o of LUGAR){if(o.cap)Object.assign(o,{k:'jefe',w:11,h:11,cerco:1,lo:JEFES[o.cap].lv,m:[JEFES[o.cap].k],dur:1.25});if(o.sub)Object.assign(o,{k:'pelea',w:10,h:10,dur:1})}
-const PLUG=260,PLUGC=140,PSUEL=90,PCOF=60; // topes de lugares, de lugares con nombre, de manadas sueltas y de cofres por mundo
+const PLUG=1300,PLUGC=680,PSUEL=460,PCOF=260,PISLA=16; // topes de lugares, de lugares con nombre, de manadas sueltas y de cofres por mundo; mínimo de lugares en la isla
 const GENTE={
- greda:{n:'Abuela Greda',x:130,y:127,c:['Esta tierra tiene memoria. Las piedras altas también.','Come algo antes de salir. Las bayas rojas curan.']},
- pucho:{n:'Pucho, el cocinero',x:134,y:130,c:['Junto al fuego recuperas la vida y te lleno las calabazas de caldo.','El caldo sin sal es agua con tristeza.']},
- nina:{n:'Nina',x:126,y:132,c:['¡Hay doce muñequitos de barro escondidos! Yo escondí algunos. Los otros no sé quién.','Hay una pared rajada {secreto} de aquí. Suena hueca.']},
- bruno:{n:'Bruno, el cazador',x:125,y:127,c:['Vuelve cuando quieras: siempre hay bichos de sobra.']},
- trueque:{n:'Trueque, el mercader',x:135,y:134,c:['Todo usado, nada roto. O al revés.']},
- alma:{n:'Alma, la tejedora de alas',x:129,y:133,c:['Una esencia de guardián, algo de cada tierra y mucha paciencia. Así nace un par de alas.','Las alas no se compran ni se encuentran. Se merecen.','Los élites guardan los materiales raros. Búscalos por el aro de color.']},
+ greda:{n:'Abuela Greda',x:PC,y:PC-3,c:['Esta tierra tiene memoria. Las piedras altas también.','Come algo antes de salir. Las bayas rojas curan.']},
+ pucho:{n:'Pucho, el cocinero',x:PC+4,y:PC,c:['Junto al fuego recuperas la vida y te lleno las calabazas de caldo.','El caldo sin sal es agua con tristeza.']},
+ nina:{n:'Nina',x:PC-4,y:PC+2,c:['¡Hay doce muñequitos de barro escondidos! Yo escondí algunos. Los otros no sé quién.','Hay una pared rajada {secreto} de aquí. Suena hueca.']},
+ bruno:{n:'Bruno, el cazador',x:PC-5,y:PC-3,c:['Vuelve cuando quieras: siempre hay bichos de sobra.','{isla}, pasando el mar, hay una isla llena de gallinas. No hay puente: solo se llega volando.']},
+ trueque:{n:'Trueque, el mercader',x:PC+5,y:PC+4,c:['Todo usado, nada roto. O al revés.']},
+ alma:{n:'Alma, la tejedora de alas',x:PC-1,y:PC+3,c:['Una esencia de guardián, algo de cada tierra y mucha paciencia. Así nace un par de alas.','Las alas no se compran ni se encuentran. Se merecen.','Los élites guardan los materiales raros. Búscalos por el aro de color.']},
  ramona:{n:'Ramona, la exploradora',boca:1,c:['Cada vez que entro, la cueva cambia. Los mapas no sirven.']}};
 // Encargos: g es cuánto falta; kill cuenta monstruos; p son los premios (o y x multiplican monedas y experiencia de una victoria)
 const ENCARGO={
@@ -61,67 +76,74 @@ const praTexto=(S,id)=>id==='caza'?`Caza ${ENCARGO.caza.g} ${praPresa(S)[1]}`:EN
 // Todo sale de la semilla, con su propio azar: no toca el del juego. PRAT guarda el último mundo hecho.
 let PRAT=null;
 function praMundo(seed){
- if(PRAT&&PRAT.s===seed)return PRAT;let z=seed>>>0;
- const al=()=>{z=z+0x6D2B79F5|0;let t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},ent=(a,b)=>a+Math.floor(al()*(b-a+1)),mez=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ent(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+ if(PRAT&&PRAT.s===seed)return PRAT;let z=seed>>>0;const M=Math;
+ const al=()=>{z=z+0x6D2B79F5|0;let t=M.imul(z^z>>>15,1|z);t=t+M.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},ent=(a,b)=>a+M.floor(al()*(b-a+1)),mez=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ent(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
  const T=new Uint8Array(PN*PN),B=new Uint8Array(PN*PN),libre=new Uint8Array(PN*PN),so=seed%977,h=(x,y,s)=>praHash(x+so,y-so*2,s),en=(x,y)=>x>=0&&y>=0&&x<PN&&y<PN,liq=k=>k===TE.agua||k===TE.lava;
- const ru=(x,y,s)=>{const a=Math.floor(x),b=Math.floor(y);let u=x-a,v=y-b;u*=u*(3-2*u);v*=v*(3-2*v);const p=h(a,b,s),q=h(a,b+1,s);return(p+(h(a+1,b,s)-p)*u)*(1-v)+(q+(h(a+1,b+1,s)-q)*u)*v};
+ const ru=(x,y,s)=>{const a=M.floor(x),b=M.floor(y);let u=x-a,v=y-b;u*=u*(3-2*u);v*=v*(3-2*v);const p=h(a,b,s),q=h(a,b+1,s);return(p+(h(a+1,b,s)-p)*u)*(1-v)+(q+(h(a+1,b+1,s)-q)*u)*v};
  // el mismo ruido, con la grilla calculada de antemano
- const M=Math,red=(e,s)=>{const w=M.ceil(PN/e)+2,G=new Float32Array(w*w);for(let y=0;y<w;y++)for(let x=0;x<w;x++)G[y*w+x]=h(x,y,s);return(x,y)=>{x/=e;y/=e;const a=x|0,b=y|0,i=b*w+a;let u=x-a,v=y-b;u*=u*(3-2*u);v*=v*(3-2*v);return(G[i]+(G[i+1]-G[i])*u)*(1-v)+(G[i+w]+(G[i+w+1]-G[i+w])*u)*v}},n1=red(13,1),n2=red(13,2),n3=red(11,3),n4=red(4.5,4),n9=red(5,9),pn=PN,pc=PC,agu=BIOMA.map(b=>b.agua),pasa=new Uint8Array(12);for(const k of PISA)pasa[k]=1;
- // biomas: la pradera rodea la aldea, dos anillos de regiones por fuera
- const REG=[{x:PC,y:PC,b:0,p:13}],a0=al()*6.28;mez([0,1,2,1]).forEach((b,i)=>{const a=a0+i*1.571+(al()-.5)*.4,d=60+al()*8;REG.push({x:PC+Math.cos(a)*d,y:PC+Math.sin(a)*d,b,p:0})});
- mez([[3,3],[4,4],[5,5],[1],[2]]).flat().forEach((b,i)=>{const a=a0+.4+i*.785+(al()-.5)*.25,d=106+al()*8;REG.push({x:PC+Math.cos(a)*d,y:PC+Math.sin(a)*d,b,p:0})});
- const phi=al()*6.28,cr=Math.cos(phi),sr=Math.sin(phi),dr=22+al()*8,f1=al()*6;
- for(let y=0;y<pn;y++)for(let x=0;x<pn;x++){const i=y*pn+x,X=x+(n1(x,y)-.5)*24,Y=y+(n2(x,y)-.5)*24;let m=1e9,b=0;for(let k=0;k<REG.length;k++){const r=REG[k],d=M.sqrt((X-r.x)*(X-r.x)+(Y-r.y)*(Y-r.y))-r.p;if(d<m){m=d;b=r.b}}B[i]=b;
-  const n=n3(x,y)*.68+n4(x,y)*.32,u=(x-pc)*cr+(y-pc)*sr,w=(y-pc)*cr-(x-pc)*sr-dr-7*M.sin(u/19+f1)-3*M.sin(u/7);
-  if((n>agu[b]||w<1.5&&w>-1.5)&&M.sqrt((x-pc)*(x-pc)+(y-pc)*(y-pc))>15)T[i]=b===5?11:2}
+ const red=(e,s)=>{const w=M.ceil(PN/e)+2,G=new Float32Array(w*w);for(let y=0;y<w;y++)for(let x=0;x<w;x++)G[y*w+x]=h(x,y,s);return(x,y)=>{x/=e;y/=e;const a=x|0,b=y|0,i=b*w+a;let u=x-a,v=y-b;u*=u*(3-2*u);v*=v*(3-2*v);return(G[i]+(G[i+1]-G[i])*u)*(1-v)+(G[i+w]+(G[i+w+1]-G[i+w])*u)*v}},n1=red(13,1),n2=red(13,2),n3=red(11,3),n4=red(4.5,4),n9=red(5,9),pn=PN,pc=PC,agu=BIOMA.map(b=>b.agua),pasa=new Uint8Array(12);for(const k of PISA)pasa[k]=1;
+ // Tres anillos de regiones alrededor de la pradera central y, en una esquina, la isla con su mar
+ const REG=[{x:PC,y:PC,b:0,p:22}],a0=al()*6.28,IX=PC+(al()<.5?-1:1)*(PC-92),IY=PC+(al()<.5?-1:1)*(PC-92),ai=M.atan2(IY-PC,IX-PC),anillo=(l,a,paso,R,jr,ja)=>mez(l).forEach((b,i)=>{const q=a+i*paso+(al()-.5)*ja,d=R+(al()-.5)*jr;REG.push({x:PC+M.cos(q)*d,y:PC+M.sin(q)*d,b,p:0})});
+ anillo([0,1,2,1,2],a0,1.2566,88,10,.35);anillo([3,3,4,4,6,6,1,2,0],a0+.5,.6981,166,16,.2);anillo([5,5,5,7,7,7,8,8,8,6,3,4],ai+.62,.4585,256,20,.12);
+ const RIO=[[22,8],[125,40],[215,40]].map(([d,v])=>{const p=al()*6.28;return[M.cos(p),M.sin(p),d+al()*v,al()*6]}),rio=(dx,dy)=>{for(const[cr,sr,dr,f]of RIO){const w=dy*cr-dx*sr-dr;if(w>11.6||w<-11.6)continue;const u=dx*cr+dy*sr,q=w-7*M.sin(u/19+f)-3*M.sin(u/7);if(q<1.5&&q>-1.5)return true}return false};
+ const isla=(x,y)=>M.sqrt((x-IX)*(x-IX)+(y-IY)*(y-IY)),sx=M.sign(IX-PC),sy=M.sign(IY-PC),nr=REG.length;
+ for(let y=0;y<pn;y++)for(let x=0;x<pn;x++){const i=y*pn+x,X=x+(n1(x,y)-.5)*24,Y=y+(n2(x,y)-.5)*24;
+  const di=isla(X,Y),n=n3(x,y)*.68+n4(x,y)*.32;if(di<PMAR||(x-IX)*sx>0&&(y-IY)*sy>0){B[i]=9;if(di>PISR||n>agu[9]&&di<PISR-14)T[i]=2;continue}
+  let m=1e9,b=0;for(let k=0;k<nr;k++){const r=REG[k],ex=X-r.x,ey=Y-r.y;if(k&&(ex>m||ex<-m||ey>m||ey<-m))continue;const d=M.sqrt(ex*ex+ey*ey)-r.p;if(d<m){m=d;b=r.b}}B[i]=b;
+  if((n>agu[b]||rio(x-pc,y-pc))&&(x-pc)*(x-pc)+(y-pc)*(y-pc)>225)T[i]=b===5?11:2}
+ REG.push({x:IX,y:IY,b:9,p:0});
  // lugares: rectángulos que no se tocan
- const L=[{...LUGAR[0],i:0,x0:PC-7,y0:PC-6,b:0}],q=[];
- const cabe=(r,m)=>r.x0>8+m&&r.y0>8+m&&r.x0+r.w<PN-8-m&&r.y0+r.h<PN-8-m&&!L.some(o=>r.x0-m<o.x0+o.w+m&&o.x0-m<r.x0+r.w+m&&r.y0-m<o.y0+o.h+m&&o.y0-m<r.y0+r.h+m);
+ // se guardan por cuadros de 26 baldosas para comparar solo con los vecinos
+ const L=[],CU2=26,cz=v=>M.floor(v/CU2),cuad=new Map(),suma=r=>{r.i=L.length;L.push(r);const k=cz(r.y0)*99+cz(r.x0),l=cuad.get(k);l?l.push(r):cuad.set(k,[r]);return r};suma({...LUGAR[0],x0:PC-7,y0:PC-6,b:0});
+ const cabe=(r,m)=>{if(!(r.x0>8+m&&r.y0>8+m&&r.x0+r.w<PN-8-m&&r.y0+r.h<PN-8-m))return false;const a=cz(r.x0),b=cz(r.y0);for(let y=b-1;y<b+2;y++)for(let x=a-1;x<a+2;x++)for(const o of cuad.get(y*99+x)||[])if(r.x0-m<o.x0+o.w+m&&o.x0-m<r.x0+r.w+m&&r.y0-m<o.y0+o.h+m&&o.y0-m<r.y0+r.h+m)return false;return true};
  const seco=r=>{let n=0;for(let y=-1;y<=r.h;y+=2)for(let x=-1;x<=r.w;x+=2)if(liq(T[pidx(r.x0+x,r.y0+y)]))n++;return n<3};
  // va probando y afloja: primero sin bioma exacto, después sin distancia
- const busca=(o,bs,r1,r2,cx=PC,cy=PC,sep=4)=>{for(let t=0;t<1500;t++){const a=al()*6.28,d=t<900?r1+al()*(r2-r1):r1+al()*110,r={...o,x0:Math.round(cx+Math.cos(a)*d-o.w/2),y0:Math.round(cy+Math.sin(a)*d-o.h/2)};if(!cabe(r,t<1200?sep:3))continue;r.b=B[pidx(r.x0+(r.w>>1),r.y0+(r.h>>1))];if(t<(o.cap||o.sub?1400:600)&&!bs.includes(r.b)||t<1200&&!seco(r)||Math.hypot(r.x0-PC,r.y0-PC)<13)continue;r.i=L.length;L.push(r);return r}return null};
+ const busca=(o,bs,r1,r2,cx=PC,cy=PC,sep=4)=>{for(let t=0;t<3000;t++){const a=al()*6.28,d=t<2600?r1+al()*(r2-r1):r1+al()*(r2-r1)*1.4,r={...o,x0:M.round(cx+M.cos(a)*d-o.w/2),y0:M.round(cy+M.sin(a)*d-o.h/2)};if(!cabe(r,t<2700?sep:3))continue;r.b=B[pidx(r.x0+(r.w>>1),r.y0+(r.h>>1))];if(t<(o.cap||o.sub?2900:2500)&&!bs.includes(r.b)||(r.b===9)!==bs.includes(9)||(t<2700||r.b===9)&&!seco(r)||M.hypot(r.x0-PC,r.y0-PC)<13)continue;return suma(r)}return null};
  for(const o of LUGAR.slice(1))busca(o,o.b,...o.r);
- REG.slice(1).forEach(g=>busca({k:'refugio',n:`Refugio ${['de la Pradera','del Bosque','del Pantano','de la Nieve','del Desierto','del Volcán'][g.b]}`,d:'Un fuego de viajeros. Descansa y sigue.',w:5,h:5,viaje:1},[g.b],0,16,g.x,g.y));
- const nom=BIOMA.map(b=>mez(b.l));let falla=0;
- const criaDeBioma=(M,n)=>{const g=()=>{let v=al()*M.m.reduce((a,x)=>a+x[1],0);for(const x of M.m)if((v-=x[1])<=0)return x[0];return M.m[0][0]},l=[];let big=0,t=0;while(l.length<n&&t++<99){const k=g();if(BICHO[k].big&&(n<4||big++))continue;l.push(k);if(BICHO[k].big)n=Math.max(2,n-2)}return l};
- while(L.length<PLUGC&&falla<6){const w=ent(8,10),o={k:'pelea',n:'',w,h:ent(7,10)},r=busca(o,[0,1,2,3,4,5],16,118,PC,PC,2);if(!r){falla++;continue}
-  const M=BIOMA[r.b];
-  r.n=nom[r.b].pop()||`${M.n}: tierra sin nombre`;r.d=`Territorio salvaje.`;const cer=Math.hypot(r.x0+r.w/2-PC,r.y0+r.h/2-PC)<34;r.m=criaDeBioma(M,cer?3:ent(5,7));if(!cer&&al()<.35)r.w2=criaDeBioma(M,ent(3,4));r.dur=cer?.8:.8+al()*.2}
- const ubica=r=>{r.cx=r.x0+(r.w>>1);r.cy=r.y0+(r.h>>1);const d=Math.hypot(r.cx-PC,r.cy-PC);r.lo=r.lo||(r.k==='jefe'?5:Math.max(1,Math.round(BIOMA[r.b].min+(r.sub?2:0)+(r.b?Math.max(0,d-45)*.07:d*.06-1.5))));r.px=r.cx;r.py=r.cy;if(r.cerco){r.lado=r.cx>PC?-1:1;r.gx=r.lado<0?r.x0-1:r.x0+r.w;r.px=r.gx+r.lado*2;r.py=r.cy}};L.forEach(ubica);
+ const cre=BIOMA.map(()=>0);REG.slice(1).forEach(g=>busca({k:'refugio',id:g.b===9?'isla':undefined,n:`${['Refugio','Segundo refugio','Tercer refugio'][cre[g.b]++]||'Refugio lejano'} ${['de la Pradera','del Bosque','del Pantano','de la Nieve','del Desierto','del Volcán','de la Selva','de Cristal','Maldito','de las Gallinas'][g.b]}`,d:'Un fuego de viajeros. Descansa y sigue.',w:5,h:5,viaje:1},[g.b],0,g.b===9?16:26,g.x,g.y));
+ const nom=BIOMA.map((b,i)=>[...mez(BIONOM[i][0].flatMap(x=>[...BIONOM[i][1],'del Norte','del Sur','del Este','del Oeste','de Arriba','de Abajo'].map(y=>x+' '+y))),...mez(b.l)]);let falla=0;
+ const criaDeBioma=(Z,n)=>{const g=()=>{let v=al()*Z.m.reduce((a,x)=>a+x[1],0);for(const x of Z.m)if((v-=x[1])<=0)return x[0];return Z.m[0][0]},l=[];let big=0,t=0;while(l.length<n&&t++<99){const k=g();if(BICHO[k].big&&(n<4||big++))continue;l.push(k);if(BICHO[k].big)n=M.max(2,n-2)}return l};
+ const TIERRA=[0,1,2,3,4,5,6,7,8],alAzar=(o,m)=>{for(let t=0;t<60;t++){const r={...o,x0:ent(10,PN-20),y0:ent(10,PN-20)};if(!cabe(r,m))continue;r.b=B[pidx(r.x0+(r.w>>1),r.y0+(r.h>>1))];if(r.b===9||!seco(r)||M.hypot(r.x0-PC,r.y0-PC)<13)continue;return suma(r)}return null};
+ for(let ni=0;L.length<PLUGC&&falla<40;ni++){const w=ent(8,10),o={k:'pelea',n:'',w,h:ent(7,10)},r=ni<PISLA?busca(o,[9],0,PISR-10,IX,IY,2):ni<PISLA+16?busca(o,TIERRA,16,70,PC,PC,2):alAzar(o,2);if(!r){falla++;continue}
+  const Z=BIOMA[r.b];
+  r.n=nom[r.b].pop()||`${Z.n}: tierra sin nombre`;r.d=`Territorio salvaje.`;const cer=M.hypot(r.x0+r.w/2-PC,r.y0+r.h/2-PC)<38;r.m=criaDeBioma(Z,cer?3:ent(5,7));if(!cer&&al()<.35)r.w2=criaDeBioma(Z,ent(3,4));r.dur=cer?.8:.8+al()*.2}
+ const ubica=r=>{r.cx=r.x0+(r.w>>1);r.cy=r.y0+(r.h>>1);const d=M.hypot(r.cx-PC,r.cy-PC);r.lo=r.lo||(r.k==='jefe'?5:M.max(1,M.round(BIOMA[r.b].min+(r.sub?2:0)+(r.b===9?0:r.b?M.min(5,M.max(0,d-60)*.022):M.min(8,d*.05-1.3)))));r.px=r.cx;r.py=r.cy;if(r.cerco){r.lado=r.cx>PC?-1:1;r.gx=r.lado<0?r.x0-1:r.x0+r.w;r.px=r.gx+r.lado*2;r.py=r.cy}};L.forEach(ubica);
  // caminos: árbol mínimo entre todos los lugares, con curvas. Sobre agua o lava queda puente
- const pisa=(x,y,k)=>{if(x<5||y<5||x>PN-6||y>PN-6)return;const i=pidx(x,y),t=T[i];T[i]=liq(t)||t===TE.puente?TE.puente:k;libre[i]=1};
- const via=(a,b)=>{const dx=b.px-a.px,dy=b.py-a.py,l=Math.hypot(dx,dy)||1,n=Math.ceil(l*2.2),am=Math.min(7,l*.16)*(al()<.5?-1:1),s=al()*99;for(let i=0;i<=n;i++){const t=i/n,o=Math.sin(t*Math.PI)*(am+(ru(t*l/9,s,6)-.5)*7*Math.min(1,l/25)),x=Math.floor(a.px+dx*t-dy/l*o),y=Math.floor(a.py+dy*t+dx/l*o);pisa(x,y,TE.camino);pisa(x+1,y,TE.camino);pisa(x,y+1,TE.camino);pisa(x+1,y+1,TE.camino)}};
- const den=new Set([0]),mejor=L.map(r=>[Math.hypot(r.px-L[0].px,r.py-L[0].py),0]);while(den.size<L.length){let k=-1;for(let i=0;i<L.length;i++)if(!den.has(i)&&(k<0||mejor[i][0]<mejor[k][0]))k=i;den.add(k);via(L[mejor[k][1]],L[k]);L.forEach((r,i)=>{const d=Math.hypot(r.px-L[k].px,r.py-L[k].py);if(!den.has(i)&&d<mejor[i][0])mejor[i]=[d,k]})}
+ let enIsla=false;const pisa=(x,y,k)=>{if(x<5||y<5||x>PN-6||y>PN-6||(enIsla?isla(x,y)>PISR-6:isla(x,y)<PISR+16))return;const i=pidx(x,y),t=T[i];T[i]=liq(t)||t===TE.puente?TE.puente:k;libre[i]=1};
+ const via=(a,b)=>{const dx=b.px-a.px,dy=b.py-a.py,l=M.hypot(dx,dy)||1,n=M.ceil(l*2.2),am=M.min(7,l*.16)*(al()<.5?-1:1),s=al()*99;for(let i=0;i<=n;i++){const t=i/n,o=M.sin(t*M.PI)*(am+(ru(t*l/9,s,6)-.5)*7*M.min(1,l/25)),x=M.floor(a.px+dx*t-dy/l*o),y=M.floor(a.py+dy*t+dx/l*o);pisa(x,y,TE.camino);pisa(x+1,y,TE.camino);pisa(x,y+1,TE.camino);pisa(x+1,y+1,TE.camino)}};
+ // la isla tiene sus propios caminos: nada la une a tierra firme. Entre dos lugares se evita cruzar su mar
+ const lejIsla=(a,b)=>{const dx=b.px-a.px,dy=b.py-a.py,t=M.max(0,M.min(1,((IX-a.px)*dx+(IY-a.py)*dy)/(dx*dx+dy*dy||1)));return isla(a.px+dx*t,a.py+dy*t)};
+ for(const l of[L.filter(r=>r.b!==9),L.filter(r=>r.b===9)]){enIsla=l[0].b===9;const n=l.length,dis=(a,b)=>{const d=M.hypot(a.px-b.px,a.py-b.py);return!enIsla&&d>20&&lejIsla(a,b)<PISR+26?d+1e4:d},de=new Uint8Array(n),mj=l.map(r=>dis(l[0],r)),mk=new Int32Array(n);de[0]=1;for(let c=1;c<n;c++){let k=-1;for(let i=0;i<n;i++)if(!de[i]&&(k<0||mj[i]<mj[k]))k=i;de[k]=1;via(l[mk[k]],l[k]);for(let i=0;i<n;i++)if(!de[i]){const e=M.abs(l[i].px-l[k].px);if(e<mj[i]){const d=dis(l[k],l[i]);if(d<mj[i]){mj[i]=d;mk[i]=k}}}}}
  // cada lugar despeja su terreno; los que tienen cerco dejan una vuelta libre alrededor
  const limpia=(x,y)=>{const i=pidx(x,y);if(liq(T[i])||T[i]===TE.puente)T[i]=TE.arena;libre[i]=1};
  for(const r of L){const m=r.cerco?3:r.k==='boca'?3:1;for(let y=-m;y<r.h+m;y++)for(let x=-m;x<r.w+m;x++)limpia(r.x0+x,r.y0+y);
   if(r.id==='huerta')for(let y=1;y<r.h-1;y++)for(let x=1;x<r.w-1;x++)T[pidx(r.x0+x,r.y0+y)]=TE.huerta;
-  if(r.k==='pelea'&&r.id!=='huerta')for(let j=ent(2,4);j--;){const x=ent(0,r.w-1),y=ent(0,r.h-1);if(Math.abs(x-(r.w>>1))>1&&Math.abs(y-(r.h>>1))>1)T[pidx(r.x0+x,r.y0+y)]=r.id==='ruinas'||al()<.25?TE.ruina:al()<.5?TE.roca:TE.arbol}
+  if(r.k==='pelea'&&r.id!=='huerta')for(let j=ent(2,4);j--;){const x=ent(0,r.w-1),y=ent(0,r.h-1);if(M.abs(x-(r.w>>1))>1&&M.abs(y-(r.h>>1))>1)T[pidx(r.x0+x,r.y0+y)]=r.id==='ruinas'||al()<(r.b>5?.6:.25)?TE.ruina:al()<.5?TE.roca:TE.arbol}
   if(r.id==='ruinas')for(const[x,y]of[[1,1],[r.w-2,1],[1,r.h-2],[r.w-2,r.h-2],[r.w-1,3]])T[pidx(r.x0+x,r.y0+y)]=TE.ruina;
   if(r.cerco){for(let y=-1;y<=r.h;y++)for(let x=-1;x<=r.w;x++)if(x<0||y<0||x===r.w||y===r.h)T[pidx(r.x0+x,r.y0+y)]=TE.roca;for(const y of[r.cy-1,r.cy])T[pidx(r.gx,y)]=TE.camino}
   if(r.k==='boca')for(let y=-2;y<0;y++)for(let x=-2;x<r.w+2;x++)T[pidx(r.x0+x,r.y0+y)]=TE.roca}
  for(const[x,y]of CHOZA)for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]])T[pidx(x+a,y+b)]=TE.choza;
  // orillas, vegetación y borde del mundo
  for(let y=0;y<pn;y++)for(let x=0;x<pn;x++){const i=y*pn+x;if(x>3&&y>3&&x<pn-4&&y<pn-4&&T[i])continue;const b=M.min(x,y,pn-1-x,pn-1-y),O=BIOMA[B[i]];if(b<4){if(!liq(T[i]))T[i]=h(x,y,7)<.7&&B[i]!==4?TE.arbol:TE.roca;continue}
-  if(T[i]!==TE.pasto)continue;if(B[i]<4&&(liq(T[i+1])||liq(T[i-1])||liq(T[i+PN])||liq(T[i-PN]))&&h(x,y,8)<.75){T[i]=TE.arena;continue}
-  if(libre[i])continue;const g=.35+1.5*n9(x,y),v=h(x,y,10);if(v<O.arb*g)T[i]=TE.arbol;else if(v>1-O.roc*g)T[i]=TE.roca}
+  if(T[i]!==TE.pasto)continue;if((B[i]<4||B[i]===6||B[i]===9)&&(liq(T[i+1])||liq(T[i-1])||liq(T[i+PN])||liq(T[i-PN]))&&h(x,y,8)<.75){T[i]=TE.arena;continue}
+  if(libre[i])continue;const g=.35+1.5*n9(x,y),v=h(x,y,10);if(v<O.arb*g)T[i]=TE.arbol;else if(v>1-O.roc*g)T[i]=TE.roca;else if(O.rui&&v>.5&&v<.5+O.rui){T[i]=TE.ruina;if(B[i]===9&&T[i+1]===TE.pasto&&!libre[i+1]&&x<pn-6)T[i+1]=TE.ruina}}
  // lo que quedó aislado se rellena; "abre" es lo que se alcanza con las puertas cerradas
- const llena=cor=>{const D=new Uint8Array(PN*PN),q=[pidx(PC,PC)];D[q[0]]=1;while(q.length){const c=q.pop();for(let k=0;k<4;k++){const n=c+(k<1?1:k<2?-1:k<3?pn:-pn);if(!D[n]&&pasa[T[n]]&&!cor.has(n)){D[n]=1;q.push(n)}}}return D};
- const pu=r=>[[r.gx,r.cy-1],[r.gx,r.cy]],D=llena(new Set());for(let i=0;i<pn*pn;i++)if(!D[i]&&pasa[T[i]])T[i]=B[i]===4||B[i]===5?TE.roca:TE.arbol;
+ const pi0=id=>{const r=L.find(r=>r.id===id);return pidx(r.cx,r.cy)},llena=cor=>{const D=new Uint8Array(PN*PN),q=[pidx(PC,PC),pi0('isla')];D[q[0]]=D[q[1]]=1;while(q.length){const c=q.pop();for(let k=0;k<4;k++){const n=c+(k<1?1:k<2?-1:k<3?pn:-pn);if(!D[n]&&pasa[T[n]]&&!cor.has(n)){D[n]=1;q.push(n)}}}return D};
+ const pu=r=>[[r.gx,r.cy-1],[r.gx,r.cy]],D=llena(new Set());for(let i=0;i<pn*pn;i++)if(!D[i]&&pasa[T[i]])T[i]=B[i]===4||B[i]===5||B[i]>6?TE.roca:TE.arbol;
  const abre=llena(new Set(L.filter(r=>r.cerco).flatMap(r=>pu(r).map(c=>pidx(...c))))),uso=new Set();
- const hueco=(cx,cy,r1,r2)=>{for(let t=0;t<400;t++){const a=al()*6.28,d=r1+al()*(r2-r1+t/40),x=Math.round(cx+Math.cos(a)*d),y=Math.round(cy+Math.sin(a)*d);if(!en(x,y)||uso.has(pidx(x,y)))continue;let ok=1;for(let p=-1;p<2;p++)for(let q=-1;q<2;q++)if(!abre[pidx(x+p,y+q)])ok=0;if(ok&&T[pidx(x,y)]!==TE.puente){for(let p=-1;p<2;p++)for(let q=-1;q<2;q++)uso.add(pidx(x+p,y+q));return[x,y]}}return null};
+ const hueco=(cx,cy,r1,r2)=>{for(let t=0;t<400;t++){const a=al()*6.28,d=r1+al()*(r2-r1+t/40),x=M.round(cx+M.cos(a)*d),y=M.round(cy+M.sin(a)*d);if(!en(x,y)||uso.has(pidx(x,y)))continue;let ok=1;for(let p=-1;p<2;p++)for(let q=-1;q<2;q++)if(!abre[pidx(x+p,y+q)])ok=0;if(ok&&T[pidx(x,y)]!==TE.puente){for(let p=-1;p<2;p++)for(let q=-1;q<2;q++)uso.add(pidx(x+p,y+q));return[x,y]}}return null};
  // manadas sueltas entre los lugares: no despejan terreno ni tienen camino
- for(let t=0,n=0;t<9000&&n<PSUEL;t++){const a=al()*6.28,d=22+al()*96,w=ent(5,6),r={k:'pelea',suelto:1,w,h:w,x0:Math.round(PC+Math.cos(a)*d-w/2),y0:Math.round(PC+Math.sin(a)*d-w/2)};if(!cabe(r,1))continue;let ok=0;for(let y=0;y<w;y++)for(let x=0;x<w;x++)ok+=abre[pidx(r.x0+x,r.y0+y)];if(ok<w*w*.75||!abre[pidx(r.x0+(w>>1),r.y0+(w>>1))])continue;
-  r.b=B[pidx(r.x0+(w>>1),r.y0+(w>>1))];r.i=L.length;r.n='Manada suelta';r.d='';r.m=criaDeBioma(BIOMA[r.b],d<34?2:ent(3,4));r.dur=.75;L.push(r);ubica(r);n++}
+ for(let t=0,n=0;t<22000&&n<PSUEL;t++){const w=ent(5,6),r={k:'pelea',suelto:1,w,h:w,x0:ent(10,PN-17),y0:ent(10,PN-17)},d=M.hypot(r.x0-PC,r.y0-PC);if(d<22||!cabe(r,1))continue;let ok=0;for(let y=0;y<w;y++)for(let x=0;x<w;x++)ok+=abre[pidx(r.x0+x,r.y0+y)];if(ok<w*w*.75||!abre[pidx(r.x0+(w>>1),r.y0+(w>>1))])continue;
+  r.b=B[pidx(r.x0+(w>>1),r.y0+(w>>1))];r.n='Manada suelta';r.d='';r.m=criaDeBioma(BIOMA[r.b],d<34?2:ent(3,4));r.dur=.75;suma(r);ubica(r);n++}
  // cosas: lo que no encuentra lugar cae cerca de la aldea
- const O=[],pone=(k,c,o={})=>{O.push({k,c:c||hueco(PC,PC,12,40)||[PC,PC+4],...o})},id=n=>L.find(r=>r.id===n),lej=mez(L.filter(r=>r.k==='pelea'&&!r.suelto||r.k==='refugio'));
+ const O=[],pone=(k,c,o={})=>{O.push({k,c:c||hueco(PC,PC,12,40)||[PC,PC+4],...o})},id=n=>L.find(r=>r.id===n),lej=mez(L.filter(r=>r.k==='pelea'&&!r.suelto||r.k==='refugio').filter(r=>r.b!==9&&M.hypot(r.cx-PC,r.cy-PC)<170));
  PIEDRA.forEach((n,i)=>{const r=id(n);pone('piedra',hueco(r.cx,r.cy,1,3),{id:i,room:r.i})});pone('olla',hueco(id('ruinas').cx,id('ruinas').cy,1,4),{room:id('ruinas').i});pone('cachorro',hueco(id('bosque').cx,id('bosque').cy,2,4),{room:id('bosque').i});
  {const r=id('boca');pone('ramona',[r.x0+5,r.y0+3])}
  for(const r of L){if(r.k==='refugio'||r.k==='aldea'||r.k==='boca'){const c=r.k==='aldea'?[PC+2,PC-3]:r.k==='boca'?[r.x0+1,r.y0+2]:[r.cx,r.cy-1];pone('totem',c,{room:r.i});if(r.k==='refugio'){pone('fogata',[r.cx,r.cy+1]);uso.add(pidx(r.cx,r.cy))}}}
  let nc=1;pone('cofre',[id('secreto').cx,id('secreto').cy],{id:0,rare:true,r:.6});for(const r of L)if(r.k==='pelea'&&!r.id&&!r.suelto&&al()<.4&&nc<PCOF)pone('cofre',hueco(r.cx,r.cy,2,4),{id:nc++,r:.6,rare:r.b>2&&al()<.3});
  for(let i=0;i<FIGURA;i++){const r=lej[i%lej.length];pone('figura',hueco(r.cx,r.cy,6,10),{id:i})}
  for(const r of L)if(r.k==='pelea'&&!r.suelto||r.k==='aldea')for(let j=ent(1,4)+(r.k==='aldea'?1:0);j--;){const c=hueco(r.cx,r.cy,3,5);if(c)pone('vasija',c,{r:.4,v:ent(0,2),t:fisTipo(ent(0,2))})}
- for(let i=0;i<90;i++){const c=hueco(PC,PC,14,112);if(c&&B[pidx(...c)]<3)pone('baya',c)}
+ for(let i=0;i<460;i++){const c=i<30?hueco(PC,PC,14,60):hueco(ent(12,PN-13),ent(12,PN-13),0,3);if(c&&[0,1,2,6,9].includes(B[pidx(...c)]))pone('baya',c)}
  return PRAT={s:seed,T,B,L,O,REG,A:aguaHace(PN,i=>liq(T[i]),i=>T[i]===TE.lava)}}
 // "al norte", "al sureste"... visto desde la aldea
 const praRumbo=r=>['al este','al sureste','al sur','al suroeste','al oeste','al noroeste','al norte','al noreste'][(Math.round(Math.atan2(r.cy-PC,r.cx-PC)/(Math.PI/4))+8)%8];

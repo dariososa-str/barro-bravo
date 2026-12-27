@@ -6,6 +6,9 @@
 - La arena por turnos y todo lo que dependía de ella: pisos, clanes, talentos, reliquias, brebajes, expediciones, retos, ascenso y modo 2D. Las partidas con clase cargan igual.
 
 ### Agregado
+- Un mundo seis veces más grande (637 por 637 baldosas) con cuatro biomas nuevos: Selva con ruinas, Bosque de Cristal (siempre de noche), Tierras Malditas e Isla de las Gallinas, rodeada de mar y a la que solo se llega volando. Por ahora viven en ellos criaturas de otras tierras.
+- Más de 1.100 lugares y manadas, 26 refugios con tótem y recursos propios de cada tierra nueva.
+- Mapa con zoom: rueda o botones para acercar, arrastrar para moverse y un botón que te ubica.
 - Una furia distinta para cada clase: Espada colosal, Agujero negro, Tormenta de flechas, Marea de almas y Marca mortal.
 - Física: los monstruos livianos salen volando y los pesados casi no se mueven; estamparlos contra una pared o contra otro hace daño y aturde; los cuerpos caen y rebotan; barriles y cajas se empujan, se lanzan y se rompen.
 - Sonidos nuevos: cada arma, hechizo y elemento suena distinto, las criaturas se quejan y caen con voz propia, los jefes rugen, y cada bioma tiene su ambiente. Se oyen según la distancia y el lado.
