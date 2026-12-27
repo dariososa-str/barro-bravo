@@ -63,6 +63,7 @@ npm run balance   # compara clanes y estilos de juego
 | `js/objetos.js`, `economia.js` | Objetos, forja, monedas, cofres, mascotas |
 | `js/progresion.js`, `expedicion.js` | Niveles, talentos, equipo recomendado, ascenso, viajes |
 | `js/pradera.js`, `pradera3d.js`, `ui/pradera.js` | La Pradera: mapa y encargos, escena 3D, charlas y mapa |
+| `js/ui/calidad.js` | Calidad gráfica y prueba de rendimiento |
 | `js/mazmorra.js`, `mazmorra3d.js` | Mazmorras: forma, temas, jefes y su aspecto |
 | `js/cueva.js`, `cueva3d.js`, `ui/cueva.js` | Cueva Honda: reglas y mapas, escena 3D, controles y marcador |
 | `js/persistencia.js` | Guardado, códigos y migraciones por versión |

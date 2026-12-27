@@ -26,7 +26,7 @@ function clean(raw){
  s.top=Math.max(s.top,s.best);s.floor=Math.min(s.floor,s.best);s.xp=Math.min(s.xp,need(s.lvl)*50);
  for(const[k,m]of[['clay',CLAYS.length-1],['head',4],['hair',HAIRS.length-1],['hairC',HCOL.length-1],['beard',4],['paint',3],['cape',COLS.length]])s[k]=n(o[k],b[k],0,m);
  for(const k of['auto','chain','mute','flat','wild','stay','stopB','guide','music','tact'])s[k]=o[k]===undefined?b[k]:!!o[k];
- s.speed=[1,2,4].includes(o.speed)?o.speed:1;s.vm=n(o.vm,55,0,100);s.vs=n(o.vs,80,0,100);s.ia=has(STY,o.ia)?o.ia:'equilibrado';
+ s.speed=[1,2,4].includes(o.speed)?o.speed:1;s.vm=n(o.vm,55,0,100);s.cal=n(o.cal,0,0,3);s.vs=n(o.vs,80,0,100);s.ia=has(STY,o.ia)?o.ia:'equilibrado';
  s.cap=24+6*Math.floor((n(o.cap,24,24,CAPMAX)-24)/6);s.asell=n(o.asell,-1,-1,2);s.bag=list(o.bag,CAPMAX);s.shop=list(o.shop,6);
  s.cl=has(CLASE,o.cl)?o.cl:null;s.hz={};s.pas={};if(s.cl){for(const k of hechDe(s.cl)){const v=o.hz&&n(o.hz[k],0,0,HMAX);if(v)s.hz[k]=v}for(const k in PASIVA){const v=o.pas&&n(o.pas[k],0,0,PAMAX);if(v)s.pas[k]=v}claseAprende(s);s.sk={};s.eq=[]}
  s.gear={};for(const k in{...SLOTS,...SLOTC}){const t=it(o.gear&&o.gear[k]);if(t&&t.s===k)s.gear[k]=t}

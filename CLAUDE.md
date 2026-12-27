@@ -18,6 +18,7 @@ JavaScript sin compilar: scripts clásicos con `'use strict'` que comparten ámb
 - `js/clases.js`: reglas de clase. Tablas `CLASE`, `HECH` (hechizos), `PASIVA`, `ARMAC`, `CONJ`, `ALA`. `claseNueva`, `heroeClase`, `claseGolpe`, `claseHabil`, `clasePaso`. Lo propio vive en `C.mios` (tiros), `C.areas` y `C.siervos`. Si `S.cl` es null, todo funciona como antes: así siguen las pruebas de la arena hasta la etapa 8.
 - `js/clases3d.js`: el luchador, efectos de hechizos, iconos de objetos y retratos.
 - `js/ui/clases.js`: elegir clase, campamento (paneles sobre el juego, tecla C), sonidos de hechizos y **arranque**. La arena ya no se ve.
+- `js/ui/calidad.js`: niveles de calidad (`CALQ`), ajuste automático (`calCuadro`) y prueba de rendimiento. `CV3.calidad(nivel)` reparte los valores a `pradera3d.js` y `clases3d.js`. `S.cal`: 0 automática.
 - `js/ui/cueva.js`: controles, marcador, `CUEV` (reacción a sucesos), `cuevaCuadro`. `js/ui/pradera.js`: charlas, tienda, mapa.
 - `js/persistencia.js`: `clean()` es la lista blanca del guardado: todo campo nuevo va ahí, en `newState` y en `KEEP`.
 - Arena por turnos: `combate.js`, `expedicion.js`, `ui/arena.js`, `ui/pelea.js`. `hero`, `enemy` y `fighter` viven en `combate.js` y la acción los usa.

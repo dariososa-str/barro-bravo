@@ -9,7 +9,7 @@ function newState(){const w=mkItem(1,0,'arma');w.k='garrote';const p=mkItem(1,0,
   his:hisNueva(),ala:{},bes:{},rec:{},pets:{},pet:null,eggs:0,bones:0,tot:{},rel:[],relOn:[],brew:{vida:1},gym:{},mis:[],ach:[],st:{},bk:{},hist:[],leg:[],
   boon:null,enc:null,wins:0,loss:0,streak:0,chest:0,gift:{d:0,n:0},daily:0,at:0,
   asc:0,ash:0,fog:{},oath:[],run:null,maz:{},dan:0,lore:{},
-  wild:false,stay:false,stopB:false,auto:true,chain:false,tact:true,speed:1,mute:false,flat:false,music:true,vm:55,vs:80,guide:false,tip:{}}}
+  wild:false,stay:false,stopB:false,auto:true,chain:false,tact:true,speed:1,mute:false,flat:false,music:true,vm:55,vs:80,cal:0,guide:false,tip:{}}}
 // ---------- Talentos ----------
 const talPts=S=>S.lvl<CLANLV?0:Math.floor((Math.min(S.lvl,95)-2)/3)+fogL(S,'talento');
 const talUsed=S=>Object.values(S.tal).reduce((a,b)=>a+b,0),talLeft=S=>talPts(S)-talUsed(S);
@@ -119,7 +119,7 @@ function reward(S,win,f,elite){
 const ASCMIN=20,ascGain=S=>S.best<ASCMIN?0:Math.floor((1+(S.best/10)**1.35)*(1+oathM(S)));
 const fogCost=(S,k)=>FOGON[k].c(fogL(S,k));
 function buyFog(S,k){if(!FOGON[k]||fogL(S,k)>=FOGON[k].max||!spend(S,fogCost(S,k),'ash'))return false;S.fog[k]=fogL(S,k)+1;return true}
-const KEEP=['his','ala','bes','rec','cue','pra','name','clay','head','hair','hairC','beard','paint','cape','title','sk','eq','clan','pets','pet','eggs','seen','leg','mast','bones','tot','rel','relOn','brew','mis','ach','st','bk','hist','gift','daily','cap','asell','wins','loss','top','maz','dan','lore','fog','ia','speed','mute','flat','music','vm','vs','auto','tact','stopB','guide','tip'];
+const KEEP=['his','ala','bes','rec','cue','pra','name','clay','head','hair','hairC','beard','paint','cape','title','sk','eq','clan','pets','pet','eggs','seen','leg','mast','bones','tot','rel','relOn','brew','mis','ach','st','bk','hist','gift','daily','cap','asell','wins','loss','top','maz','dan','lore','fog','ia','speed','mute','flat','music','vm','vs','cal','auto','tact','stopB','guide','tip'];
 function ascend(S,oath=[]){
  if(S.best<ASCMIN)return null;const n=newState(),g=ascGain(S);for(const k of KEEP)n[k]=S[k];
  n.asc=S.asc+1;n.ash=S.ash+g;n.oath=oath.filter(k=>OATH[k]);

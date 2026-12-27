@@ -15,7 +15,7 @@ function cuevaAbre(){
  if(!clase3D())return;if(!CV3)CV3=makeCueva3D(D3.kit);S.chain=false;save();cuEntra(cuevaNueva(S,cuProf||cueMax(S)));cuAviso(CU.tema.n,`Profundidad ${CU.d}. Vence a los dos guardianes para juntar la llave.`,4200)}
 // Pasa la pantalla al modo acción, para la cueva o la Pradera
 function cuEntra(C){CU=C;busy=true;cuK={};cuTap={};cuTxt=[];cuPause=false;cuHit=0;cuAcc=0;cuM.down=false;cuM.used=false;cuT=null;hideBox();music();
- document.body.classList.add('encueva');$('cue').hidden=false;scrollTo(0,0);size();CV3.build(CU);cuBotones();cuHud(true);cuMapa();if(document.activeElement)document.activeElement.blur()}
+ document.body.classList.add('encueva');$('cue').hidden=false;scrollTo(0,0);CV3.calidad(CALQ[calNivel]);size();CV3.build(CU);cuBotones();cuHud(true);cuMapa();if(document.activeElement)document.activeElement.blur()}
 function cuevaSale(why){
  const C=CU;if(!C)return;const o=cuevaCierra(S,C,why);CU=null;busy=false;cuPause=false;$('cue').hidden=true;if(MU)MU.boss(false);foe=null;size();setup();save();view();topUI();acts();
  const min=Math.floor(o.t/60),seg=String(Math.floor(o.t%60)).padStart(2,'0');
@@ -94,7 +94,7 @@ function cuevaCuadro(now,raw){
  for(const m of C.mon)if(m.hp>0&&m.hp<m.max&&!BICHO[m.k].big&&!m.eli&&m.st!=='bajo'){const[a,b]=CV3.project(m.x,CV3.alto(m.k)+.25+(m.y||0),m.z),l=44*z;cx.fillStyle='#1a0f1c';cx.fillRect(a*w-l/2-2,b*h-2,l+4,8*z);cx.fillStyle='#ff5a7a';cx.fillRect(a*w-l/2,b*h,l*m.hp/m.max,8*z-4)}
  // los élites llevan su nombre, sus poderes y una barra más larga
  for(const m of C.mon)if(m.hp>0&&m.eli&&!['bajo','duerme'].includes(m.st)&&near(m,C.h)<16){const[a,b]=CV3.project(m.x,CV3.alto(m.k)*(m.tam||1)+.35+(m.y||0),m.z),l=84*z,x=a*w,y=b*h;cx.fillStyle='#1a0f1c';cx.fillRect(x-l/2-2,y-2,l+4,10*z);cx.fillStyle='#ffb02e';cx.fillRect(x-l/2,y,l*m.hp/m.max,10*z-4);cx.lineWidth=4*z;cx.strokeStyle='#1a0f1c';cx.font=`${14*z}px "Lilita One",sans-serif`;const t=m.eli.map(k=>ELITE[k].n),an=t.map(q=>cx.measureText(q).width),se=7*z;let u=x-(an.reduce((p,q)=>p+q,0)+se*(t.length-1))/2;cx.textAlign='left';t.forEach((q,i)=>{cx.strokeText(q,u,y-7*z);cx.fillStyle=ELITE[m.eli[i]].c;cx.fillText(q,u,y-7*z);u+=an[i]+se});cx.textAlign='center'}
- if(gap>0&&gap<200)avg+=(gap-avg)*.02;if(avg>30&&dpi>.5){dpi=dpi>.75?.75:.5;D3.lower();avg=18;size()}}
+ calCuadro()}
 
 // ---------- Entradas ----------
 const cuPulsa=k=>{if(k==='usar')praderaToca();else if(k.startsWith('h:'))cuTap.hab=k.slice(2);else if(k==='golpe')cuTap.gol=true;else cuTap[k]=true};
