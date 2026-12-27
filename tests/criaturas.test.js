@@ -4,7 +4,7 @@ const G=cargar(),{BICHO,ATAQ}=G,TODAS=Object.keys(BICHO),campo=(cl='guerrero',s=
 const libre=C=>{const r=C.R.find(r=>r.k==='jefe');return[r.x,r.z]};
 
 test('criaturas: 40 clases o más, con datos completos y repartidas en los seis biomas',()=>{
- A.ok(TODAS.length>=40);for(const k of TODAS){const B=BICHO[k];A.match(k,/^[a-z]{3,11}$/);A.ok(B.n&&B.t&&B.col.length>1&&B.hp>0&&B.atk>0&&B.v>0&&B.r>0&&B.cd>0,k);for(const q of B.at||[])A.ok(ATAQ[q],`${k}: ${q}`);if(B.parte)A.ok(BICHO[B.parte[0]])}
+ A.ok(TODAS.length>=40);for(const k of TODAS){const B=BICHO[k];A.match(k,/^[a-z]{3,11}$/);A.ok(B.n&&B.t&&B.col.length>1&&B.hp>0&&B.atk>0&&(B.v>0||B.quieto)&&B.r>0&&B.cd>0,k);for(const q of[...(B.at||[]),...(B.fases||[]).flat()])A.ok(ATAQ[q],`${k}: ${q}`);if(B.parte)A.ok(BICHO[B.parte[0]])}
  for(let b=0;b<6;b++){const l=G.criaDe(b);A.ok(l.length>=6,`bioma ${b}: ${l.length}`);A.ok(b===0||l.some(([k])=>BICHO[k].big))}
  A.ok(new Set(TODAS.flatMap(k=>BICHO[k].at||[])).size>=12);for(const p of G.PRESA)A.ok(BICHO[p[0]].w)});
 test('criaturas: todas atacan, hacen daño y se quedan en piso libre',()=>{

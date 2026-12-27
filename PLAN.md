@@ -7,7 +7,7 @@ Pedido: solo mundo abierto, para un jugador, dejando abierta la opción de vario
 2. [x] **Clases.** Hecha. Falta que el usuario la juegue y opine del balance. Pedido original: Partida nueva desde cero (ver Decisiones). Elegir clase al empezar. Reglas: 6 hechizos por clase, golpe propio (cuerpo a cuerpo o a distancia), armas y conjuntos que solo caen para tu clase, pasivas comunes por nivel, espacio de equipo para las alas, con bonificación. Animaciones de golpe, hechizo, rodar y caer con `posa`.
 3. [x] **Mundo procedural.** Hecho. Cada entrada al juego estrena semilla; volver de la cueva conserva el mundo. Mapa con M, 13 tótems de viaje (se encienden al acercarse), nivel mínimo y máximo por lugar (`praNivel`). Ya se dibuja y simula por zonas cercanas. Pedido original: Unas 260x260 baldosas (20 veces la superficie actual). Tamaño por mapa (hoy `CN` es una constante compartida con la cueva). Aldea fija en el centro y el resto por semilla. Biomas: pradera, bosque, pantano, nieve, desierto, volcán. Viaje rápido. Prueba: 200 semillas donde se llega a todo.
 4. [ ] **Rendimiento.** Dibujar y simular por zonas cercanas: hecho en la etapa 3. Falta medirlo en una placa de video real y lo siguiente: Cada persona ronda las 30 llamadas de dibujo y 50 mil triángulos: hacer una versión liviana para lo lejano.
-5. [x] **Criaturas.** Hechas: 44 (39 repartidas en los biomas, 3 de cueva o cría y 2 jefes), 16 formas de atacar (`ATAQ`), un recurso común y uno raro por zona (`REC`, en `S.rec`) y bestiario (`S.bes`). Faltan los jefes de los otros biomas y la cadena de llaves (`js/historia.js`): **sigue esto.** Pedido original: 40 clases sobre armazones comunes (cuatro patas, bípedo, araña, volador, serpiente, amorfo, gigante), con unas 12 formas de atacar combinadas. Botín propio y un recurso por zona.
+5. [x] **Criaturas.** Hechas: 44 (39 repartidas en los biomas, 3 de cueva o cría y 2 jefes), 16 formas de atacar (`ATAQ`), un recurso común y uno raro por zona (`REC`, en `S.rec`) y bestiario (`S.bes`). Hechos también los 7 jefes en cadena, 6 subjefes y 12 poderes de élite (ver Historia).
 6. [ ] **Alas y libro de recetas.** Ver abajo.
 7. [ ] **Mazmorras.** Cuevas de forma orgánica (no salas cuadradas), 25 a 30 zonas, 4 temas, varios jefes.
 8. [ ] **Quitar la arena.** El juego abre en el mundo. Sacar turnos, pisos, expediciones, retos y modo 2D. Lo que siga sirviendo pasa a menús dentro del mundo.
@@ -21,14 +21,16 @@ Hace mucho, seis guardianes encerraron al Rey Hueco bajo el volcán y partieron 
 | Cap. | Zona | Jefe | Suelta | Nivel |
 | --- | --- | --- | --- | --- |
 | 1 | Pradera | Viejo Colmillo, el mamut | Llave de Marfil | 5 |
-| 2 | Bosque | La Madre Zarza | Llave de Raíz | 10 |
-| 3 | Pantano | El Tragabarro | Llave de Fango | 16 |
+| 2 | Bosque | La Madre Zarza | Llave de Raíz | 11 |
+| 3 | Pantano | Tresfauces, la hidra | Llave de Fango | 17 |
 | 4 | Nieve | Ventisca, la dragona blanca | Llave de Escarcha | 23 |
-| 5 | Desierto | El Coloso de Bronce | Llave de Sol | 31 |
-| 6 | Volcán | Ceniza, el señor del abismo | Llave de Fuego | 40 |
-| Final | Trono bajo el volcán | El Rey Hueco (3 fases) | Final y modo más difícil | 50 |
+| 5 | Desierto | El Coloso de Bronce | Llave de Sol | 29 |
+| 6 | Volcán | Ceniza, el señor del abismo | Llave de Fuego | 35 |
+| Final | Volcán | El Rey Hueco (3 fases) | Vuelta siguiente (+12 niveles, más élites) | 42 |
 
 Se programa entre las etapas 3 (zonas y guaridas), 5 (jefes) y 6 (esencias). Reglas en un archivo propio, `js/historia.js`.
+
+Estado: hecho en `js/historia.js` y `js/jefes.js`, con diario en el menú. El Tragabarro (sapo) quedó como jefe de la Cueva Honda. Victorias de un jugador simulado con equipo de su nivel (15 peleas por jefe): 15, 15, 13, 15, 10 y 6 en el Rey. Falta que lo juegue una persona. Las esencias (`S.his.e`) y los recursos (`S.rec`) esperan a las alas.
 
 ## Decisiones
 - La dificultad depende de la distancia a la aldea, no del piso récord (`S.best`).

@@ -46,8 +46,8 @@ const criaDe=b=>Object.keys(BICHO).filter(k=>BICHO[k].w&&(BICHO[k].b||[]).includ
 
 // ---------- Recursos: uno común y uno raro por bioma ----------
 const REC={c0:['Cuero curtido','#b5764a'],r0:['Colmillo dorado','#ffd447'],c1:['Savia dulce','#e8a13a'],r1:['Corazón de roble','#6fe07a'],c2:['Baba espesa','#8fcf4a'],r2:['Perla de fango','#d8b8ff'],c3:['Pelaje blanco','#e8f2fb'],r3:['Cristal de escarcha','#7fe0ff'],c4:['Quitina','#d99a4a'],r4:['Ojo de ámbar','#ff9a2e'],c5:['Ceniza viva','#a08a90'],r5:['Núcleo de magma','#ff5a2a']};
-function criaBotin(C,m){const B=BICHO[m.k];if(!C.campo||m.k==='babosita')return;const b=C.bio?C.bio[pidx(clamp(Math.floor(m.x/CQ),0,PN-1),clamp(Math.floor(m.z/CQ),0,PN-1))]:0;
- for(let i=B.boss?6:B.big?2:rnd()<.6?1:0;i--;)cuevaDrop(C,m.x,m.z,'recurso','c'+b);if(rnd()<(B.boss?1:B.big?.25:.05))cuevaDrop(C,m.x,m.z,'recurso','r'+b)}
+function criaBotin(C,m){const B=BICHO[m.k];if(!C.campo||m.k==='babosita'||m.cria)return;const b=C.bio?C.bio[pidx(clamp(Math.floor(m.x/CQ),0,PN-1),clamp(Math.floor(m.z/CQ),0,PN-1))]:0;
+ for(let i=B.boss?8:B.sub?5:B.big?2:m.eli?3:rnd()<.6?1:0;i--;)cuevaDrop(C,m.x,m.z,'recurso','c'+b);if(rnd()<(B.boss||B.sub?1:m.eli?.4:B.big?.25:.05))cuevaDrop(C,m.x,m.z,'recurso','r'+b)}
 
 // ---------- Bestiario: conocer a una criatura da ventaja contra ella ----------
 const BESR=[10,40,120],besRango=n=>BESR.filter(x=>(n||0)>=x).length,BESM=.05;
@@ -70,14 +70,15 @@ const ATAQ={
  raices:{d:9,min:2,f:(C,m,e)=>{circ(C,m,e.h.x,e.h.z,1.6,.85,.6,{frena:1.6});e.prepara(.7,()=>{})}},
  espinas:{d:5.5,f:(C,m,e)=>e.prepara(.65,()=>{emit(C,'escupe',{x:m.x,z:m.z});for(let i=0;i<8;i++)lanza(C,m,m.dir+i*Math.PI/4,5)})},
  aliento:{d:5.6,f:(C,m,e)=>{recta(C,m,e,6.6,2,.78,m.atk,{fuego:1});e.prepara(.78,()=>{m.gol=.3})}},
- entierra:{d:10,f:(C,m,e)=>e.prepara(.4,()=>{m.st='bajo';m.up=true;m.t=.75;m.fase=0;emit(C,'cava',{x:m.x,z:m.z})})},
+ entierra:{d:10,f:(C,m,e)=>e.prepara(.4,()=>{m.st='bajo';m.up=true;m.t=.75;m.sale=0;emit(C,'cava',{x:m.x,z:m.z})})},
  aparece:{d:9,min:2.4,f:(C,m,e)=>e.prepara(.4,()=>{const a0=e.h.dir+Math.PI;emit(C,'esfuma',{x:m.x,z:m.z});for(const o of[0,.8,-.8,1.6,-1.6,3.1]){const x=e.h.x+Math.sin(a0+o)*2,z=e.h.z+Math.cos(a0+o)*2;if(cuevaLibre(C,x,z,Math.min(m.r,.85))&&vista(C,{x,z},e.h)){m.x=x;m.z=z;break}}m.dir=Math.atan2(e.h.x-m.x,e.h.z-m.z);emit(C,'esfuma',{x:m.x,z:m.z});m.cd=.12;m.prox='muerde'})},
  explota:{d:1.5,f:(C,m,e)=>{circ(C,m,m.x,m.z,2.3,.75,1,{estalla:1});e.prepara(.75,()=>{m.hp=0;m.solo=1;for(const o of C.mon)if(o!==m&&alcanza(o)&&!BICHO[o.k].boss&&near(o,m)<2.3)cuevaPega(C,o,1.2,{fijo:1});cuevaMuere(C,m)})}},
  grito:{d:9,f:(C,m,e)=>e.prepara(.9,()=>{emit(C,'grito',{x:m.x,z:m.z});for(const o of C.mon)if(vivo(o)&&o.room===m.room&&near(o,m)<9){o.hp=Math.min(o.max,o.hp+o.max*.12);o.cd=Math.min(o.cd,.35)}})}};
 // Bajo tierra: sigue al objetivo, avisa con un círculo y sale. rafaga: tres tiros seguidos
 function criaEstado(C,m,h,B){
  if(m.st==='rafaga'){if(m.t<=0){const a=Math.atan2(h.x-m.x,h.z-m.z);m.dir=a;lanza(C,m,a,7);emit(C,'escupe',{x:m.x,z:m.z});m.t=.22;if(--m.nr<=0)m.st='va'}return}
- if(m.t>0)return;if(!m.fase){const R=Math.min(m.r,.85);if(cuevaLibre(C,h.x,h.z,R)){m.x=h.x;m.z=h.z}m.fase=1;m.t=.75;circ(C,m,m.x,m.z,m.r+.95,.75);emit(C,'cava',{x:m.x,z:m.z})}
+ if(m.st==='espiral'){if(m.t<=0){m.an+=.42;for(const o of[0,Math.PI])cuevaTiro(C,{...m,atk:m.atk*.55},m.an+o,5.2,.28);m.t=.1;if(--m.nr<=0){m.st='va';m.cd=BICHO[m.k].cd}}return}
+ if(m.t>0)return;if(!m.sale){const R=Math.min(m.r,.85);if(cuevaLibre(C,h.x,h.z,R)){m.x=h.x;m.z=h.z}m.sale=1;m.t=.75;circ(C,m,m.x,m.z,m.r+.95,.75);emit(C,'cava',{x:m.x,z:m.z})}
  else{m.up=false;m.st='nace';m.t=.3;emit(C,'temblor',{x:m.x,z:m.z,chico:!B.big})}}
 function criaIA(C,m,dt,e){const B=BICHO[m.k],{d,a,v,ir,mira,h}=e,mo=B.mo;mira(mo==='acecha'?5:8);m.gol=Math.max(0,(m.gol||0)-dt);
  if(rnd()<dt*.4)m.side*=-1;
