@@ -9,6 +9,7 @@
 - Un personaje por clase: cada uno guarda su nivel, equipo, monedas y mundo. Se cambia desde Campamento, en Personaje o en Partida.
 
 ### Cambiado
+- Golpes y hechizos con efectos propios: estela del arma, destello de impacto, fuego, hielo, grietas, humo y círculo al lanzar. Los monstruos se aclaran un instante al recibir un golpe, salvo con la opción de reducir movimiento del sistema.
 - El mundo abierto tiene relieve: terrazas, orillas y dunas. Es visual, no cambia por dónde se camina. El pasto es más denso y se abre a tu paso.
 - La calidad gráfica elegida se mantiene al volver a entrar; antes siempre arrancaba en alta.
 - Agua y lava animadas, resplandor en lo que emite luz, sombras donde las cosas tocan el suelo, y luz y color con más contraste. En calidad baja no hay resplandor ni color final.
