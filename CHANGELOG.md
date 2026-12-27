@@ -5,6 +5,9 @@
 ### Quitado
 - La arena por turnos y todo lo que dependía de ella: pisos, clanes, talentos, reliquias, brebajes, expediciones, retos, ascenso y modo 2D. Las partidas con clase cargan igual.
 
+### Agregado
+- Un personaje por clase: cada uno guarda su nivel, equipo, monedas y mundo. Se cambia desde Campamento, en Personaje o en Partida.
+
 ### Cambiado
 - El mundo abierto tiene relieve: terrazas, orillas y dunas. Es visual, no cambia por dónde se camina. El pasto es más denso y se abre a tu paso.
 - La calidad gráfica elegida se mantiene al volver a entrar; antes siempre arrancaba en alta.

@@ -25,8 +25,14 @@ function clean(o){
  noteLeg(s);return s}
 const encode=S=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 function decode(t){try{return clean(JSON.parse(decodeURIComponent(escape(atob(String(t).trim())))))}catch(e){return null}}
+// Un personaje por clase, cada uno en KEY-clase. KEYCUAL dice con cuál se juega ('nada' si se borró). KEY a secas es la partida única de antes: se lee y no se toca.
+const KEYCUAL=KEY+'-cual',PREF=['mute','music','vm','vs','cal','cam'],keyDe=cl=>KEY+'-'+cl;
+const leeSave=(store,k,mala)=>{let t=null;try{t=store.getItem(k)}catch(e){}if(!t)return{S:null};let s=null;try{s=clean(JSON.parse(t))}catch(e){}if(s)return{S:s};try{store.setItem(mala,t)}catch(e){}return{S:null,bad:true}};
 function loadSave(store){
- let t=null;try{t=store.getItem(KEY)}catch(e){return{S:null}}if(!t)return{S:null};
- let s=null;try{s=clean(JSON.parse(t))}catch(e){}if(s)return{S:s};
- try{store.setItem(KEYBAD,t)}catch(e){}return{S:null,bad:true}}
-const writeSave=(store,S)=>{try{store.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+ let c=null;try{c=store.getItem(KEYCUAL)}catch(e){}
+ if(!c)return leeSave(store,KEY,KEYBAD);
+ return Object.prototype.hasOwnProperty.call(CLASE,c)?leeSave(store,keyDe(c),KEYBAD+'-'+c):{S:null}}
+const writeSave=(store,S)=>{if(!S.cl)return true;try{store.setItem(keyDe(S.cl),JSON.stringify(S));store.setItem(KEYCUAL,S.cl);return true}catch(e){return false}};
+// Personajes guardados, por clase
+const personajes=store=>{const r={};for(const k in CLASE){const s=leeSave(store,keyDe(k),KEYBAD+'-'+k).S;if(s&&s.cl===k)r[k]=s}return r};
+const borraSave=(store,cl)=>{try{if(store.getItem(KEYCUAL)===cl)store.setItem(KEYCUAL,'nada');store.removeItem(keyDe(cl));return true}catch(e){return false}};

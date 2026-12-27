@@ -2,7 +2,7 @@
 // Ventanas: subir de nivel, avisos y objetos destacados.
 let opts=null,rolled=false;
 const box=h=>{$('mbox').innerHTML=h;$('modal').hidden=false;$('modal').scrollTop=0;drawIcons($('mbox'));const b=$('mbox').querySelector('.hot:not(:disabled),button:not(:disabled)');if(b)b.focus({preventScroll:true})};
-const hideBox=()=>{$('modal').hidden=true};
+const hideBox=()=>{$('modal').hidden=true;$('modal').classList.remove('elige')};
 function ask(t,d,yes,fn){box(`<h2>${t}</h2><p>${d}</p><div class="row"><button id="yes" class="hot">${yes}</button><button id="no">Cancelar</button></div>`);$('no').onclick=hideBox;$('yes').onclick=()=>{hideBox();fn()};$('no').focus()}
 const note=t=>{if($('msg'))$('msg').textContent=t};
 function levelUp(){opts=opts||choices(S);const l=S.lvl-S.pend+1,h=hechDe(S.cl)[HNIV.indexOf(l)];

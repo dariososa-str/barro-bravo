@@ -36,3 +36,10 @@ test('mochila llena: se va lo menos valioso, nunca lo protegido ni un legendario
  const c=G.mkItem(5,1),o2={items:[],sold:0};G.guarda(S,[c],o2);A.equal(o2.lleno[0],c);A.equal(o2.items.length,0);
  S.bag.forEach(t=>t.f=1);const M=G.mkItem(5,4);G.guarda(S,[M],{items:[],sold:0});A.ok(S.bag.includes(M));A.equal(G.clean(JSON.parse(JSON.stringify(S))).bag.length,S.cap+1);
  const o3={items:[],sold:0};S.bag=[];S.asell=1;G.guarda(S,[G.mkItem(5,0)],o3);A.match(G.ventaTxt(o3),/^Venta automática/)});
+test('un personaje por clase: conviven, la partida única de antes sigue y borrar uno no toca a los demás',()=>{const m={},st={getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}};
+ const g=nuevo('guerrero');g.lvl=12;g.name='Uno';m[G.KEY]=JSON.stringify(g);const antes=m[G.KEY],S=G.loadSave(st).S;A.equal(S.name,'Uno');A.ok(G.writeSave(st,S));
+ const a=nuevo('mago');a.name='Dos';G.writeSave(st,a);A.equal(G.loadSave(st).S.name,'Dos');let P=G.personajes(st);A.deepEqual(Object.keys(P).sort(),['guerrero','mago']);A.equal(P.guerrero.lvl,12);
+ A.ok(G.writeSave(st,G.newState()));A.equal(G.loadSave(st).S.name,'Dos','sin clase no se guarda nada');
+ G.borraSave(st,'guerrero');A.equal(G.loadSave(st).S.name,'Dos');G.borraSave(st,'mago');A.equal(G.loadSave(st).S,null,'no resucita la partida vieja');A.equal(Object.keys(G.personajes(st)).length,0);A.equal(m[G.KEY],antes);
+ m[G.keyDe('mago')]='{rota';m[G.KEYCUAL]='mago';A.ok(G.loadSave(st).bad);A.equal(m[G.KEYBAD+'-mago'],'{rota');
+ const lleno={...st,setItem(){throw Error('sin lugar')}};A.equal(G.writeSave(lleno,a),false)});
