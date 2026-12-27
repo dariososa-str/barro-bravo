@@ -93,12 +93,12 @@ function claseElige(S){const h=Object.keys(S.hz).filter(k=>S.hz[k]<HMAX).sort(()
  for(const s of Object.keys(STAT).slice(0,3-o.length))o.push({s,n:`+4 de ${STAT[s].toLowerCase()}`,h:'Entrenamiento',d:'Un poco más de todo lo que ya haces bien.'});return o}
 // ---------- Acción: proyectiles, áreas y aliados propios ----------
 const hv=(F,k)=>HECH[k].v(F.hz[k]||1),pot=(F,k)=>F.pot[k]?PDAN:1,amp=F=>1+(F.M?F.M.area:0);
-const vista=(C,a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.8);for(let i=1;i<n;i++)if(cuevaMuro(C,a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false;return true};
+const vista=(C,a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.25);for(let i=1;i<n;i++)if(cuevaMuro(C,a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false;return true};
 const cercanos=(C,p,R)=>C.mon.filter(m=>alcanza(m)&&near(m,p)-m.r<R).sort((a,b)=>near(a,p)-near(b,p));
 // Rompe vasijas y paredes rajadas cerca de un punto
-function claseRompe(C,x,z,r){const o={x,z};for(const p of C.props)if(!p.rota&&p.k==='vasija'&&near(o,p)<r+.4)cuevaVasija(C,p);for(const d of C.doors)if(d.k==='rajada'&&d.shut&&near(o,d)<r+1.2)cuevaRaja(C,d)}
+function claseRompe(C,x,z,r){const o={x,z};for(const p of C.props)if(!p.rota&&p.k==='vasija'&&near(o,p)<r+.4)fisObjeto(C,p,near(o,p)>.1?Math.atan2(p.x-x,p.z-z):C.h.dir,5+r*2);for(const d of C.doors)if(d.k==='rajada'&&d.shut&&near(o,d)<r+1.2)cuevaRaja(C,d)}
 function claseTiro(C,k,a,mult,o={}){const h=C.h,v=o.v||16;C.mios.push({i:C.uid++,k,x:h.x+Math.sin(a)*.5,z:h.z+Math.cos(a)*.5,a,vx:Math.sin(a)*v,vz:Math.cos(a)*v,r:o.r||.3,l:(o.alc||12)*amp(h.f)/v,mult,o:o.o||{},perf:o.perf,ex:o.ex,dado:[]})}
-function claseExplota(C,x,z,r,mult,o={},k='golpe'){r*=amp(C.h.f);emit(C,'estalla',{x,z,r,k});for(const m of cercanos(C,{x,z},r))cuevaPega(C,m,mult,{emp:5,pesado:1,...o});claseRompe(C,x,z,r)}
+function claseExplota(C,x,z,r,mult,o={},k='golpe'){r*=amp(C.h.f);emit(C,'estalla',{x,z,r,k});for(const m of cercanos(C,{x,z},r))cuevaPega(C,m,mult,{emp:5,pesado:1,ox:x,oz:z,...o});claseRompe(C,x,z,r)}
 const claseArea=(C,k,x,z,o)=>C.areas.push({i:C.uid++,k,x,z,t:0,T:0,n:0,...o,r:o.r*amp(C.h.f)});
 function claseAliado(C,k,x,z,o){const h=C.h;if(!cuevaLibre(C,x,z,.35)){x=h.x;z=h.z}C.siervos.push({i:C.uid++,k,x,z,dir:h.dir,r:.4,cd:.3+rnd()*.4,siervo:1,nace:.5,...o})}
 // Punto al que apunta el hechizo: el cursor, el enemigo más cercano o el frente
@@ -160,7 +160,7 @@ function clasePaso(C,dt){const h=C.h,F=h.f,M=F.M;
  for(const t of C.tumbas)t.t-=dt;C.tumbas=C.tumbas.filter(t=>t.t>0).slice(-14);
  for(const s of C.mios){s.l-=dt;const n=Math.max(1,Math.ceil(Math.hypot(s.vx,s.vz)*dt/.3));for(let i=0;i<n&&!s.fin;i++){s.x+=s.vx*dt/n;s.z+=s.vz*dt/n;
    if(cuevaMuro(C,s.x,s.z)){claseRompe(C,s.x,s.z,.4);s.fin=true;break}
-   for(const p of C.props)if(p.k==='vasija'&&!p.rota&&near(s,p)<s.r+.4){cuevaVasija(C,p);if(!s.perf)s.fin=true}
+   for(const p of C.props)if(p.k==='vasija'&&!p.rota&&near(s,p)<s.r+.4){fisObjeto(C,p,s.a,9);if(!s.perf)s.fin=true}
    for(const m of C.mon)if(alcanza(m)&&!s.dado.includes(m.i)&&near(s,m)<s.r+m.r){s.dado.push(m.i);if(s.ex){s.fin=true;break}cuevaPega(C,m,s.mult*(s.perf?Math.max(.55,1-.1*(s.dado.length-1)):1),s.o);if(!s.perf){s.fin=true;break}}}
   if(s.l<=0)s.fin=true;if(s.fin){if(s.ex)claseExplota(C,s.x,s.z,s.ex,s.mult,s.o,s.k);else emit(C,'choque',{x:s.x,z:s.z,k:s.k})}}C.mios=C.mios.filter(s=>!s.fin);
  for(const a of C.areas){a.t+=dt;if(a.sigue){a.x=h.x;a.z=h.z}if(a.fin)continue;

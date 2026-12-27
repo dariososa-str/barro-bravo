@@ -59,6 +59,7 @@ const CUEV={
  cura:e=>{if(e.n>=CU.h.max*.03)cuSay(e.x,e.z,'+'+fmt(e.n),'#8ff0a4',22,2)},caldo:()=>{snd(500,.25,'sine',.12,900);CV3.wave(CU.h.x,CU.h.z,1.8,'#8ff0a4');CV3.fx.cura(CU.h.x,CU.h.z)},
  esquiva:e=>cuSay(e.x,e.z,'Esquiva','#bfe6ff',22,2),chispa:e=>{cuSay(e.x,e.z,'¡De pie!','#ffd447',34,2);CV3.wave(e.x,e.z,4,'#ffd447')},
  rueda:e=>{son('rueda');CV3.fx.polvo(e.x,e.z,'#d9c7a4',5,.25,.8)},furia:e=>{CV3.fx.furia(e.x,e.z,'#ff3d86');CV3.light(e.x,e.z,'#ff3d86',5);CV3.shake(.8);son('furia');track(S,'ulti')},
+ estampa:e=>{CV3.fx.polvo(e.x,e.z,'#d9c7a4',6,.3,.9);CV3.fx.chispas(e.x,.9,e.z,['#ffffff','#ffe2b8'],6,5);CV3.shake(.22);son('cae',e.x,e.z,.7,1.35)},patea:e=>{CV3.fx.polvo(e.x,e.z,'#d9c7a4',3,.2,.6);son('q_planta',e.x,e.z,1,.8)},
  onda:e=>{CV3.wave(e.x,e.z,e.r,'#ffd447');CV3.shake(.3);son('impacto',e.x,e.z)},rayo:e=>{CV3.ray(e.x,e.z,e.x2,e.z2);CV3.fx.rayo(e.x2,e.z2,'#ffe98a');son('trueno',e.x2,e.z2,.6,1.25)},
  rompe:e=>{CV3.burst(e.x,e.z,['#c96a3f','#b5764a','#f1e7cc'],12,4,.4);son('vasija',e.x,e.z)},pared:e=>{CV3.burst(e.x,e.z,'#8a6f78',14,4,1);CV3.shake(.3);son('tierra',e.x,e.z)},secreto:e=>{CV3.burst(e.x,e.z,'#8a6f78',40,6,1,.2);cuAviso('Un pasadizo secreto');[523,659,784,1046].forEach((x,i)=>setTimeout(()=>snd(x,.2,'triangle',.1,x),i*90));cuMapa()},
  cierra:()=>{son('acero',undefined,0,.8,.7);CV3.shake(.25);const l=[...new Set(CU.mon.filter(m=>m.room===CU.room&&CUTIP[m.k]&&!(S.tip['c'+m.k])).map(m=>m.k))][0];if(l){S.tip['c'+l]=1;cuAviso(BICHO[l].n,CUTIP[l],4600)}cuMapa()},

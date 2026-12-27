@@ -70,7 +70,7 @@ function cuevaPega(C,m,mult,o={}){
  // El caparazón frena de frente: hay que rodearlo, aturdirlo o usar un golpe pesado.
  if((m.k==='escarabajo'||BICHO[m.k].esc)&&m.st!=='mareo'&&!o.pesado&&!o.fijo&&Math.abs(giro(m.dir,Math.atan2(h.x-m.x,h.z-m.z)))<1){n*=.2;block=true}
  if(eliTiene(m,'petreo'))n*=.67;n=Math.max(1,Math.round(safe(n)));m.uh=C.t;m.hp-=n;m.hurt=.16;emit(C,'golpe',{x:m.x,z:m.z,n,cr,block,i:m.i,h:BICHO[m.k].big?2.4:1.2,fijo:o.fijo});
- if(!o.fijo){const a=Math.atan2(m.x-h.x,m.z-h.z),k=(o.emp||3)*(BICHO[m.k].boss?0:BICHO[m.k].big?.15:1);m.kx+=Math.sin(a)*k;m.kz+=Math.cos(a)*k;
+ if(!o.fijo){const e=o.ox!==undefined&&Math.hypot(m.x-o.ox,m.z-o.oz)>.3,a=e?Math.atan2(m.x-o.ox,m.z-o.oz):Math.atan2(m.x-h.x,m.z-h.z);fisEmpuja(m,a,o.emp||3);if(!o.zona)m.imp=Math.min(3,mult);
   {const l=F.leech+(h.liche>0?h.licheL:0);if(l)cuevaCura(C,n*l*(o.zona?.25:.5))}
   if(!o.zona){if(h.filo>0){m.burn=3;m.burnN=Math.max(m.burnN,F.atk*mit(F,m)*h.filoN);m.ven=1}if(F.el&&!o.eco&&vivo(m)&&rnd()<.22){o={...o,...ELQ[F.el]};if(F.el==='rayo'){emit(C,'rayo',{x:h.x,z:h.z,x2:m.x,z2:m.z});cuevaPega(C,m,.5,{fijo:1})}}}h.rage=Math.min(100,h.rage+3.2*F.rageM*(don(C,'ira')?1.7:1));
   if(don(C,'brasa')&&!o.eco){m.burn=3;m.burnN=n*.15}if(o.burn){m.burn=3;m.burnN=Math.max(m.burnN,F.atk*mit(F,m)*o.burn)}if(o.frost)m.cold=3.5;
@@ -81,13 +81,13 @@ function cuevaPega(C,m,mult,o={}){
 const comun=(C,B)=>B.boss||B.sub?1:C.campo?1/3:.5;
 function cuevaMuere(C,m){
  {const B=BICHO[m.k];if(B.rev&&!m.rev&&rnd()<.6){m.rev=1;m.hp=Math.ceil(m.max*.4);m.st='nace';m.t=.7;m.burn=0;C.zon=C.zon.filter(z=>z.m!==m);emit(C,'revive',{x:m.x,z:m.z});return}}
- m.hp=0;m.st='muerto';C.kills++;C.zon=C.zon.filter(z=>z.m!==m||z.estalla);if(C.bes)C.bes[m.k]=(C.bes[m.k]||0)+1;criaBotin(C,m);const B=BICHO[m.k],w=B.boss?12:B.sub?7:B.big?4:m.eli?3.5:m.cria?.3:m.k==='babosita'?.3:1;emit(C,'muere',{x:m.x,z:m.z,k:m.k,i:m.i,big:B.big,eli:m.eli});if(eliTiene(m,'volatil'))circ(C,m,m.x,m.z,2.5,1,1,{estalla:1});
+ m.hp=0;m.st='muerto';fisMuere(C,m);C.kills++;C.zon=C.zon.filter(z=>z.m!==m||z.estalla);if(C.bes)C.bes[m.k]=(C.bes[m.k]||0)+1;criaBotin(C,m);const B=BICHO[m.k],w=B.boss?12:B.sub?7:B.big?4:m.eli?3.5:m.cria?.3:m.k==='babosita'?.3:1;emit(C,'muere',{x:m.x,z:m.z,k:m.k,i:m.i,big:B.big,eli:m.eli});if(eliTiene(m,'volatil'))circ(C,m,m.x,m.z,2.5,1,1,{estalla:1});
  C.loot.xp=safe(C.loot.xp+winXp(C.f)*.16*w*comun(C,B));for(let i=0;i<(B.boss?14:B.sub?9:B.big?C.campo?4:6:m.eli?C.campo?3:5:m.cria?0:m.k==='babosita'?C.campo?0:1:C.campo?+(rnd()<.7):2);i++)cuevaDrop(C,m.x,m.z,'moneda',winGold(C.f)*.07*(B.boss?2:1));
  if(don(C,'sed'))cuevaCura(C,C.h.max*.05);if(C.h.f.cl){if(C.h.f.M.kheal)cuevaCura(C,C.h.max*C.h.f.M.kheal);if(C.h.f.cl==='nigromante')C.tumbas.push({x:m.x,z:m.z,t:12})}if(rnd()<(B.big?1:C.campo?.08:.13))cuevaDrop(C,m.x,m.z,'carne',.16);
  if(m.k==='babosa')for(const s of[-1,1]){const b=cuevaMon(C,'babosita',m.x,m.z,m.room,false);b.t=.25;b.kx=s*5;b.kz=(rnd()-.5)*5}
  if(B.parte)for(let i=0;i<B.parte[1];i++){const b=cuevaMon(C,B.parte[0],m.x,m.z,m.room,false);b.t=.25;b.kx=i%2?-5:5}
  if(m.k==='mimo')for(const r of[2,1])cuevaDrop(C,m.x,m.z,'objeto',botin(C,r));
- if(B.boss){for(const o of C.mon)if(vivo(o)&&o.room===m.room){o.hp=0;o.st='muerto';emit(C,'muere',{x:o.x,z:o.z,k:o.k,i:o.i})}C.zon=[];C.shots=[];if(!C.campo)C.props.push({k:'cofre',x:C.R[m.room].x,z:C.R[m.room].z,room:m.room,r:.7,final:true});emit(C,'jefeCae',{x:m.x,z:m.z})}
+ if(B.boss){for(const o of C.mon)if(vivo(o)&&o.room===m.room){o.hp=0;o.st='muerto';fisMuere(C,o);emit(C,'muere',{x:o.x,z:o.z,k:o.k,i:o.i})}C.zon=[];C.shots=[];if(!C.campo)C.props.push({k:'cofre',x:C.R[m.room].x,z:C.R[m.room].z,room:m.room,r:.7,final:true});emit(C,'jefeCae',{x:m.x,z:m.z})}
  const r=C.R[m.room];if(r.live&&!C.mon.some(o=>o.room===m.room&&vivo(o))){
   if(r.wave){const w2=r.wave;r.wave=null;emit(C,'oleada');w2.forEach(k=>cuevaMon(C,k,...cuevaLugar(C,r,1,3),r.i,false))}
   else{r.live=false;r.done=true;C.doors.forEach(d=>{if(d.k==='reja'&&d.room===r.i)d.shut=false});C.zon=C.zon.filter(z=>z.mio);C.shots=[];emit(C,'limpia',{room:r.i});cuevaCura(C,C.h.max*.06);
@@ -103,7 +103,7 @@ function cuevaDuele(C,n,x,z,o={}){
  if(!o.suelo&&rnd()<Math.min(.35,(F.dodge||0)*.6)){emit(C,'esquiva',{x:h.x,z:h.z});h.inv=.3;return false}
  n=n*mit({lvl:C.f},F)*(1-(F.red||0))*(don(C,'piel')?.75:1)*(h.red>0?1-h.redM:1)*(.92+rnd()*.16);if(!o.suelo&&rnd()<F.block)n*=.4;
  n=Math.max(1,Math.round(safe(n)));const s=Math.min(h.sh,n);h.sh-=s;h.hp-=n-s;h.inv=.55;h.hurt=.25;h.rage=Math.min(100,h.rage+5);
- const a=Math.atan2(h.x-x,h.z-z);if(!o.suelo){h.vx+=Math.sin(a)*6;h.vz+=Math.cos(a)*6}emit(C,'duele',{x:h.x,z:h.z,n});
+ const a=Math.atan2(h.x-x,h.z-z);if(!o.suelo){const B=o.m&&BICHO[o.m.k],e=B?B.boss?11:B.big?9:6:6;h.vx+=Math.sin(a)*e;h.vz+=Math.cos(a)*e}emit(C,'duele',{x:h.x,z:h.z,n});
  const V=o.de||o.m;if(V&&BICHO[V.k]&&(BICHO[V.k].ven||eliTiene(V,'helado')))h.slow=Math.max(h.slow||0,1.1);if(V&&eliTiene(V,'vampiro')){const q=C.mon.find(m=>m.i===V.i);if(q&&vivo(q))q.hp=Math.min(q.max,q.hp+q.max*.08)}if(o.frena)h.slow=Math.max(h.slow||0,o.frena);
  const pu=(F.thorn||0)+(h.espejo>0?h.espejoM:0);if(o.m&&pu&&vivo(o.m))cuevaPega(C,o.m,pu,{fijo:1});
  if(h.hp<=0&&F.save&&!h.saved){h.saved=true;h.hp=Math.round(h.max*F.save);h.inv=1.5;emit(C,'chispa',{x:h.x,z:h.z})}
@@ -118,7 +118,7 @@ function cuevaRaja(C,d){if(C.t<(d.pausa||0))return;d.pausa=C.t+.15;d.hp--;emit(C
 // Golpe en abanico frente al luchador
 function cuevaTajo(C,dir,reach,arc,mult,o={}){const h=C.h;let n=0;
  for(const m of C.mon)if(alcanza(m)){const d=near(h,m)-m.r;if(d<reach&&(d<.35||Math.abs(giro(dir,Math.atan2(m.x-h.x,m.z-h.z)))<arc)){if(cuevaPega(C,m,mult,o))n++}}
- for(const p of C.props)if(!p.rota&&p.k==='vasija'&&near(h,p)<reach+.5&&Math.abs(giro(dir,Math.atan2(p.x-h.x,p.z-h.z)))<arc+.4)cuevaVasija(C,p);
+ for(const p of C.props)if(!p.rota&&p.k==='vasija'&&near(h,p)<reach+.5&&Math.abs(giro(dir,Math.atan2(p.x-h.x,p.z-h.z)))<arc+.4)fisObjeto(C,p,Math.atan2(p.x-h.x,p.z-h.z),o.pesado?11:8);
  for(const d of C.doors)if(d.k==='rajada'&&d.shut&&near(h,d)<reach+1.6)cuevaRaja(C,d);
  if(n&&don(C,'rayo')&&!o.eco){h.hits++;if(h.hits%4===0){const l=C.mon.filter(m=>alcanza(m)&&near(m,h)<8).sort((a,b)=>near(b,h)-near(a,h)).slice(0,3);l.forEach(m=>{emit(C,'rayo',{x:h.x,z:h.z,x2:m.x,z2:m.z});cuevaPega(C,m,.7,{eco:1,emp:1})})}}
  return n}
@@ -156,14 +156,15 @@ function cuevaPaso(C,I,dt){
  else if(h.st==='rueda'){h.t-=dt;cuevaMueve(C,h,Math.sin(h.dir)*11.5*dt,Math.cos(h.dir)*11.5*dt);if(h.t<=0){h.st='libre';if(don(C,'estela')){emit(C,'onda',{x:h.x,z:h.z,r:2.4});for(const m of C.mon)if(alcanza(m)&&near(m,h)-m.r<2.4)cuevaPega(C,m,.8,{emp:6,pesado:1})}}}
  else if(K&&claseEstado(C,dt)){}
  else if(h.st==='furia'){h.t-=dt;if(h.t<=0)h.st='libre'}
- else if(mov){cuevaMueve(C,h,mx*sp*dt,mz*sp*dt);h.dir+=giro(h.dir,Math.atan2(mx,mz))*Math.min(1,dt*16)}
+ else{fisAnda(C,h,mx*sp,mz*sp,mov,dt);if(mov)h.dir+=giro(h.dir,Math.atan2(mx,mz))*Math.min(1,dt*16)}
+ if(h.st!=='libre'){const q=h.st==='rueda'?sp:0;h.ix=Math.sin(h.dir)*q;h.iz=Math.cos(h.dir)*q}
  h.mov=mov&&h.st==='libre';if(h.vx||h.vz){cuevaMueve(C,h,h.vx*dt,h.vz*dt);const k=Math.exp(-dt*9);h.vx*=k;h.vz*=k;if(Math.abs(h.vx)+Math.abs(h.vz)<.05)h.vx=h.vz=0}
  // sala actual
  if(C.zn){const i=C.zn[ctile(h.z)*C.n+ctile(h.x)];if(i>=0){const r=C.R[i];C.room=i;if(!r.seen){r.seen=true;emit(C,'sala',{room:i})}if(!r.done&&!r.live)cuevaDespierta(C,r)}}
  else for(const r of C.R){const x=h.x/CQ-r.x0,z=h.z/CQ-r.y0;if(x>.25&&z>.25&&x<r.w-.25&&z<r.h-.25){C.room=r.i;if(!r.seen){r.seen=true;emit(C,'sala',{room:r.i})}if(!r.done&&!r.live&&x>.7&&z>.7&&x<r.w-.7&&z<r.h-.7)cuevaDespierta(C,r);break}}
  for(const d of C.doors)if(d.k==='llave'&&d.shut&&near(h,d)<2.6){if(C.key){d.shut=false;emit(C,'abre',{x:d.x,z:d.z})}else if(!(d.msg>C.t)){d.msg=C.t+4;emit(C,'cerrada')}}
- for(const m of[...C.mon])if(vivo(m))cuevaIA(C,m,dt);
- C.mon=C.mon.filter(m=>vivo(m)||(m.fade=(m.fade||0)+dt)<.5);
+ for(const m of[...C.mon])if(vivo(m))cuevaIA(C,m,dt);else fisCuerpo(C,m,dt);fisProps(C,dt);
+ C.mon=C.mon.filter(m=>vivo(m)||(m.fade=(m.fade||0)+dt)<FISF);
  // objetos del piso
  for(const p of C.props){if(p.rota||p.used||near(h,p)>p.r+1)continue;
   if(p.k==='cofre'){p.used=true;if(p.fake){p.rota=true;const m=cuevaMon(C,'mimo',p.x,p.z,p.room,false);m.t=.35;const r=C.R[p.room];r.done=false;r.live=false;m.st='duerme';cuevaDespierta(C,r);m.st='nace';emit(C,'mimo',{x:p.x,z:p.z})}
@@ -186,10 +187,10 @@ function cuevaIA(C,m,dt){
  const h=C.h.f.cl?claseBlanco(C,m):C.h,B=BICHO[m.k];m.hurt=Math.max(0,(m.hurt||0)-dt);
  if(m.burn>0){m.burn-=dt;m.bt=(m.bt||0)+dt;if(m.bt>.5){m.bt=0;m.hp-=Math.max(1,Math.round(m.burnN/2));emit(C,'quema',{x:m.x,z:m.z,n:Math.max(1,Math.round(m.burnN/2))});if(m.hp<=0)return cuevaMuere(C,m)}}
  m.cold=Math.max(0,m.cold-dt);const sl=m.cold>0?.55:1;
- if(m.kx||m.kz){cuevaMueve(C,m,m.kx*dt,m.kz*dt);const k=Math.exp(-dt*8);m.kx*=k;m.kz*=k;if(Math.abs(m.kx)+Math.abs(m.kz)<.05)m.kx=m.kz=0}
+ if((m.kx||m.kz||m.vy||m.ay)&&fisMon(C,m,dt))return;
  if(m.st==='duerme')return;
  if(m.st==='vuelve'){m.up=false;m.y=0;m.t-=dt;m.hp=Math.min(m.max,m.hp+m.max*.25*dt);const b=Math.atan2(m.hx-m.x,m.hz-m.z);m.dir=b;m.mov=true;cuevaMueve(C,m,Math.sin(b)*4*dt,Math.cos(b)*4*dt);if(Math.hypot(m.hx-m.x,m.hz-m.z)<.7||m.t<=0){m.x=m.hx;m.z=m.hz;m.hp=m.max;m.st='duerme';m.mov=false}return}
- const d=near(m,h),a=Math.atan2(h.x-m.x,h.z-m.z),v=B.v*sl*(m.vel||1)*((m.en=aguaEn(C,m.x,m.z))&&!BICHV.has(m.k)?AGUAV:1),ir=(ang,s=v)=>cuevaMueve(C,m,Math.sin(ang)*s*dt,Math.cos(ang)*s*dt),mira=(k=7)=>{m.dir+=giro(m.dir,a)*Math.min(1,dt*k)};m.mov=false;
+ const d=near(m,h),a=Math.atan2(h.x-m.x,h.z-m.z),v=B.v*sl*(m.vel||1)*((m.en=aguaEn(C,m.x,m.z))&&!BICHV.has(m.k)?AGUAV:1),ir=(ang,s=v)=>!(m.ay>0)&&cuevaMueve(C,m,Math.sin(ang)*s*dt,Math.cos(ang)*s*dt),mira=(k=7)=>{m.dir+=giro(m.dir,a)*Math.min(1,dt*k)};m.mov=false;
  // no se amontonan
  for(const o of C.mon)if(o!==m&&vivo(o)&&!B.boss){const q=near(m,o),w=m.r+o.r;if(q<w&&q>.01)cuevaMueve(C,m,(m.x-o.x)/q*(w-q)*4*dt,(m.z-o.z)/q*(w-q)*4*dt)}
  m.t-=dt*(m.st==='mareo'?1:sl);m.cd-=dt*sl*(m.pri||1);if(m.eli)eliPaso(C,m,h,dt);

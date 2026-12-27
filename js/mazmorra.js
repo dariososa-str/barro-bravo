@@ -87,4 +87,4 @@ function cuevaLlena(C,r){
  if(r.k==='trampas'){mazGrupo(C,2).forEach(k=>put(k));for(const i of r.cel){const x=i%CN,y=Math.floor(i/CN);if((x+y)%3===0&&C.map[i]&&Math.hypot(x-r.tx,y-r.ty)<r.ra-.8)C.traps.push({x:(x+.5)*CQ,z:(y+.5)*CQ,ph:x*.32,up:false})}}
  if(r.k==='tesoro'||r.k==='secreto')C.props.push({k:'cofre',x:r.x,z:r.z,room:r.i,r:.6,fake:r.k==='tesoro'&&rnd()<.35,rare:r.k==='secreto'});
  if(r.k==='santuario')C.props.push({k:'altar',x:r.x,z:r.z,room:r.i,r:.8});if(r.k==='fuente')C.props.push({k:'fuente',x:r.x,z:r.z,room:r.i,r:1});
- if(r.k!=='jefe'&&r.k!=='inicio')for(let i=ri(1,3);i--;){const[x,z]=cuevaLugar(C,r,.6);if(!C.props.some(p=>Math.hypot(p.x-x,p.z-z)<1.9))C.props.push({k:'vasija',x,z,room:r.i,r:.4,v:ri(0,2)})}}
+ if(r.k!=='jefe'&&r.k!=='inicio')for(let i=ri(2,4);i--;){const[x,z]=cuevaLugar(C,r,.6);if(!C.props.some(p=>Math.hypot(p.x-x,p.z-z)<1.9))C.props.push({k:'vasija',x,z,room:r.i,r:.4,v:ri(0,2),t:fisTipo(ri(0,2))})}}

@@ -120,7 +120,7 @@ function praMundo(seed){
  for(const r of L){if(r.k==='refugio'||r.k==='aldea'||r.k==='boca'){const c=r.k==='aldea'?[PC+2,PC-3]:r.k==='boca'?[r.x0+1,r.y0+2]:[r.cx,r.cy-1];pone('totem',c,{room:r.i});if(r.k==='refugio'){pone('fogata',[r.cx,r.cy+1]);uso.add(pidx(r.cx,r.cy))}}}
  let nc=1;pone('cofre',[id('secreto').cx,id('secreto').cy],{id:0,rare:true,r:.6});for(const r of L)if(r.k==='pelea'&&!r.id&&!r.suelto&&al()<.4&&nc<PCOF)pone('cofre',hueco(r.cx,r.cy,2,4),{id:nc++,r:.6,rare:r.b>2&&al()<.3});
  for(let i=0;i<FIGURA;i++){const r=lej[i%lej.length];pone('figura',hueco(r.cx,r.cy,6,10),{id:i})}
- for(const r of L)if(r.k==='pelea'&&!r.suelto||r.k==='aldea')for(let j=ent(0,2)+(r.k==='aldea'?1:0);j--;){const c=hueco(r.cx,r.cy,3,5);if(c)pone('vasija',c,{r:.4,v:ent(0,2)})}
+ for(const r of L)if(r.k==='pelea'&&!r.suelto||r.k==='aldea')for(let j=ent(1,4)+(r.k==='aldea'?1:0);j--;){const c=hueco(r.cx,r.cy,3,5);if(c)pone('vasija',c,{r:.4,v:ent(0,2),t:fisTipo(ent(0,2))})}
  for(let i=0;i<90;i++){const c=hueco(PC,PC,14,112);if(c&&B[pidx(...c)]<3)pone('baya',c)}
  return PRAT={s:seed,T,B,L,O,REG,A:aguaHace(PN,i=>liq(T[i]),i=>T[i]===TE.lava)}}
 // "al norte", "al sureste"... visto desde la aldea

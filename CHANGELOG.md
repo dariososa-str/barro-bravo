@@ -6,10 +6,12 @@
 - La arena por turnos y todo lo que dependía de ella: pisos, clanes, talentos, reliquias, brebajes, expediciones, retos, ascenso y modo 2D. Las partidas con clase cargan igual.
 
 ### Agregado
+- Física: los monstruos livianos salen volando y los pesados casi no se mueven; estamparlos contra una pared o contra otro hace daño y aturde; los cuerpos caen y rebotan; barriles y cajas se empujan, se lanzan y se rompen.
 - Sonidos nuevos: cada arma, hechizo y elemento suena distinto, las criaturas se quejan y caen con voz propia, los jefes rugen, y cada bioma tiene su ambiente. Se oyen según la distancia y el lado.
 - Un personaje por clase: cada uno guarda su nivel, equipo, monedas y mundo. Se cambia desde Campamento, en Personaje o en Partida.
 
 ### Cambiado
+- El luchador arranca y frena con un poco de inercia, y los golpes de criaturas grandes lo empujan más. Las explosiones empujan desde su centro.
 - Golpes y hechizos con efectos propios: estela del arma, destello de impacto, fuego, hielo, grietas, humo y círculo al lanzar. Los monstruos se aclaran un instante al recibir un golpe, salvo con la opción de reducir movimiento del sistema.
 - El mundo abierto tiene relieve: terrazas, orillas y dunas. Es visual, no cambia por dónde se camina. El pasto es más denso y se abre a tu paso.
 - La calidad gráfica elegida se mantiene al volver a entrar; antes siempre arrancaba en alta.
