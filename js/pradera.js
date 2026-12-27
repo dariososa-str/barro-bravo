@@ -96,7 +96,7 @@ function praDe(S,quien){for(const k in ENCARGO){const e=ENCARGO[k];if(e.de!==qui
 const praMarcas=(S,C)=>{for(const id in GENTE){const q=praDe(S,id);C.marca[id]=q?q[1]:null}};
 function praAcepta(S,C,k){const e=ENCARGO[k],q=praDe(S,e.de);if(!q||q[0]!==k||q[1]!=='nuevo')return false;S.pra.q[k]=1;praMarcas(S,C);return true}
 function praEntrega(S,C,k){const e=ENCARGO[k],q=praDe(S,e.de);if(!q||q[0]!==k||q[1]!=='listo')return null;const o={gold:coins(S,winGold(C.f)*e.p.o*goldM(S)),bones:e.p.bones||0,eggs:e.p.eggs||0,item:null,txt:''},x=gainXp(S,winXp(C.f)*e.p.x);o.xp=x.n;o.ups=x.ups;S.bones+=o.bones;S.eggs+=o.eggs;track(S,'coin',o.gold);
- if(e.p.item){o.item=mkItem(C.f,e.p.item);o.txt=give(S,o.item)}
+ if(e.p.item){o.item=botin(C,e.p.item);o.txt=give(S,o.item)}
  if(e.rep){S.pra.n.cazas=(S.pra.n.cazas||0)+1;delete S.pra.q[k];delete S.pra.n[k]}else S.pra.q[k]=2;if(k==='olla'){C.caldos=3;C.h.caldo=3}praMarcas(S,C);return o}
 function praSuma(S,C,k,n=1){const e=ENCARGO[k],a=S.pra.n[k]||0;if(a>=e.g)return;S.pra.n[k]=a+n;emit(C,'encargo',{k,n:a+n,g:e.g,id:k});praMarcas(S,C)}
 // Usa lo que está cerca. Devuelve {habla:id}, {cueva:true} o null.
@@ -113,11 +113,11 @@ function praderaPaso(S,C,I,dt){
  if(C.over)return;const n=C.ev.length,h=C.h;cuevaPaso(C,I,dt);C.dia=(C.dia+dt/480)%1;
  for(const e of C.ev.slice(n)){
   if(e.t==='muere'){for(const k of praLista(S)){const q=ENCARGO[k],l=k==='caza'?[praPresa(S)[0]]:q.kill;if(l&&l.includes(e.k))praSuma(S,C,k)}
-   if(e.k==='golem')cuevaDrop(C,e.x,e.z,'objeto',mkItem(C.f,Math.max(1,Math.min(3,rollRar(.08+C.luck)))));
-   if(e.k==='mamut'){const una=!S.pra.n.mamut;S.pra.n.mamut=(S.pra.n.mamut||0)+1;cuevaDrop(C,e.x,e.z,'objeto',mkItem(C.f,una?3:Math.max(1,Math.min(4,rollRar(.08+C.luck)))));praSuma(S,C,'piedras')}}
+   if(e.k==='golem')cuevaDrop(C,e.x,e.z,'objeto',botin(C,Math.max(1,Math.min(3,rollRar(.08+C.luck)))));
+   if(e.k==='mamut'){const una=!S.pra.n.mamut;S.pra.n.mamut=(S.pra.n.mamut||0)+1;cuevaDrop(C,e.x,e.z,'objeto',botin(C,una?3:Math.max(1,Math.min(4,rollRar(.08+C.luck)))));praSuma(S,C,'piedras')}}
   if(e.t==='sala')S.pra.m[e.room]=1;
   if(e.t==='cofre'&&e.id!==undefined)S.pra.c[e.id]=1;
-  if(e.t==='limpia'){const r=C.R[e.room];r.tz=C.t;for(let i=0;i<5;i++)cuevaDrop(C,h.x,h.z-1,'moneda',winGold(C.f)*.08);if(rnd()<.35)cuevaDrop(C,h.x,h.z-1,'objeto',mkItem(C.f,Math.min(3,rollRar(.04+C.luck))))}}
+  if(e.t==='limpia'){const r=C.R[e.room];r.tz=C.t;for(let i=0;i<5;i++)cuevaDrop(C,h.x,h.z-1,'moneda',winGold(C.f)*.08);if(rnd()<.35)cuevaDrop(C,h.x,h.z-1,'objeto',botin(C,Math.min(3,rollRar(.04+C.luck))))}}
  if(C.over)return;
  const casa=C.R[0],enCasa=h.x>casa.x0*CQ&&h.x<(casa.x0+casa.w)*CQ&&h.z>casa.y0*CQ&&h.z<(casa.y0+casa.h)*CQ;
  for(const r of C.R){if(r.live&&(enCasa||praLejos(C,r)>Math.max(r.w,r.h)+13))praCalma(C,r);
@@ -127,7 +127,7 @@ function praderaPaso(S,C,I,dt){
  if(enCasa&&!C.pelea){const f=C.props.find(p=>p.k==='fogata');if(near(h,f)<4.5){if(h.hp<h.max)h.hp=Math.min(h.max,h.hp+h.max*.16*dt);if(h.caldo<C.caldos){h.caldo=C.caldos;emit(C,'caldo')}}}
  C.cerca=null;let bd=2.3;for(const p of C.props){if(p.rota)continue;const d=near(h,p)-(p.k==='boca'?2:0);
   if(p.act&&!p.on&&d<bd){bd=d;C.cerca=p}
-  if(p.k==='figura'&&d<1.1){p.rota=true;S.pra.f[p.id]=1;const n=praCuenta(S.pra.f),o={x:p.x,z:p.z,n,g:coins(S,winGold(C.f)*2)};if(n===4){S.bones+=2;o.p='2 huesos de jefe'}if(n===8){S.eggs++;o.p='1 huevo'}if(n===12){S.bones+=5;o.p='5 huesos de jefe';cuevaDrop(C,p.x,p.z,'objeto',mkItem(C.f,3))}emit(C,'figura',o)}
+  if(p.k==='figura'&&d<1.1){p.rota=true;S.pra.f[p.id]=1;const n=praCuenta(S.pra.f),o={x:p.x,z:p.z,n,g:coins(S,winGold(C.f)*2)};if(n===4){S.bones+=2;o.p='2 huesos de jefe'}if(n===8){S.eggs++;o.p='1 huevo'}if(n===12){S.bones+=5;o.p='5 huesos de jefe';cuevaDrop(C,p.x,p.z,'objeto',botin(C,3))}emit(C,'figura',o)}
   if(p.k==='baya'){if(!p.hay&&C.t>p.vuelve)p.hay=true;if(p.hay&&d<1.3&&h.hp<h.max*.95){p.hay=false;p.vuelve=C.t+75;cuevaCura(C,h.max*.18);emit(C,'baya',{x:p.x,z:p.z})}}}}
 // Pasa el morral a la partida. En el mundo abierto no se pierde nada al caer.
 function praderaCobra(S,C){const L=C.loot;if(!L.gold&&!L.xp&&!L.items.length)return null;const o={gold:coins(S,L.gold*goldM(S)),items:[],sold:0},x=gainXp(S,L.xp);o.xp=x.n;o.ups=x.ups;L.items.forEach(t=>{if(S.bag.length<S.cap){S.bag.push(t);o.items.push(t)}else{S.gold=safe(S.gold+isell(t));o.sold++}});C.loot={gold:0,xp:0,bones:0,items:[]};if(o.gold)track(S,'coin',o.gold);noteLeg(S);return o}

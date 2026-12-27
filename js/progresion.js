@@ -24,37 +24,38 @@ const talMods=S=>Object.entries(S.tal).map(([i,n])=>{const[c,k]=i.split('.'),x=C
 const relMax=S=>RELMAX+fogL(S,'altar');
 const mastL=(S,k)=>Math.min(10,Math.floor(Math.sqrt((S.mast[k]||0)/2)));
 const heroMods=S=>[S.clan&&{bon:CLAN[S.clan].bon},...talMods(S),...S.relOn.map(k=>({bon:REL[k][1]})),S.gear.arma&&{bon:{atk:.02*mastL(S,S.gear.arma.k)}},...(S.run?S.run.bend.map(k=>BEND[k].m):[]),fogL(S,'pulmon')?{fx:{air:fogL(S,'pulmon')}}:null].filter(Boolean);
-const hero=S=>{const F=1+.06*fogL(S,'fuego'),b=S.run?null:S.boon;return fighter({name:S.name,lvl:S.lvl,str:S.str,agi:S.agi,vit:S.vit,spd:S.spd,sk:S.sk,eq:S.eq,gear:S.gear,clay:S.clay,head:S.head,hair:S.hair,hairC:S.hairC,beard:S.beard,paint:S.paint,cape:S.cape,
+const hero=S=>{if(S.cl)return heroeClase(S);const F=1+.06*fogL(S,'fuego'),b=S.run?null:S.boon;return fighter({name:S.name,lvl:S.lvl,str:S.str,agi:S.agi,vit:S.vit,spd:S.spd,sk:S.sk,eq:S.eq,gear:S.gear,clay:S.clay,head:S.head,hair:S.hair,hairC:S.hairC,beard:S.beard,paint:S.paint,cape:S.cape,
  pet:S.pet&&S.pets[S.pet]?{k:S.pet,...S.pets[S.pet]}:null,title:S.title&&ACH[S.title]?ACH[S.title][0]:'',mods:heroMods(S),mul:1,hpMul:F*(1+tot(S,'vida'))*(1+(b?b.hp:0)),atkMul:F*(1+tot(S,'fuerza'))*(1+(b?b.atk:0)),rageM:1+tot(S,'furia'),
  healM:S.oath.includes('ayuno')?.5:1,ai:S.auto,ia:S.ia,ing:1,tino:.55})};
 // ---------- Subir de nivel ----------
-function gainXp(S,n){n=Math.round(safe(n)*(1+tot(S,'sabio'))*(1+.08*fogL(S,'saber')));S.xp=safe(S.xp+n);let ups=0;while(S.xp>=need(S.lvl)&&S.lvl<FLOORMAX){S.xp-=need(S.lvl);S.lvl++;S.pend++;ups++;for(const k in STAT)S[k]++}return{n,ups}}
-function choices(S){const out=[],tags=S.eq.map(k=>SK[k].tag).filter(Boolean),can=Object.keys(SK).filter(k=>(S.sk[k]||0)<MAXR&&(S.pet||(k!=='silbido'&&k!=='amigo')));
+function gainXp(S,n){n=Math.round(safe(n)*(1+tot(S,'sabio'))*(1+.08*fogL(S,'saber')));S.xp=safe(S.xp+n);let ups=0;while(S.xp>=need(S.lvl)&&S.lvl<FLOORMAX){S.xp-=need(S.lvl);S.lvl++;S.pend++;ups++;for(const k in STAT)S[k]++;if(S.cl){S.best=S.top=Math.max(S.best,S.lvl);claseAprende(S);stock(S)}}return{n,ups}}
+function choices(S){if(S.cl)return claseElige(S);const out=[],tags=S.eq.map(k=>SK[k].tag).filter(Boolean),can=Object.keys(SK).filter(k=>(S.sk[k]||0)<MAXR&&(S.pet||(k!=='silbido'&&k!=='amigo')));
  // las que ya usas y las que combinan con tu equipo aparecen un poco más
  const w=k=>rnd()*(S.eq.includes(k)?1.35:1)*(S.sk[k]?1.15:1)*(SK[k].tag&&tags.includes(SK[k].tag)?1.1:1);
  for(const k of can.map(k=>[w(k),k]).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1])){const r=S.sk[k]||0;out.push({k,n:SK[k].n,h:r?`Sube a rango ${r+1}`:SK[k].cd?'Habilidad nueva':'Pasiva nueva',d:sdesc(k,r+1)})}
  for(const s of Object.keys(STAT).sort(()=>rnd()-.5).slice(0,3-out.length))out.push({s,n:`+4 de ${STAT[s].toLowerCase()}`,h:'Entrenamiento',d:{str:'Pegas más fuerte.',agi:'Esquivas más y fallas menos.',vit:'Aguantas más golpes.',spd:'Actúas más seguido.'}[s]});
  return out}
-function take(S,c){if(S.pend<1)return;if(c.k){S.sk[c.k]=Math.min(MAXR,(S.sk[c.k]||0)+1);if(SK[c.k].cd&&!S.eq.includes(c.k)&&S.eq.length<4)S.eq.push(c.k)}else S[c.s]+=4;S.pend--}
+function take(S,c){if(S.pend<1)return;if(c.hz)S.hz[c.hz]=Math.min(HMAX,(S.hz[c.hz]||0)+1);else if(c.pa)S.pas[c.pa]=Math.min(PAMAX,(S.pas[c.pa]||0)+1);else if(c.k){S.sk[c.k]=Math.min(MAXR,(S.sk[c.k]||0)+1);if(SK[c.k].cd&&!S.eq.includes(c.k)&&S.eq.length<4)S.eq.push(c.k)}else S[c.s]+=4;S.pend--}
 // ---------- Equipo recomendado ----------
 // Valora daño y aguante reales del luchador resultante y suma los efectos que de verdad aprovecha su estilo.
 const tree=S=>{const t={};for(const c in CLAN)t[c]=treeUsed(S,c)+(S.clan===c?3:0);return t};
 function rateHero(S,h){const L=Math.max(S.lvl,S.best),m=1-Math.min(.9,h.def/(h.def+30+10*L)),t=tree(S),n=Object.values(t).reduce((a,b)=>a+b,0)||1,off=1+.35*((t.zorro+t.colmillo)/n-(t.mamut/n)),def=2-off;
  const dps=h.atk*(1+h.crit*(h.critM-1))*(1/(1-Math.min(.75,h.combo)))/h.slow*(.6+.8*h.spd/(h.spd+L*1.2+10))*(1+h.con*.6),ehp=h.max/m/(1-h.red)/(1-clamp(.06+h.dodge,0,.45))/(1-h.block*.65)*(1+h.leech*3);
  let x=off*Math.log(dps)+def*Math.log(ehp)+(h.el?h.elp*.35:0);
- const F=h.fx,dots=!!h.el&&h.el!=='hielo'||F.sangra||h.eq.some(k=>['brasa','abejas'].includes(k)),reac=(h.el||F.sangra||h.eq.some(k=>SK[k].uso==='estado'||k==='pisoton'))&&(h.tag||h.eq.some(k=>SK[k].tag)),sh=F.escudoIni||F.healShield||F.contraEsc||F.perfEsc||h.eq.includes('endurecer');
+ const F=h.fx,eq=h.M?[]:h.eq,dots=!!h.el&&h.el!=='hielo'||F.sangra||eq.some(k=>['brasa','abejas'].includes(k)),reac=(h.el||F.sangra||eq.some(k=>SK[k].uso==='estado'||k==='pisoton'))&&(h.tag||eq.some(k=>SK[k].tag)),sh=F.escudoIni||F.healShield||F.contraEsc||F.perfEsc||eq.includes('endurecer');
  for(const k in F){let w=FX[k].w*F[k];
   if(['petAmp','petHaste'].includes(k)&&!h.pet)w=0;if(k==='elemDoble'&&!h.el)w=0;if(k==='quemaAcum'&&h.el!=='fuego'&&!h.eq.includes('brasa'))w=0;if(k==='venSin'&&h.el!=='veneno'&&!F.elemDoble)w=0;if(k==='dotAmp'&&!dots)w=0;if(['reacAmp','reacRage'].includes(k)&&!reac)w=0;
   if(['muroPega','escudoExpl'].includes(k)&&!sh)w*=.15;if(k==='sangraMarca'&&!F.sangra)w=0;if(k==='frioQuiebra'&&h.el!=='hielo'&&!h.eq.includes('pisoton'))w*=.3;if(['critCd','sangra'].includes(k))w*=clamp(h.crit/.2,.4,2);if(k==='comboCrec')w*=clamp(h.combo/.15,.3,2.5);if(['skillAmp','ecoHab','ahorro','critCd'].includes(k))w*=Math.min(1,h.eq.length/3);
   x+=w*({o:off,d:def,c:1+.4*t.buho/n}[FX[k].q])}
+ if(h.M){const M=h.M;x+=Math.log((1+M.vatk)*(1+M.cdr*.6)*(1+M.area*.4)*(1+M.gig*.3)*(1+M.ejec*.25)*(1+M.sierv*(S.cl==='nigromante'?.35:.08))*(1+M.vel*.5)*(1+M.rage*.1))+Math.log(1+M.regen*18+M.kheal*5+M.thorn*.1)+.13*Object.keys(h.pot).length}
  return x}
 const rateGear=(S,g)=>rateHero(S,hero({...S,gear:g}));
 // Busca la mejor combinación completa: parte de lo puesto y también de cada conjunto posible, y mejora casilla por casilla.
 function bestGear(S){
  const all=[...Object.values(S.gear).filter(Boolean),...S.bag],by=s=>all.filter(t=>t.s===s),starts=[{...S.gear}];
- for(const k in SETS){const g={...S.gear};let n=0;for(const[s,v]of Object.entries(SETS[k][1])){const t=by(s).filter(t=>t.k===v).sort((a,b)=>ipow(b)-ipow(a))[0];if(t){g[s]=t;n++}}if(n>1)starts.push(g)}
+ const SS=SETSD(S.cl);for(const k in SS){const g={...S.gear};let n=0;for(const[s,v]of Object.entries(SS[k][1])){const t=by(s).filter(t=>t.k===v).sort((a,b)=>ipow(b)-ipow(a))[0];if(t){g[s]=t;n++}}if(n>1)starts.push(g)}
  let best=null,bx=-1/0;
- for(const st of starts){let g=st,x=rateGear(S,g),ch=true,n=0;while(ch&&n++<6){ch=false;for(const s in SLOTS)for(const t of by(s)){if(g[s]===t)continue;const h={...g,[s]:t},y=rateGear(S,h);if(y>x+1e-9){g=h;x=y;ch=true}}}if(x>bx){bx=x;best=g}}
+ for(const st of starts){let g=st,x=rateGear(S,g),ch=true,n=0;while(ch&&n++<6){ch=false;for(const s in S.cl?SLOTC:SLOTS)for(const t of by(s)){if(g[s]===t)continue;const h={...g,[s]:t},y=rateGear(S,h);if(y>x+1e-9){g=h;x=y;ch=true}}}if(x>bx){bx=x;best=g}}
  return best}
 function wear(S,t){const i=S.bag.indexOf(t);if(i<0)return false;const o=S.gear[t.s];S.bag.splice(i,1);if(o)S.bag.push(o);S.gear[t.s]=t;return true}
 function wearBest(S){const g=bestGear(S);let n=0;for(const s in g)if(g[s]&&S.gear[s]!==g[s]&&wear(S,g[s]))n++;return n}

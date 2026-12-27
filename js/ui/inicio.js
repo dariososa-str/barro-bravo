@@ -1,5 +1,5 @@
 'use strict';
-// Acciones de los botones, teclado y arranque. Cada acción valida antes de cambiar la partida.
+// Acciones de los botones, y teclado. El arranque está en clases.js. Cada acción valida antes de cambiar la partida.
 const bagOf=i=>S.bag.find(t=>t.i===+i),goTab=k=>{tab=k;try{history.replaceState(null,'','#'+k)}catch(e){}view()};
 const DATA={
  pick:i=>{if(!opts||!opts[i])return;take(S,opts[i]);opts=null;rolled=false;save();view();topUI();if(S.pend)levelUp();else{hideBox();CU?praderaSube():after()}},
@@ -58,10 +58,3 @@ addEventListener('keydown',e=>{if(CU||e.ctrlKey||e.altKey||e.metaKey||/INPUT|TEX
  if(answer&&/^[1-3]$/.test(k)){const b=$('resp').querySelectorAll('[data-resp]')[k-1];e.preventDefault();b.click();return}
  const id={f:'rage',p:'pause',s:'skip',v:'speed',c:'chain',e:'spy'}[k],b=k===' '&&e.target.tagName!=='BUTTON'?$('go'):id?$(id):/^[1-4]$/.test(k)?$('acts').querySelectorAll('[data-act]')[k-1]:null;if(b){e.preventDefault();b.click()}});
 let grab=null;document.addEventListener('pointerdown',e=>{if(e.target.id==='hero'&&on3()){grab=e.clientX;spin=false}});addEventListener('pointermove',e=>{if(grab!==null){yaw+=(e.clientX-grab)/90;grab=e.clientX}});for(const t of['pointerup','pointercancel'])addEventListener(t,()=>grab=null);
-// ---------- Arranque ----------
-S.chain=false;size();setup();view();acts();log('Pulsa Pelear. Cuando el rival anuncie un ataque, elige cómo responder.');requestAnimationFrame(frame);
-{const g=tribe(S,Date.now());if(g){coins(S,g);toast(`Tu tribu juntó ${fmt(g)} monedas mientras no estabas.`)}}
-award();save();topUI();
-if(loaded.bad)toast('No pudimos leer tu partida. Guardamos una copia y empezamos otra.');
-if(loaded.from===1)box(`<h2>Barro Bravo creció</h2><p>Tu partida sigue aquí: nivel ${S.lvl}, piso ${S.best}, con todo tu equipo.</p><ul class="tips"><li>Los rivales <b>anuncian</b> ataques y tú respondes.</li><li>Hay clanes con <b>talentos</b>, seis regiones, mazmorras y expediciones.</li><li>Tus legendarios tienen <b>poderes</b>. Tus mascotas evolucionan.</li>${S.fog.fuego?`<li>Tus fuegos del horno ahora son <b>Fuego interior nivel ${S.fog.fuego}</b>, igual o más fuertes que antes.</li>`:''}</ul><button class="hot" id="cont">Seguir</button>`);
-else if(S.pend)levelUp();else if(S.enc!==null)showEnc();else if(!S.guide&&!S.wins&&!S.loss)guide();

@@ -9,7 +9,7 @@ function fighter(o){
  const st={str:o.str,agi:o.agi,vit:o.vit,spd:o.spd};let def=0;
  for(const s in o.gear){const t=o.gear[s];if(!t)continue;for(const[k,n]of t.a)st[k]+=n;if(s!=='arma')def+=ipow(t)}
  const M=mergeMods([...gearMods(o.gear),...(o.mods||[])]),b=M.bon,sk=o.sk,V=(k,p)=>sk[k]?sv(k,sk[k])[p]:0;
- const w=o.gear.arma,W=w?WEAPONS[w.k]:['Puños',1,.8,.12,0,.05],X=W[6]||{},m=o.mul||1;
+ const w=o.gear.arma,W=w?kinds('arma')[w.k]:['Puños',1,.8,.12,0,.05],X=W[6]||{},m=o.mul||1;
  const max=Math.max(1,Math.round(safe((72+st.vit*11+o.lvl*12)*m*(o.hpMul||1)*(1+(b.hp||0))))),ini=st.spd+V('madruga','ini');
  const{mods,...rest}=o;
  return{...rest,...st,bon:b,fx:M.fx,def:def*(1+(b.def||0)),max,hp:max,sh:Math.round(max*(M.fx.escudoIni||0)),

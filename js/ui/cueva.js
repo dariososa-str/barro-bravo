@@ -11,15 +11,15 @@ function cuevaPanel(){const m=cueMax(S);cuProf=clamp(cuProf||m,1,m);
 <h3>Lo que cuenta de tu luchador</h3><p>Tu nivel, equipo, habilidades equipadas, mascota y los números de tus talentos valen aquí. Los efectos especiales de legendarios y talentos, por ahora, solo funcionan en la arena.</p>`}
 function cuevaAbre(){
  if(CU||busy)return;if(S.pend)return levelUp();if(!on3())return toast('La cueva necesita el modo 3D. Actívalo en Partida.');
- if(!CV3)CV3=makeCueva3D(D3.kit);S.chain=false;save();cuEntra(cuevaNueva(S,cuProf||cueMax(S)));cuAviso('La Cueva Honda',`Profundidad ${CU.d}`)}
+ if(!clase3D())return;if(!CV3)CV3=makeCueva3D(D3.kit);S.chain=false;save();cuEntra(cuevaNueva(S,cuProf||cueMax(S)));cuAviso('La Cueva Honda',`Profundidad ${CU.d}`)}
 // Pasa la pantalla al modo acción, para la cueva o la Pradera
 function cuEntra(C){CU=C;busy=true;cuK={};cuTap={};cuTxt=[];cuPause=false;cuHit=0;cuAcc=0;cuM.down=false;cuM.used=false;cuT=null;hideBox();music();
  document.body.classList.add('encueva');$('cue').hidden=false;scrollTo(0,0);size();CV3.build(CU);cuBotones();cuHud(true);cuMapa();if(document.activeElement)document.activeElement.blur()}
 function cuevaSale(why){
- const C=CU;if(!C)return;const o=cuevaCierra(S,C,why);CU=null;busy=false;cuPause=false;document.body.classList.remove('encueva');$('cue').hidden=true;if(MU)MU.boss(false);foe=null;size();setup();save();view();topUI();acts();
+ const C=CU;if(!C)return;const o=cuevaCierra(S,C,why);CU=null;busy=false;cuPause=false;$('cue').hidden=true;if(MU)MU.boss(false);foe=null;size();setup();save();view();topUI();acts();
  const min=Math.floor(o.t/60),seg=String(Math.floor(o.t%60)).padStart(2,'0');
  box(`<h2>${why==='fin'?'¡El Tragabarro cayó!':why==='salida'?'De vuelta a la luz':'La cueva te ganó'}</h2><p>${why==='caida'?`${cap1(CUTIP[C.ult]||'Rodar atraviesa cualquier ataque: guarda aliento.')} Conservas el 60% de las monedas, el 80% de la experiencia y la mitad de los objetos.`:`Venciste a ${o.kills} monstruos en ${min}:${seg}.`}${o.nueva?` <b>Se abre la profundidad ${C.d+1}.</b>`:''}</p>
- <div class="st">${[['Monedas',o.gold],['Experiencia',o.xp],['Huesos',o.bones],['Monstruos',o.kills]].filter(x=>x[1]).map(([a,b])=>`<div><b>${a==='Monstruos'?'':'+'}${fmt(b)}</b>${a}</div>`).join('')}</div>${o.items.length?`<div class="grid">${o.items.map(t=>card(t,`<button data-wearnow="${t.i}" data-stay="1">Ponérmelo</button>`,1)).join('')}</div>`:''}${o.sold?`<p>${o.sold} ${o.sold>1?'objetos no entraban y se vendieron':'objeto no entraba y se vendió'}.</p>`:''}<p class="row"><button class="hot" id="cuotra">${why==='fin'&&o.nueva?'Bajar más':'Entrar otra vez'}</button>${cuVuelve?'<button id="pravuelve">Salir a la Pradera</button>':'<button id="cont">Salir</button>'}</p>`);cuProf=null;award()}
+ <div class="st">${[['Monedas',o.gold],['Experiencia',o.xp],['Huesos',o.bones],['Monstruos',o.kills]].filter(x=>x[1]).map(([a,b])=>`<div><b>${a==='Monstruos'?'':'+'}${fmt(b)}</b>${a}</div>`).join('')}</div>${o.items.length?`<div class="grid">${o.items.map(t=>card(t,`<button data-wearnow="${t.i}" data-stay="1">Ponérmelo</button>`,1)).join('')}</div>`:''}${o.sold?`<p>${o.sold} ${o.sold>1?'objetos no entraban y se vendieron':'objeto no entraba y se vendió'}.</p>`:''}<p class="row"><button class="hot" id="cuotra">${why==='fin'&&o.nueva?'Bajar más':'Entrar otra vez'}</button>${cuVuelve?'<button id="pravuelve">Salir a la Pradera</button>':'<button id="pravuelve">Salir a la Pradera</button>'}</p>`);cuProf=null;award()}
 function cuevaPausa(){if(!CU||CU.over||CU.pick||!$('modal').hidden)return;if(CU.campo)return praderaPausa();cuPause=true;cuK={};cuM.down=false;box(`<h2>Pausa</h2><p><b>Morral:</b> ${lootTxt({...CU.loot,eggs:0,ash:0})}.</p>${CU.dones.length?`<ul class="tips">${CU.dones.map(k=>`<li><b>${DONES[k].n}.</b> ${DONES[k].d}</li>`).join('')}</ul>`:''}<p class="fine">Si sales ahora te llevas todo el morral, pero pierdes el cofre del jefe. Si cierras la página, este viaje se pierde.</p><p class="row"><button class="hot" id="cusigue">Seguir</button><button id="cusalir">Salir de la cueva</button></p>`)}
 function cuevaSigue(){hideBox();cuPause=false;cuK={}}
 const cuAviso=(t,d='',ms=2300)=>{const b=$('cuaviso');b.innerHTML=`<b>${t}</b>${d?`<span>${d}</span>`:''}`;b.hidden=false;b.style.animation='none';b.offsetWidth;b.style.animation='';clearTimeout(cuMsg);cuMsg=setTimeout(()=>b.hidden=true,ms)};
@@ -27,13 +27,13 @@ const cuSay=(x,z,t,col,s=22,y=1.7)=>{if(cuTxt.length>40)cuTxt.shift();cuTxt.push
 
 // ---------- Marcador ----------
 function cuBotones(){const h=CU.h.f,b=(id,t,k,c='')=>`<button data-cu="${id}" class="${c}"><span>${t}</span>${cuTouch?'':`<small>${k}</small>`}<i></i></button>`;
- $('cubot').innerHTML=h.eq.map((k,i)=>`<button data-cu="h:${k}" aria-label="${SK[k].n}" title="${SK[k].n}">${ico(k)}${cuTouch?'':`<small>${i+1}</small>`}<i></i></button>`).join('')+b('caldo','Caldo','Q','txt')+b('furia','Furia','F','txt fur')+b('rueda','Rodar','Espacio','txt')+(cuTouch?b('golpe','Pegar','','txt gol'):'')+(CU.campo?b('usar','Hablar','E','txt usa'):'')}
+ $('cubot').innerHTML=h.eq.map((k,i)=>`<button data-cu="h:${k}" aria-label="${(HECH[k]||SK[k]).n}" title="${(HECH[k]||SK[k]).n}">${ico(k)}${cuTouch?'':`<small>${i+1}</small>`}<i></i></button>`).join('')+b('caldo','Caldo','Q','txt')+b('furia','Furia','F','txt fur')+b('rueda','Rodar','Espacio','txt')+(cuTouch?b('golpe','Pegar','','txt gol'):'')+(CU.campo?b('usar','Hablar','E','txt usa'):'')}
 function cuHud(){if(CU.campo)praderaHud();const C=CU,h=C.h,set=(i,p,v)=>{const e=$(i);if(e.dataset.v!==String(v)){e.dataset.v=v;e.style[p]=v}},txt=(i,v)=>{if($(i).textContent!==v)$(i).textContent=v};
  set('cuhp','width',Math.max(0,h.hp/h.max*100)+'%');set('cush','width',Math.min(100,h.sh/h.max*100)+'%');txt('cuvida',`${fmt(h.hp)}/${fmt(h.max)}`);txt('cunom',S.name);
  const a=[0,1,2].map(i=>`<i style="--f:${Math.round(clamp(h.air-i,0,1)*20)*5}%"></i>`).join('');if($('cuair').dataset.v!==a){$('cuair').dataset.v=a;$('cuair').innerHTML=a}
  const l=C.loot,x=C.campo?`<span>${fmt(S.gold+l.gold)} monedas</span><span>Nivel ${S.lvl}</span>`:`<span>${fmt(l.gold)} monedas</span><span>${l.items.length} ${l.items.length===1?'objeto':'objetos'}</span>${C.key?'<span class="kk">Tienes la llave</span>':''}`;if($('cubol').dataset.v!==x){$('cubol').dataset.v=x;$('cubol').innerHTML=x}
  const dn=C.campo?praderaLista():C.dones.map(k=>`<i style="background:${DONES[k].c}" title="${DONES[k].d}">${DONES[k].n}</i>`).join('');if($('cudon').dataset.v!==dn){$('cudon').dataset.v=dn;$('cudon').innerHTML=dn}
- for(const b of $('cubot').children){const k=b.dataset.cu;let p=0,off=false;if(k.startsWith('h:')){const q=k.slice(2);p=(h.cd[q]||0)/(SK[q].cd*1.15);off=p>0}else if(k==='caldo'){off=!h.caldo;b.firstChild.textContent=`Caldo ${h.caldo}`}else if(k==='furia'){p=1-h.rage/100;off=h.rage<100}else if(k==='rueda')off=h.air<1;b.classList.toggle('no',off);b.classList.toggle('ya',k==='furia'&&!off);b.lastChild.style.height=Math.min(100,p*100)+'%'}
+ for(const b of $('cubot').children){const k=b.dataset.cu;let p=0,off=false;if(k.startsWith('h:')){const q=k.slice(2);p=(h.cd[q]||0)/(HECH[q]?HECH[q].cd:SK[q].cd*1.15);off=p>0}else if(k==='caldo'){off=!h.caldo;b.firstChild.textContent=`Caldo ${h.caldo}`}else if(k==='furia'){p=1-h.rage/100;off=h.rage<100}else if(k==='rueda')off=h.air<1;b.classList.toggle('no',off);b.classList.toggle('ya',k==='furia'&&!off);b.lastChild.style.height=Math.min(100,p*100)+'%'}
  const B=C.mon.find(m=>m.hp>0&&BICHO[m.k].big&&m.st!=='duerme'&&m.room===C.room),bb=$('cujefe');bb.hidden=!B;if(B){txt('cujn',BICHO[B.k].n);set('cujh','width',B.hp/B.max*100+'%')}
  $('cue').classList.toggle('mal',h.hp>0&&h.hp<h.max*.3)}
 // Mapa: solo se dibuja lo que viste, y las salas vecinas como un signo de pregunta
@@ -69,7 +69,7 @@ const CUEV={
 
 // ---------- Cuadro ----------
 function cuEntrada(){const k=cuK,I={x:(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0),z:(k.s||k.arrowdown?1:0)-(k.w||k.arrowup?1:0),golpe:!!(k.j||cuM.down||cuTap.gol),rueda:!!cuTap.rueda,furia:!!cuTap.furia,caldo:!!cuTap.caldo,hab:cuTap.hab||null,aim:null};
- if(cuT){I.x=cuT.x;I.z=cuT.z}if(cuM.used&&cuM.down){const[x,z]=CV3.ground(cuM.x,cuM.y);I.aim=Math.atan2(x-CU.h.x,z-CU.h.z)}return I}
+ if(cuT){I.x=cuT.x;I.z=cuT.z}if(cuM.mv){const[x,z]=CV3.ground(cuM.x,cuM.y);I.pun={x,z}}if(cuM.used&&cuM.down){const[x,z]=CV3.ground(cuM.x,cuM.y);I.aim=Math.atan2(x-CU.h.x,z-CU.h.z)}return I}
 function cuevaCuadro(now,raw){
  const C=CU,quiet=cuPause||!!C.pick||document.hidden||C.campo&&!$('modal').hidden;let dt=0;if(!quiet){let k=1;if(cuHit>0){cuHit-=raw;k=C.R[C.room].k==='jefe'&&cuHit>120?.25:.12}dt=raw/1000*k;if(calm)dt=raw/1000;
   cuAcc=Math.min(.1,cuAcc+dt);while(cuAcc>=1/90&&!C.over&&!C.pick){const s=Math.min(cuAcc,1/60);C.campo?praderaPaso(S,C,cuEntrada(),s):cuevaPaso(C,cuEntrada(),s);cuAcc-=s;for(const q in cuTap)if(q!=='gol')delete cuTap[q]}}
@@ -84,14 +84,14 @@ function cuevaCuadro(now,raw){
 
 // ---------- Entradas ----------
 const cuPulsa=k=>{if(k==='usar')praderaToca();else if(k.startsWith('h:'))cuTap.hab=k.slice(2);else if(k==='golpe')cuTap.gol=true;else cuTap[k]=true};
-addEventListener('keydown',e=>{if(!CU||e.ctrlKey||e.altKey||e.metaKey)return;const k=e.key.toLowerCase();
+addEventListener('keydown',e=>{if(!CU||clMenu||e.ctrlKey||e.altKey||e.metaKey)return;const k=e.key.toLowerCase();
  if(!$('modal').hidden){if(CU.pick&&/^[1-3]$/.test(k)){const b=$('mbox').querySelectorAll('[data-cudon]')[k-1];if(b)b.click()}else if(k==='escape'&&cuPause)cuevaSigue();else if(CU.campo&&(k==='escape'||k==='e')&&!e.repeat){const b=$('prano')||$('shut')||$('close')||$('no');if(b)b.click()}return}
  if(k==='escape'||k==='p'){e.preventDefault();return cuevaPausa()}
- if(/^(w|a|s|d|j|arrow\w+)$/.test(k)){cuK[k]=true;if(k==='j')cuM.used=false;e.preventDefault()}else if(!e.repeat){if(k===' ')cuTap.rueda=true;else if(k==='f')cuTap.furia=true;else if(k==='q')cuTap.caldo=true;else if(k==='e'&&CU.campo){praderaToca();e.preventDefault()}else if(/^[1-4]$/.test(k)&&CU.h.f.eq[k-1])cuTap.hab=CU.h.f.eq[k-1]}if(k===' ')e.preventDefault()});
-addEventListener('keyup',e=>{delete cuK[e.key.toLowerCase()]});addEventListener('blur',()=>{cuK={};cuM.down=false;if(CU&&!CU.over&&!CU.pick&&!cuPause)cuevaPausa()});
+ if(/^(w|a|s|d|j|arrow\w+)$/.test(k)){cuK[k]=true;if(k==='j')cuM.used=cuM.mv=false;e.preventDefault()}else if(!e.repeat){if(k===' ')cuTap.rueda=true;else if(k==='f')cuTap.furia=true;else if(k==='q')cuTap.caldo=true;else if(k==='e'&&CU.campo){praderaToca();e.preventDefault()}else if(/^[1-6]$/.test(k)&&CU.h.f.eq[k-1])cuTap.hab=CU.h.f.eq[k-1]}if(k===' ')e.preventDefault()});
+addEventListener('keyup',e=>{delete cuK[e.key.toLowerCase()]});addEventListener('blur',()=>{cuK={};cuM.down=false;if(CU&&!CU.over&&!CU.pick&&!cuPause&&$('modal').hidden)cuevaPausa()});
 const cuPos=e=>{const r=cv.getBoundingClientRect();cuM.x=(e.clientX-r.left)/r.width;cuM.y=(e.clientY-r.top)/r.height};
 $('cue').addEventListener('pointerdown',e=>{if(!CU)return;const b=e.target.closest('[data-cu]');if(b){e.preventDefault();b.setPointerCapture(e.pointerId);b.dataset.hold='1';return cuPulsa(b.dataset.cu)}if(e.target.closest('button'))return;e.preventDefault();
  if(e.pointerType==='mouse'){if(e.button===0){cuPos(e);cuM.down=cuM.used=true}else if(e.button===2)cuTap.rueda=true}else if(!cuT){cuT={id:e.pointerId,ox:e.clientX,oy:e.clientY,x:0,z:0};const s=$('custick');s.hidden=false;s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.firstChild.style.transform=''}});
-addEventListener('pointermove',e=>{if(!CU)return;if(e.pointerType==='mouse')cuPos(e);else if(cuT&&e.pointerId===cuT.id){let x=e.clientX-cuT.ox,y=e.clientY-cuT.oy;const l=Math.hypot(x,y),m=46;if(l>m){x*=m/l;y*=m/l}cuT.x=x/m;cuT.z=y/m;$('custick').firstChild.style.transform=`translate(${x}px,${y}px)`}});
+addEventListener('pointermove',e=>{if(!CU)return;if(e.pointerType==='mouse'){cuPos(e);cuM.mv=true}else if(cuT&&e.pointerId===cuT.id){let x=e.clientX-cuT.ox,y=e.clientY-cuT.oy;const l=Math.hypot(x,y),m=46;if(l>m){x*=m/l;y*=m/l}cuT.x=x/m;cuT.z=y/m;$('custick').firstChild.style.transform=`translate(${x}px,${y}px)`}});
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(e.pointerType==='mouse')cuM.down=false;delete cuTap.gol;if(cuT&&e.pointerId===cuT.id){cuT=null;$('custick').hidden=true}});
 $('cue').addEventListener('contextmenu',e=>e.preventDefault());

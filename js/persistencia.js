@@ -1,6 +1,7 @@
 'use strict';
 // Guardado: versiones, migraciones y saneamiento. Una partida nunca se borra por no entenderla.
-const KEY='barro-bravo-2',KEY1='barro-bravo-1',KEYBAD='barro-bravo-rota';
+// barro-bravo-3 empieza de cero con las clases. Las partidas de las claves anteriores quedan en el navegador sin usarse.
+const KEY='barro-bravo-3',KEYBAD='barro-bravo-rota';
 // Cada migración lleva de la versión n a la n+1 sin modificar el original.
 const MIGR={1:o=>{
  const n={...o,v:2,pets:{},fog:{},ash:0,asc:0,top:o.best,eggs:1,tal:{},oath:[],run:null};
@@ -16,8 +17,8 @@ function clean(raw){
  const o=migrate(raw);if(!o)return null;
  const b=newState(),n=(x,d,lo=0,hi=NUMMAX)=>Number.isFinite(+x)&&x!==null&&x!==''?clamp(Math.floor(+x),lo,hi):d,arr=x=>Array.isArray(x)?x:[],has=(t,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(t,k);
  // Los identificadores se renuevan siempre: aunque la partida traiga repetidos, aquí salen únicos.
- const ids={},it=t=>{if(!t||!has(SLOTS,t.s)||!has(kinds(t.s),t.k))return null;const r=n(t.r,0,0,4),i=uid++;if(ids[t.i]===undefined)ids[t.i]=i;
-  return{i,f:t.f?1:0,o:t.o?1:0,s:t.s,k:t.k,r,l:n(t.l,1,1,FLOORMAX),c:n(t.c,0,0,COLS.length-1),a:arr(t.a).filter(a=>Array.isArray(a)&&has(STAT,a[0])).slice(0,4).map(a=>[a[0],n(a[1],1,1,1e6)]),e:t.s==='arma'&&has(ELEM,t.e)?t.e:null,p:r===4?has(LEG,t.p)&&LEG[t.p].s===t.s?t.p:legFor(t.s)[0]:null}};
+ const ids={},it=t=>{if(!t||!has(KINDS,t.s)||!has(kinds(t.s),t.k))return null;const r=n(t.r,0,0,4),i=uid++;if(ids[t.i]===undefined)ids[t.i]=i;
+  return{i,f:t.f?1:0,o:t.o?1:0,s:t.s,k:t.k,r,l:n(t.l,1,1,FLOORMAX),c:n(t.c,0,0,COLS.length-1),a:arr(t.a).filter(a=>Array.isArray(a)&&has(STAT,a[0])).slice(0,4).map(a=>[a[0],n(a[1],1,1,1e6)]),e:t.s==='arma'&&has(ELEM,t.e)?t.e:null,p:r!==4||t.s==='alas'?null:KCL[t.k]?has(LEG,t.p)&&LEG[t.p].h&&HECH[LEG[t.p].h].cl===KCL[t.k]?t.p:'h_'+hechDe(KCL[t.k])[0]:has(LEG,t.p)&&LEG[t.p].s===t.s?t.p:legFor(t.s)[0]}};
  const list=(a,m)=>arr(a).map(it).filter(Boolean).slice(0,m);
  const s={...b,name:String(o.name||b.name).slice(0,16)};
  for(const k of['lvl','floor','best','top'])s[k]=n(o[k],b[k],1,FLOORMAX);for(const k of['str','agi','vit','spd'])s[k]=n(o[k],b[k],1,1e7);
@@ -27,9 +28,10 @@ function clean(raw){
  for(const k of['auto','chain','mute','flat','wild','stay','stopB','guide','music','tact'])s[k]=o[k]===undefined?b[k]:!!o[k];
  s.speed=[1,2,4].includes(o.speed)?o.speed:1;s.vm=n(o.vm,55,0,100);s.vs=n(o.vs,80,0,100);s.ia=has(STY,o.ia)?o.ia:'equilibrado';
  s.cap=24+6*Math.floor((n(o.cap,24,24,CAPMAX)-24)/6);s.asell=n(o.asell,-1,-1,2);s.bag=list(o.bag,CAPMAX);s.shop=list(o.shop,6);
- s.gear={};for(const k in SLOTS){const t=it(o.gear&&o.gear[k]);if(t&&t.s===k)s.gear[k]=t}
+ s.cl=has(CLASE,o.cl)?o.cl:null;s.hz={};s.pas={};if(s.cl){for(const k of hechDe(s.cl)){const v=o.hz&&n(o.hz[k],0,0,HMAX);if(v)s.hz[k]=v}for(const k in PASIVA){const v=o.pas&&n(o.pas[k],0,0,PAMAX);if(v)s.pas[k]=v}claseAprende(s);s.sk={};s.eq=[]}
+ s.gear={};for(const k in{...SLOTS,...SLOTC}){const t=it(o.gear&&o.gear[k]);if(t&&t.s===k)s.gear[k]=t}
  s.sets=[0,1,2].map(i=>{const x={};for(const k in SLOTS){const v=o.sets&&o.sets[i]&&ids[o.sets[i][k]];if(v)x[k]=v}return x});
- s.sk={};for(const k in SK)if(o.sk&&o.sk[k])s.sk[k]=n(o.sk[k],1,1,MAXR);s.eq=[...new Set(arr(o.eq))].filter(k=>has(SK,k)&&s.sk[k]&&SK[k].cd).slice(0,4);
+ if(!s.cl){s.sk={};for(const k in SK)if(o.sk&&o.sk[k])s.sk[k]=n(o.sk[k],1,1,MAXR);s.eq=[...new Set(arr(o.eq))].filter(k=>has(SK,k)&&s.sk[k]&&SK[k].cd).slice(0,4);}
  s.clan=has(CLAN,o.clan)?o.clan:null;s.tal={};for(const c in CLAN)for(const x of CLAN[c].t){const v=o.tal&&n(o.tal[tk(c,x.k)],0,0,x.max);if(v)s.tal[tk(c,x.k)]=v}
  s.pets={};for(const k in PETS){const p=o.pets&&o.pets[k];if(p&&typeof p==='object')s.pets[k]={l:n(p.l,1,1,PETMAX),r:n(p.r,0,0,3),sp:has(PETS[k].sp,p.sp)&&n(p.l,1)>=EVOLV[0]?p.sp:null,c:n(p.c,0,0,1e6)}}s.pet=has(s.pets,o.pet)?o.pet:null;
  const num=(src,keys,hi)=>{const r={};for(const k of keys){const v=src&&n(src[k],0,0,hi);if(v)r[k]=v}return r};
@@ -54,9 +56,9 @@ const encode=S=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 function decode(t){try{return clean(JSON.parse(decodeURIComponent(escape(atob(String(t).trim())))))}catch(e){return null}}
 // Lee la partida nueva; si no hay, migra la vieja (que se deja intacta como respaldo).
 function loadSave(store){
- for(const k of[KEY,KEY1]){let t=null;try{t=store.getItem(k)}catch(e){return{S:null}}if(!t)continue;
+ for(const k of[KEY]){let t=null;try{t=store.getItem(k)}catch(e){return{S:null}}if(!t)continue;
   let s=null;try{s=clean(JSON.parse(t))}catch(e){}
-  if(s)return{S:s,from:k===KEY1?1:SAVEV};
+  if(s)return{S:s,from:SAVEV};
   try{store.setItem(KEYBAD,t)}catch(e){}
   if(k===KEY)return{S:null,bad:true}}
  return{S:null}}

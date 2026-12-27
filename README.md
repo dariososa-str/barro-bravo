@@ -1,6 +1,6 @@
 # Barro Bravo
 
-Auto battler RPG prehistórico, con luchadores neandertales de plastilina en 3D. Tu luchador pelea solo; tú decides cómo responde a los ataques anunciados, qué equipo lleva, qué talentos aprende y qué riesgos toma en cada viaje. Diseño, personajes y música originales.
+RPG de acción en 3D para un jugador. Eliges clase (guerrero, maga, arquero, nigromante o asesina), cada una con 6 hechizos, armas y conjuntos propios, y exploras un mundo abierto y una cueva que cambia en cada entrada. La arena por turnos que se describe más abajo ya no aparece en el juego y se quitará del código (ver `PLAN.md`).
 
 **Jugar ahora:** https://dariososa-str.github.io/barro-bravo/
 
@@ -43,7 +43,9 @@ La partida se guarda en el navegador. Para llevarla a otra PC: **Partida**, **Co
 
 Teclado en la cueva: WASD o flechas para moverse, clic o J pega, Espacio rueda, 1 a 4 habilidades, F furia, Q caldo, Escape pausa. En la Pradera, E habla y usa.
 
-Teclado en la arena: Espacio pelea, 1 a 3 responden, 1 a 4 usan habilidades, F furia, P pausa, S salta, V velocidad, C encadena, E espía.
+Controles: WASD para moverse, clic para atacar hacia el mouse, 1 a 6 hechizos, Espacio rueda, Q caldo, F furia, E hablar, C campamento, Escape pausa.
+
+Teclado de la arena anterior: Espacio pelea, 1 a 3 responden, 1 a 4 usan habilidades, F furia, P pausa, S salta, V velocidad, C encadena, E espía.
 
 ## Pruebas
 

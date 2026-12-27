@@ -4,13 +4,31 @@ Pedido: solo mundo abierto, para un jugador, dejando abierta la opción de vario
 
 ## Etapas (una por vez: probar, commit, tachar)
 1. [x] **Estilo.** Aprobado por el usuario. `js/figura3d.js` (5 clases, 16 alas, 6 criaturas); se mira con `npm start` y `/tests/galeria.html?v=clases|alas|criaturas|una:clase:ala:giro`.
-2. [ ] **Clases (sigue esta).** Partida nueva desde cero (ver Decisiones). Elegir clase al empezar. Reglas: 6 hechizos por clase, golpe propio (cuerpo a cuerpo o a distancia), armas y conjuntos que solo caen para tu clase, pasivas comunes por nivel, espacio de equipo para las alas, con bonificación. Animaciones de golpe, hechizo, rodar y caer con `posa`.
-3. [ ] **Mundo procedural.** Unas 260x260 baldosas (20 veces la superficie actual). Tamaño por mapa (hoy `CN` es una constante compartida con la cueva). Aldea fija en el centro y el resto por semilla. Biomas: pradera, bosque, pantano, nieve, desierto, volcán. Viaje rápido. Prueba: 200 semillas donde se llega a todo.
+2. [x] **Clases.** Hecha. Falta que el usuario la juegue y opine del balance. Pedido original: Partida nueva desde cero (ver Decisiones). Elegir clase al empezar. Reglas: 6 hechizos por clase, golpe propio (cuerpo a cuerpo o a distancia), armas y conjuntos que solo caen para tu clase, pasivas comunes por nivel, espacio de equipo para las alas, con bonificación. Animaciones de golpe, hechizo, rodar y caer con `posa`.
+3. [ ] **Mundo procedural (sigue esta).** Unas 260x260 baldosas (20 veces la superficie actual). Tamaño por mapa (hoy `CN` es una constante compartida con la cueva). Aldea fija en el centro y el resto por semilla. Biomas: pradera, bosque, pantano, nieve, desierto, volcán. Viaje rápido. Prueba: 200 semillas donde se llega a todo.
 4. [ ] **Rendimiento.** Dibujar y simular por zonas cercanas. Cada persona ronda las 30 llamadas de dibujo y 50 mil triángulos: hacer una versión liviana para lo lejano.
 5. [ ] **Criaturas.** 40 clases sobre armazones comunes (cuatro patas, bípedo, araña, volador, serpiente, amorfo, gigante), con unas 12 formas de atacar combinadas. Botín propio y un recurso por zona.
 6. [ ] **Alas y libro de recetas.** Ver abajo.
 7. [ ] **Mazmorras.** Cuevas de forma orgánica (no salas cuadradas), 25 a 30 zonas, 4 temas, varios jefes.
 8. [ ] **Quitar la arena.** El juego abre en el mundo. Sacar turnos, pisos, expediciones, retos y modo 2D. Lo que siga sirviendo pasa a menús dentro del mundo.
+
+## Historia: El Sello Roto (pedido del usuario)
+Hace mucho, seis guardianes encerraron al Rey Hueco bajo el volcán y partieron el sello en seis llaves. El Rey habló en sueños y los guardianes se corrompieron: ahora cada uno cuida su llave y envenena su tierra. La Abuela Greda guarda el último pedazo de memoria y te guía.
+- **Cadena estricta:** la guarida de cada jefe se abre solo con la llave del anterior. Cada jefe es más fuerte y suma mecánicas nuevas.
+- Cada jefe suelta su llave (siempre, una sola vez), una esencia para las alas y un trozo de historia. Se puede volver a pelear por esencias.
+- Diario en el menú: capítulo actual, llaves conseguidas y a dónde ir. Marca en el mapa.
+
+| Cap. | Zona | Jefe | Suelta | Nivel |
+| --- | --- | --- | --- | --- |
+| 1 | Pradera | Viejo Colmillo, el mamut | Llave de Marfil | 5 |
+| 2 | Bosque | La Madre Zarza | Llave de Raíz | 10 |
+| 3 | Pantano | El Tragabarro | Llave de Fango | 16 |
+| 4 | Nieve | Ventisca, la dragona blanca | Llave de Escarcha | 23 |
+| 5 | Desierto | El Coloso de Bronce | Llave de Sol | 31 |
+| 6 | Volcán | Ceniza, el señor del abismo | Llave de Fuego | 40 |
+| Final | Trono bajo el volcán | El Rey Hueco (3 fases) | Final y modo más difícil | 50 |
+
+Se programa entre las etapas 3 (zonas y guaridas), 5 (jefes) y 6 (esencias). Reglas en un archivo propio, `js/historia.js`.
 
 ## Decisiones
 - La dificultad depende de la distancia a la aldea, no del piso récord (`S.best`).

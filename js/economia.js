@@ -1,7 +1,7 @@
 'use strict';
 // Economía: monedas, tienda, costos y fuentes de ingreso. Todo lo que gasta comprueba antes que alcance.
 const fogL=(S,k)=>S.fog[k]||0,tot=(S,k)=>(S.tot[k]||0)*TOT[k][2],totCost=n=>n+1;
-const goldM=S=>(1+(S.sk.bolsillo?sv('bolsillo',S.sk.bolsillo).gold:0))*(1+tot(S,'avaro'))*(1+.08*fogL(S,'olfato'));
+const goldM=S=>(1+(S.cl?(S.pas.codicia||0)*.1:0)+(S.sk.bolsillo?sv('bolsillo',S.sk.bolsillo).gold:0))*(1+tot(S,'avaro'))*(1+.08*fogL(S,'olfato'));
 const luckOf=S=>tot(S,'suerte')+.004*fogL(S,'olfato');
 const coins=(S,n)=>{n=Math.max(0,Math.round(safe(n)));S.gold=safe(S.gold+n);return n};
 const spend=(S,n,k='gold')=>{if(!(n>=0)||S[k]<n)return false;S[k]-=n;return true};
@@ -13,7 +13,7 @@ const respecCost=4,capCost=S=>150+((S.cap-24)/6)**2*350+(S.cap-24)*40,CAPMAX=60;
 const upCost=t=>Math.round(iprice(t)*.45),upCap=S=>S.best+5,canUp=(S,t)=>t.l<upCap(S)&&S.gold>=upCost(t);
 const rerollCost=t=>Math.round(iprice(t)*.3),rollA=t=>{t.a=t.a.map(()=>[pick(Object.keys(STAT)),rollStat(t.l)])};
 const bprice=t=>t.o?Math.round(iprice(t)*.6):iprice(t),stockCost=S=>15+S.best*5,rrCost=S=>15+S.lvl*5;
-const stock=S=>{S.shop=Array.from({length:6},()=>{const r=Math.min(3,rollRar(.03+luckOf(S)));return mkItem(Math.max(1,S.best+ri(-1,1)),r)});S.shop[ri(0,5)].o=1};
+const stock=S=>{S.shop=Array.from({length:6},()=>{const r=Math.min(3,rollRar(.03+luckOf(S)));return mkItem(Math.max(1,S.best+ri(-1,1)),r,undefined,S.cl)});S.shop[ri(0,5)].o=1};
 const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const giftN=S=>S.gift.d===today()-1?S.gift.n%7+1:1;
 function takeGift(S){const d=today();if(S.gift.d>=d)return null;const n=giftN(S);S.gift={d,n};const g=coins(S,40+n*25+S.best*n*4);

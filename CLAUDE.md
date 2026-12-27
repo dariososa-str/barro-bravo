@@ -8,7 +8,10 @@ JavaScript sin compilar: scripts clásicos con `'use strict'` que comparten ámb
 - `js/cueva.js`: simulación en tiempo real. `cuevaBase` (estado), `cuevaMapa`/`cuevaNueva` (mazmorra procedural), `cuevaPaso(C, entrada, dt)`, `cuevaIA`, `cuevaPega`, `cuevaDuele`. Tablas `BICHO`, `DONES`. Deja sucesos en `C.ev`.
 - `js/pradera.js`: mundo abierto sobre la misma simulación (`C.campo`). `praTerreno` (mapa fijo, 58x58), `LUGAR`, `GENTE`, `ENCARGO`, `praderaPaso`. Guarda en `S.pra`.
 - `js/cueva3d.js`: escena, cámara, partículas y poses de monstruos. `js/pradera3d.js`: terreno, gente, fauna, día y noche. Ambos usan el `kit` de piezas de `js/arena3d.js` (`buildFighter`, `poseFighter`, `mat`, `G`...).
-- `js/figura3d.js`: estilo nuevo (personas, armas, alas, criaturas). Todavía no está conectado al juego. `Pieza` junta formas en una malla por hueso.
+- `js/figura3d.js`: estilo nuevo (personas, armas, alas, criaturas). `Pieza` junta formas en una malla por hueso; `anima` es la pose dentro del juego, `EXTRA` las armas nuevas.
+- `js/clases.js`: reglas de clase. Tablas `CLASE`, `HECH` (hechizos), `PASIVA`, `ARMAC`, `CONJ`, `ALA`. `claseNueva`, `heroeClase`, `claseGolpe`, `claseHabil`, `clasePaso`. Lo propio vive en `C.mios` (tiros), `C.areas` y `C.siervos`. Si `S.cl` es null, todo funciona como antes: así siguen las pruebas de la arena hasta la etapa 8.
+- `js/clases3d.js`: el luchador, efectos de hechizos, iconos de objetos y retratos.
+- `js/ui/clases.js`: elegir clase, campamento (paneles sobre el juego, tecla C), sonidos de hechizos y **arranque**. La arena ya no se ve.
 - `js/ui/cueva.js`: controles, marcador, `CUEV` (reacción a sucesos), `cuevaCuadro`. `js/ui/pradera.js`: charlas, tienda, mapa.
 - `js/persistencia.js`: `clean()` es la lista blanca del guardado: todo campo nuevo va ahí, en `newState` y en `KEEP`.
 - Arena por turnos: `combate.js`, `expedicion.js`, `ui/arena.js`, `ui/pelea.js`. `hero`, `enemy` y `fighter` viven en `combate.js` y la acción los usa.
