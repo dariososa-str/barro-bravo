@@ -2,6 +2,8 @@
 const test=require('node:test'),A=require('node:assert/strict'),{cargar,rng}=require('./cargar');
 const G=cargar(),X=require('./explorador')(G,rng(7)),{PN,CQ}=G;
 const nueva=(seed=1,f)=>{G.setRnd(rng(seed));const S=G.newState();if(f)f(S);return[S,G.praderaNueva(S)]};
+// Un héroe de clase con equipo de su nivel, como llega un jugador de verdad
+const equipa=(S,lv,cl)=>{Object.assign(S,G.claseNueva(cl),{pra:S.pra});while(S.lvl<lv)G.gainXp(S,G.need(S.lvl));S.pend=0;for(const q of['arma','cabeza','torso','manos','pies'])S.gear[q]=G.mkItem(Math.max(1,lv-1),1,q,cl)};
 const pasa=(S,C,t,I={})=>{for(let i=0;i<t*30;i++)G.praderaPaso(S,C,typeof I==='function'?I():I,1/30)};
 const va=(S,C,x,z)=>{C.h.x=x;C.h.z=z;pasa(S,C,.1)},lug=(C,id)=>C.R.find(r=>r.id===id);
 
@@ -26,5 +28,5 @@ test('pradera: los monstruos vuelven a su lugar si huyes y la aldea es segura',(
  const[S,C]=nueva(),r=lug(C,'huerta');va(S,C,r.x,r.z);A.ok(r.live);va(S,C,G.PC*CQ,(G.PC+3)*CQ);A.ok(!r.live);C.h.hp=10;C.h.caldo=0;pasa(S,C,15);A.equal(C.h.caldo,2);A.ok(C.h.hp===C.h.max);
  A.ok(C.mon.filter(m=>m.room===1).every(m=>m.st==='duerme'&&m.hp===m.max))});
 test('pradera: el bot limpia campamentos y vence al Viejo Colmillo',()=>{
- let gana=0,n=0;for(let s=1;s<=4;s++)for(let j=1;j<=8;j++){const[S,C]=nueva(s*10+j),i=[...['huerta','bosque','orilla','ruinas','cementerio'].map(k=>lug(C,k).i),...C.R.filter(r=>r.k==='pelea'&&!r.id).map(r=>r.i)][j-1];S.lvl=C.R[i].lo;G.praderaHeroe(S,C);C.doors.forEach(d=>d.shut=false);const r=C.R[i],M={};C.h.x=r.x+(C.R[i].k==='jefe'?5:0);C.h.z=r.z+(C.R[i].k==='jefe'?5:0);while(!C.over&&!r.done&&C.t<240){G.praderaPaso(S,C,X.piensa(C,M,.75),1/30);C.ev.length=0;A.ok(G.cuevaLibre(C,C.h.x,C.h.z,.2));A.ok(Number.isFinite(C.h.hp))}
+ let gana=0,n=0;for(let s=1;s<=4;s++)for(let j=1;j<=8;j++){const[S,C]=nueva(s*10+j),i=[...['huerta','bosque','orilla','ruinas','cementerio'].map(k=>lug(C,k).i),...C.R.filter(r=>r.k==='pelea'&&!r.id).map(r=>r.i)][j-1];equipa(S,C.R[i].lo,['guerrero','asesina','guerrero','asesina'][s-1]);G.praderaHeroe(S,C);C.h.hp=C.h.max;C.doors.forEach(d=>d.shut=false);const r=C.R[i],M={};C.h.x=r.x+(C.R[i].k==='jefe'?5:0);C.h.z=r.z+(C.R[i].k==='jefe'?5:0);while(!C.over&&!r.done&&C.t<240){G.praderaPaso(S,C,X.piensa(C,M,.75),1/30);C.ev.length=0;A.ok(G.cuevaLibre(C,C.h.x,C.h.z,.2));A.ok(Number.isFinite(C.h.hp))}
   n++;if(r.done)gana++;else if(process.env.VER)console.log(r.n,s,C.over,C.t.toFixed(0),C.mon.filter(m=>m.room===i).map(m=>m.k+(m.hp/m.max).toFixed(2)).join());if(process.env.VER)console.log(r.n,C.t.toFixed(0),(C.h.hp/C.h.max).toFixed(2));if(C.over){G.praderaRevive(S,C);A.equal(C.over,null);A.equal(C.h.hp,C.h.max)}const o=G.praderaCobra(S,C);if(r.done)A.ok(o.xp>0);A.equal(G.praderaCobra(S,C),null)}A.ok(gana>=n*.7,`${gana} de ${n}`);G.setRnd()});

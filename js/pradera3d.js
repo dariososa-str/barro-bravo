@@ -1,19 +1,11 @@
 'use strict';
 // La Pradera Vieja en 3D: terreno pintado, bosque, río, aldea con gente, animales y ciclo de día y noche.
-// makePradera3D(kit) devuelve { MON, SC, prop, build, frame }; cueva3d.js pone al luchador, los monstruos y la cámara.
+// makePradera3D(kit) devuelve { prop, build, frame }; cueva3d.js pone al luchador, los monstruos y la cámara.
 function makePradera3D(K) {
   const { T, C, mat, mesh, geo, sp, cy, co, bx, to, la, rod, rot, at, G } = K, PI = Math.PI, U = .0134, INK = '#2a1a20', BONE = '#f1e7cc', WOOD = '#8a5a34', glow = (c, ei = 1) => mat(c, { e: c, ei });
   const dum = new T.Object3D(), h2 = praHash, eyes = (x, y, z, r) => [-1, 1].flatMap(q => [sp(r, mat('#fff', { r: .25 }), q * x, y, z), sp(r * .5, mat(INK, { r: .1 }), q * x, y, z + r * .72)]);
   const roca = (r, x, y, z, c = '#8f887c', sx = 1, sy = 1, sz = 1) => { const m = mesh(geo('roca', () => new T.DodecahedronGeometry(1, 0)), c, x, y, z); m.scale.set(r * sx, r * sy, r * sz); m.rotation.set(x, y, z); return m; };
   const patas = (l, c, r, h) => l.map(([x, z]) => at(G([rod([0, 0, 0], [0, -h, 0], r, c), sp(r * 1.25, INK, 0, -h, 2, 1, .5, 1.2)]), x, h + 4, z));
-  const MON = {
-    jabali() { const c = '#7a5140', d = '#54362c', P = patas([[-20, 26], [20, 26], [20, -26], [-20, -26]], d, 6.5, 20);
-      return { body: G([sp(38, c, 0, 46, -4, .92, .84, 1.25), sp(27, c, 0, 48, 38, 1, .92, 1), cy(12, 14, 18, '#c98a78', 0, 42, 64).rotateX(PI / 2), ...[-4, 4].map(x => sp(2.6, INK, x, 43, 73.5)), ...[...Array(9)].map((_, i) => rot(co(5, 20, INK, 0, 80 - Math.abs(i - 3) * 1.6, 34 - i * 9.5, 5), -.5, 0, 0)), ...[-1, 1].flatMap(s => [rot(co(4, 20, '#fff6df', s * 14, 46, 64, 6), .5, 0, -s * .5), rot(co(8, 18, d, s * 18, 74, 34, 6), 0, 0, -s * .5)]), ...eyes(12, 58, 58, 5.5), ...P]), P }; },
-    mamut() { const c = '#7b4f35', d = '#5b3826', P = patas([[-46, 48], [46, 48], [46, -52], [-46, -52]], d, 21, 46);
-      const pelo = [...Array(26)].map((_, i) => { const a = i / 26 * PI * 2; return rot(co(12, 40 + i % 3 * 10, i % 2 ? c : d, Math.sin(a) * 72, 52, Math.cos(a) * 88 - 6, 6), PI, 0, 0); });
-      const trompa = [[0, 104, 108], [0, 84, 128], [0, 62, 138], [0, 42, 134], [0, 28, 122]].map((p, i) => sp(21 - i * 3, i % 2 ? c : '#8b5c40', ...p));
-      const colm = s => K.tube([[s * 26, 92, 100], [s * 48, 62, 138], [s * 44, 52, 176], [s * 18, 74, 196]], 7.5, '#fff6df');
-      return { body: G([sp(84, c, 0, 104, -14, 1, .9, 1.22), sp(62, c, 0, 138, 66, 1, 1.02, .95), sp(40, d, 0, 196, 58, 1.15, .62, 1), sp(46, d, 0, 172, -10, 1.2, .5, 1.6), ...pelo, ...trompa, colm(-1), colm(1), ...[-1, 1].map(s => sp(30, d, s * 66, 142, 52, .35, 1.15, .9)), ...eyes(26, 150, 118, 9), ...[-1, 1].map(s => rot(bx(26, 6, 8, d, s * 26, 165, 120), 0, 0, -s * .4)), ...[-30, 10].map(z => rot(cy(1.6, 1.6, 60, WOOD, 20, 206, z), .3, 0, -.4)), ...P]), P }; } };
 
   // ---------- Estilo de dibujo ----------
   // dib junta un grupo de piezas en una sola malla con sombreado de dibujo y contorno
@@ -129,5 +121,5 @@ function makePradera3D(K) {
       const a = l < 5 ? Math.atan2(h.x - p.x, h.z - p.z) : p.id === 'ramona' ? .4 : Math.atan2((PC + .5) * CQ - p.x, (PC + 2) * CQ - p.z) * .6; m.root.rotation.y += Math.atan2(Math.sin(a - m.root.rotation.y), Math.cos(a - m.root.rotation.y)) * Math.min(1, d * 6); const k = CV.marca[p.id]; m.q.visible = k === 'nuevo' || k === 'listo'; m.q.position.y = 2.15 + Math.sin(now / 260) * .08; m.q.rotation.y = now / 700; m.q.scale.setScalar(k === 'listo' ? 1.4 : 1); }
     for (const { p, g } of vivos) { if (!g.visible) continue; if (p.k === 'piedra') g.luz.visible = !!p.on; else if (p.k === 'totem') { g.luz.visible = !!p.vivo; g.luz.position.y = Math.sin(now / 500) * .06; g.luz.children[1].rotation.z = now / 600; } else if (p.k === 'figura') { g.position.y = .08 + Math.abs(Math.sin(now / 420 + p.x)) * .14; g.rotation.y = Math.sin(now / 900 + p.x) * .7; } else if (p.k === 'baya') g.fruta.visible = p.hay; else if (p.k === 'cachorro') { g.position.y = Math.abs(Math.sin(now / 170)) * .12; g.rotation.y = Math.atan2(h.x - p.x, h.z - p.z); } else if (p.k === 'fogata') g.fuego.forEach((f, j) => f.scale.y = (j ? .29 : .51) * (1 + Math.sin(now / 75 + j * 2) * .17)); } }
   const puerta = k => { const g = k === 'sello' ? G([[0, .7, 0, 1.1], [-1.3, .6, 0, .9], [1.3, .6, 0, .95], [-.6, 1.7, 0, .7], [.7, 1.75, 0, .72]].map(p => roca(p[3], p[0], p[1], p[2], '#8b8697')).concat(...[-1, 0, 1].map(i => sp(.12, glow('#7fffd4', 1.4), i * .7, 1 + (i ? 0 : .35), 1.02)))) : null; return g; };
-  return { MON, SC: { jabali: .95, mamut: 1.35 }, prop, build, frame, puerta, info: () => ({ ms: Math.round(tArma), zonas: zonas.size, vista: lista.length, ...Object.fromEntries(Object.entries(INS).map(([k, o]) => [k, o.count])) }) };
+  return { prop, build, frame, puerta, info: () => ({ ms: Math.round(tArma), zonas: zonas.size, vista: lista.length, ...Object.fromEntries(Object.entries(INS).map(([k, o]) => [k, o.count])) }) };
 }

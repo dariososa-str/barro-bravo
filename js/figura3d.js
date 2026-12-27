@@ -258,6 +258,6 @@ function makeFigura3D(T) {
     // suaviza el paso entre poses
     const q = e.dt === undefined ? 1 : 1 - Math.exp(-e.dt * (on ? 34 : 20)); for (const b of HUESOS) { const r = h[b].rotation, v = f.pre[b]; if (v) r.set(lerp(v[0], r.x, q), lerp(v[1], r.y, q), lerp(v[2], r.z, q)); f.pre[b] = [r.x, r.y, r.z]; }
     if (e.rueda) { h.cadera.rotation.x = e.rueda * PI * 2; h.cadera.position.y = .52 + Math.sin(e.rueda * PI) * .18; } else if (e.caido) { const p = suave(e.caido, 0, .7); h.cadera.rotation.x = -1.5 * p; h.cadera.position.y = lerp(h.cadera.position.y, .16, p); } else if (e.corre && !on) h.cadera.rotation.x = .06; }
-  return { heroe, FORMA, alas, arma, criatura, posa, anima, CLASES, ALAS, CRIATURAS, mats: { grad, brillo: toon.onBeforeCompile }, piezas: { Pieza, tubo, malla, torno, placa, esf } };
+  return { heroe, FORMA, alas, arma, criatura, posa, anima, CLASES, ALAS, CRIATURAS, mats: { grad, brillo: toon.onBeforeCompile }, piezas: { Pieza, tubo, malla, torno, placa, esf, cil, con, aro, oct, dod, defo, espejo, ojo, cuadru, crin } };
 }
 if (typeof module !== 'undefined') module.exports = { makeFigura3D };

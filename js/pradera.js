@@ -1,25 +1,25 @@
 'use strict';
 // Mundo abierto. Usa la misma simulación de la cueva (cuevaPaso) sobre un mapa de 260x260 baldosas que sale de una semilla:
 // aldea fija en el centro, seis biomas, lugares, caminos y secretos. Cada entrada estrena semilla. Sin DOM. Todo queda en S.pra.
-Object.assign(BICHO,{jabali:{n:'Jabalí rabioso',hp:.42,atk:1.2,v:2.7,r:.6,cd:1.6},mamut:{n:'El Viejo Colmillo',hp:6.5,atk:1.5,v:1.7,r:1.8,cd:1.2,big:1,boss:1}});
 // Terrenos. Se camina por los que están en PISA.
 const TE={pasto:0,camino:1,agua:2,arbol:3,roca:4,choza:5,puente:6,huerta:7,arena:8,ruina:9,cerco:10,lava:11},PISA=[0,1,6,7,8];
 const PN=260,PC=130,PZ=13,PVX=101,PVY=85,pidx=(x,y)=>y*PN+x; // lado del mapa, centro, lado de una zona de dibujo y de niebla, corrimiento de la aldea
 // Biomas: nivel mínimo, densidad de árboles y rocas, desde qué valor del ruido hay agua (o lava), monstruos con su peso y nombres de lugares
 const BIOMA=[
- {n:'Pradera',min:1,arb:.075,roc:.012,agua:.75,m:[['babosa',3],['jabali',2],['arana',1.3],['hongo',1]],l:['Loma Ventosa','Campo de Tréboles','Los Tres Montículos','Prado del Zorzal','Hondonada Verde','Pastos Altos','Colina Pelada','El Bebedero','Vado de las Liebres','Llano del Trueno']},
- {n:'Bosque',min:5,arb:.27,roc:.02,agua:.8,m:[['arana',3],['murcielago',2],['jabali',1.6],['hongo',1.2]],l:['Claro de las Zarzas','Raíces Hondas','El Tronco Caído','Nido de Sombras','Hueco del Búho','Senda Torcida','Ramas Negras','El Musgal','Arboleda Muda','Cuna de Hiedra']},
- {n:'Pantano',min:10,arb:.12,roc:.015,agua:.6,m:[['hongo',3],['babosa',2.4],['murcielago',1.6],['escarabajo',.8]],l:['Charca Podrida','El Lodazal','Aguas Quietas','Junco Ahogado','Fango Viejo','Isla de Hongos','Barro Sin Fondo','La Ciénaga','Ojo de Sapo','Bruma Baja']},
- {n:'Nieve',min:15,arb:.13,roc:.035,agua:.77,m:[['jabali',2.4],['murcielago',2],['golem',.7],['arana',1]],l:['Ventisquero','Pinar Helado','Diente Blanco','Lago Dormido','Paso del Lobo','Cumbre Callada','La Grieta Azul','Nevada Eterna','Hielo Quebrado','Campo Mudo']},
- {n:'Desierto',min:20,arb:.03,roc:.03,agua:.88,m:[['escarabajo',3],['arana',2],['golem',.7],['jabali',1]],l:['Dunas Rojas','Huesos al Sol','Pozo Seco','Mar de Arena','El Espejismo','Roca Partida','Valle del Alacrán','Sombra Escasa','Cañón Mudo','Columnas Caídas']},
- {n:'Volcán',min:26,arb:.045,roc:.1,agua:.68,m:[['golem',1],['escarabajo',2.4],['murcielago',2.4],['babosa',1]],l:['Campo de Ceniza','Boca de Humo','Río de Fuego','Yunque Negro','La Costra','Garganta Roja','Piedra Quemada','Lengua de Lava','El Rescoldo','Colmillo Negro']}];
+ {n:'Pradera',min:1,arb:.075,roc:.012,agua:.75,l:['Loma Ventosa','Campo de Tréboles','Los Tres Montículos','Prado del Zorzal','Hondonada Verde','Pastos Altos','Colina Pelada','El Bebedero','Vado de las Liebres','Llano del Trueno']},
+ {n:'Bosque',min:5,arb:.27,roc:.02,agua:.8,l:['Claro de las Zarzas','Raíces Hondas','El Tronco Caído','Nido de Sombras','Hueco del Búho','Senda Torcida','Ramas Negras','El Musgal','Arboleda Muda','Cuna de Hiedra']},
+ {n:'Pantano',min:10,arb:.12,roc:.015,agua:.6,l:['Charca Podrida','El Lodazal','Aguas Quietas','Junco Ahogado','Fango Viejo','Isla de Hongos','Barro Sin Fondo','La Ciénaga','Ojo de Sapo','Bruma Baja']},
+ {n:'Nieve',min:15,arb:.13,roc:.035,agua:.77,l:['Ventisquero','Pinar Helado','Diente Blanco','Lago Dormido','Paso del Lobo','Cumbre Callada','La Grieta Azul','Nevada Eterna','Hielo Quebrado','Campo Mudo']},
+ {n:'Desierto',min:20,arb:.03,roc:.03,agua:.88,l:['Dunas Rojas','Huesos al Sol','Pozo Seco','Mar de Arena','El Espejismo','Roca Partida','Valle del Alacrán','Sombra Escasa','Cañón Mudo','Columnas Caídas']},
+ {n:'Volcán',min:26,arb:.045,roc:.1,agua:.68,l:['Campo de Ceniza','Boca de Humo','Río de Fuego','Yunque Negro','La Costra','Garganta Roja','Piedra Quemada','Lengua de Lava','El Rescoldo','Colmillo Negro']}];
+BIOMA.forEach((b,i)=>b.m=criaDe(i));
 // Lugares con papel en los encargos. b: biomas posibles; r: distancia a la aldea en baldosas. El orden es su número en C.R.
 const LUGAR=[
  {id:'aldea',k:'aldea',n:'Aldea Terracota',d:'Aquí nadie te ataca. Descansa junto al fuego.',w:14,h:13},
  {id:'huerta',k:'pelea',n:'La Huerta',d:'Las babosas se comen todo.',b:[0],r:[15,30],w:9,h:9,m:['babosa','babosa','babosa','babosa','babosa'],dur:.95},
  {id:'bosque',k:'pelea',n:'Bosque Enredado',d:'Algo se mueve entre las ramas.',b:[1],r:[34,75],w:9,h:9,m:['arana','arana','arana','murcielago','arana'],w2:['arana','arana','murcielago'],dur:1.1},
  {id:'orilla',k:'pelea',n:'La Orilla',d:'Hongos, barro y agua quieta.',b:[0],r:[16,42],w:8,h:7,m:['hongo','babosa','hongo','babosa'],dur:1},
- {id:'ruinas',k:'pelea',n:'Ruinas del Primer Clan',d:'Nadie recuerda quién las levantó.',b:[0,1],r:[24,62],w:10,h:10,m:['escarabajo','murcielago','hongo','murcielago','escarabajo'],w2:['jabali','hongo'],dur:1.1},
+ {id:'ruinas',k:'pelea',n:'Ruinas del Primer Clan',d:'Nadie recuerda quién las levantó.',b:[0,1],r:[24,62],w:10,h:10,m:['esqueleto','murcielago','esqueleto','murcielago','topo'],w2:['jabali','hongo'],dur:1.1},
  {id:'secreto',k:'secreto',n:'Pared hueca',d:'Alguien escondió algo aquí.',b:[0,1],r:[18,60],w:3,h:3,cerco:1},
  {id:'cementerio',k:'jefe',n:'Cementerio de Mamuts',d:'El último sigue de pie.',b:[0],r:[28,75],w:11,h:11,cerco:1,m:['mamut'],dur:1.3},
  {id:'boca',k:'boca',n:'Boca de la Cueva Honda',d:'De adentro sale aire frío.',b:[0,1],r:[18,48],w:7,h:5}];
@@ -39,7 +39,8 @@ const ENCARGO={
  cachorro:{de:'nina',n:'Tita se perdió',en:['bosque'],g:1,t:'Mi cachorra Tita corrió al Bosque Enredado, {bosque}, y hay arañas. ¿La buscas?',s:'Encuentra a Tita en el Bosque Enredado',f:'¡Tita! Toma este huevo, lo encontré yo. Está tibio.',p:{o:3,x:3,eggs:1}},
  cueva:{de:'ramona',n:'Lo que ronca ahí abajo',en:['boca'],g:1,t:'Algo enorme ronca en el fondo de la cueva. Si vences al Tragabarro, te creo todo lo que cuentes.',s:'Vence al Tragabarro en la Cueva Honda',f:'¿Con la lengua y todo? Esto es para ti.',p:{o:8,x:5,item:2,bones:2}},
  caza:{de:'bruno',n:'Encargo de caza',g:6,rep:1,p:{o:4,x:3}}};
-const PRESA=[['jabali','jabalíes'],['arana','arañas'],['hongo','hongos escupidores'],['escarabajo','escarabajos'],['murcielago','murciélagos']];
+// Presas del cazador, de la más cercana a la más lejana. Avanza con cada encargo entregado y vuelve a empezar
+const PRESA=[['jabali','jabalíes'],['avispa','avispones'],['topo','topos'],['cabra','cabras'],['arana','arañas'],['zorro','zorros'],['duende','duendes'],['rana','ranas'],['ahogado','ahogados'],['lobo','lobos'],['pinguino','pingüinos'],['escorpion','alacranes'],['esqueleto','guardias de hueso'],['salamandra','salamandras'],['cangrejo','cangrejos'],['caballero','caballeros de ceniza']];
 const PIEDRA=['orilla','ruinas','bosque'],FIGURA=12,VIAJES=12; // dónde está cada piedra; muñecos; refugios para viajar
 const CHOZA=[[24,40],[33,40],[22,44],[35,46],[26,50],[31,51]].map(([x,y])=>[x+PVX,y+PVY]);
 
@@ -78,7 +79,7 @@ function praMundo(seed){
  for(const o of LUGAR.slice(1))busca(o,o.b,...o.r);
  REG.slice(1).forEach(g=>busca({k:'refugio',n:`Refugio ${['de la Pradera','del Bosque','del Pantano','de la Nieve','del Desierto','del Volcán'][g.b]}`,d:'Un fuego de viajeros. Descansa y sigue.',w:5,h:5,viaje:1},[g.b],0,16,g.x,g.y));
  const nom=BIOMA.map(b=>mez(b.l));let falla=0;while(L.length<PLUG-4&&falla<3){const w=ent(8,10),o={k:'pelea',n:'',w,h:ent(7,10)},r=busca(o,[0,1,2,3,4,5],16,118,PC,PC,5);if(!r){falla++;continue}
-  const M=BIOMA[r.b],g=()=>{let v=al()*M.m.reduce((a,x)=>a+x[1],0);for(const x of M.m)if((v-=x[1])<=0)return x[0];return M.m[0][0]},ban=n=>{const l=[];let big=0;while(l.length<n){const k=g();if(BICHO[k].big&&big++)continue;l.push(k);if(k==='golem')n=Math.max(2,n-2)}return l};
+  const M=BIOMA[r.b],g=()=>{let v=al()*M.m.reduce((a,x)=>a+x[1],0);for(const x of M.m)if((v-=x[1])<=0)return x[0];return M.m[0][0]},ban=n=>{const l=[];let big=0;while(l.length<n){const k=g();if(BICHO[k].big&&big++)continue;l.push(k);if(BICHO[k].big)n=Math.max(2,n-2)}return l};
   r.n=nom[r.b].pop()||`${M.n}: tierra sin nombre`;r.d=`Territorio salvaje.`;r.m=ban(ent(3,5));if(al()<.3)r.w2=ban(ent(2,3));r.dur=.95+al()*.25}
  for(const r of L){r.cx=r.x0+(r.w>>1);r.cy=r.y0+(r.h>>1);const d=Math.hypot(r.cx-PC,r.cy-PC);r.lo=r.k==='jefe'?5:Math.max(1,Math.round(BIOMA[r.b].min+(r.b?Math.max(0,d-45)*.07:d*.06-1.5)));r.px=r.cx;r.py=r.cy;if(r.cerco){r.lado=r.cx>PC?-1:1;r.gx=r.lado<0?r.x0-1:r.x0+r.w;r.px=r.gx+r.lado*2;r.py=r.cy}}
  // caminos: árbol mínimo entre todos los lugares, con curvas. Sobre agua o lava queda puente
@@ -164,7 +165,7 @@ function praderaPaso(S,C,I,dt){
  if(C.over)return;const n=C.ev.length,h=C.h;praCerca(S,C);cuevaPaso(C,I,dt);C.dia=(C.dia+dt/480)%1;
  for(const e of C.ev.slice(n)){
   if(e.t==='muere'){for(const k of praLista(S)){const q=ENCARGO[k],l=k==='caza'?[praPresa(S)[0]]:q.kill;if(l&&l.includes(e.k))praSuma(S,C,k)}
-   if(e.k==='golem')cuevaDrop(C,e.x,e.z,'objeto',botin(C,Math.max(1,Math.min(3,rollRar(.08+C.luck)))));
+   if(BICHO[e.k].big&&!BICHO[e.k].boss)cuevaDrop(C,e.x,e.z,'objeto',botin(C,Math.max(1,Math.min(3,rollRar(.08+C.luck)))));
    if(e.k==='mamut'){const una=!S.pra.n.mamut;S.pra.n.mamut=(S.pra.n.mamut||0)+1;cuevaDrop(C,e.x,e.z,'objeto',botin(C,una?3:Math.max(1,Math.min(4,rollRar(.08+C.luck)))));praSuma(S,C,'piedras')}}
   if(e.t==='sala')S.pra.m[e.room]=1;
   if(e.t==='cofre'&&e.id!==undefined){S.pra.u[e.id]=1;S.pra.n.cofres=(S.pra.n.cofres||0)+1}

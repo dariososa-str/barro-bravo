@@ -29,7 +29,7 @@ La partida se guarda en el navegador. Para llevarla a otra PC: **Partida**, **Co
 
 ## Características
 
-- **La Pradera Vieja.** Mundo abierto: aldea, encargos, campamentos de monstruos, secretos y un jefe. Lo que descubres queda guardado.
+- **La Pradera Vieja.** Mundo abierto: aldea, encargos, campamentos de monstruos, secretos, un jefe y 40 clases de criaturas repartidas en seis biomas, con bestiario y recursos por zona. Lo que descubres queda guardado.
 - **La Cueva Honda.** Mazmorra de acción en tiempo real: exploras a pie, peleas contra monstruos, buscas la llave y enfrentas a un jefe gigante. El mapa cambia en cada entrada.
 - **Combate con respuestas.** Los rivales anuncian golpes pesados, ráfagas y conjuros. Te cubres, ruedas o interrumpes gastando aliento. También puedes dejarlo en automático.
 - **6 reacciones** entre estados y tipos de golpe: estallido, quiebre, nube tóxica y más.
