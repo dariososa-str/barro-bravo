@@ -16,4 +16,6 @@ JavaScript sin compilar: scripts clásicos con `'use strict'` que comparten ámb
 ## Comandos
 `node --test tests/*.test.js 2>&1 | grep -E "^# (pass|fail)|^not ok"` y `npm start` (puerto 8124). `tests/explorador.js` es el bot.
 
-El plan en curso está en `PLAN.md`.
+Capturas (opcionales, necesitan Playwright con Chromium y `npm start` en marcha): `node tests/fotos.js 1 clases alas criaturas` guarda `foto_*.png` en `capturas/`, que git ignora.
+
+El plan en curso está en `PLAN.md`: empezar por la primera etapa sin tachar. Rama de trabajo: `mazmorra-accion`. El usuario pide pocos mensajes y cierres cortos.

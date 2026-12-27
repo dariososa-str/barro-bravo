@@ -15,6 +15,16 @@ Hace falta internet para el 3D (Three.js) y las tipografías. Sin conexión, el 
 
 Con Node.js 21 o posterior también puedes levantarlo en http://localhost:8124 con `npm start`.
 
+El mundo abierto y el estilo nuevo se están haciendo en la rama `mazmorra-accion`:
+
+```bash
+git clone -b mazmorra-accion https://github.com/dariososa-str/barro-bravo.git
+cd barro-bravo
+npm start
+```
+
+Los personajes nuevos se ven en http://localhost:8124/tests/galeria.html?v=clases (también `alas` y `criaturas`).
+
 La partida se guarda en el navegador. Para llevarla a otra PC: **Partida**, **Copiar mi código**, y en la otra PC **Cargar código**. Las partidas y los códigos de la versión 1 se convierten solos.
 
 ## Características
