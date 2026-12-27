@@ -33,6 +33,7 @@ const GENTE={
  nina:{n:'Nina',x:126,y:132,c:['¡Hay doce muñequitos de barro escondidos! Yo escondí algunos. Los otros no sé quién.','Hay una pared rajada {secreto} de aquí. Suena hueca.']},
  bruno:{n:'Bruno, el cazador',x:125,y:127,c:['Vuelve cuando quieras: siempre hay bichos de sobra.']},
  trueque:{n:'Trueque, el mercader',x:135,y:134,c:['Todo usado, nada roto. O al revés.']},
+ alma:{n:'Alma, la tejedora de alas',x:129,y:133,c:['Una esencia de guardián, algo de cada tierra y mucha paciencia. Así nace un par de alas.','Las alas no se compran ni se encuentran. Se merecen.','Los élites guardan los materiales raros. Búscalos por el aro de color.']},
  ramona:{n:'Ramona, la exploradora',boca:1,c:['Cada vez que entro, la cueva cambia. Los mapas no sirven.']}};
 // Encargos: g es cuánto falta; kill cuenta monstruos; p son los premios (o y x multiplican monedas y experiencia de una victoria)
 const ENCARGO={
@@ -149,7 +150,7 @@ function praderaNueva(S,donde='aldea'){
 const praMetas=(S,C)=>{const o=new Set();for(const k of praLista(S)){const e=ENCARGO[k];if(praHecho(S,k)>=e.g){o.add(C.props.find(p=>p.k==='gente'&&p.id===e.de));continue}(e.en||[]).forEach(id=>{const i=PIEDRA.indexOf(id);if(k==='piedras'&&(i>=0?S.pra.t[i]:praCuenta(S.pra.t)<3))return;o.add(C.R.find(r=>r.id===id))})}if(hisAbierta(S,0)&&S.his.k+S.his.d>0&&S.his.k<JEFES.length)o.add(C.R.find(r=>r.id===JEFES[S.his.k].l));return o};
 const praLista=S=>Object.keys(ENCARGO).filter(k=>S.pra.q[k]===1);
 function praDe(S,quien){for(const k in ENCARGO){const e=ENCARGO[k];if(e.de!==quien||S.pra.q[k]===2||e.req&&S.pra.q[e.req]!==2)continue;return[k,!S.pra.q[k]?'nuevo':praHecho(S,k)>=e.g?'listo':'sigue']}return null}
-const praMarcas=(S,C)=>{for(const id in GENTE){const q=praDe(S,id);C.marca[id]=q?q[1]:null}};
+const praMarcas=(S,C)=>{for(const id in GENTE){const q=praDe(S,id);C.marca[id]=q?q[1]:id==='alma'&&alasListas(S).length?'listo':null}};
 function praAcepta(S,C,k){const e=ENCARGO[k],q=praDe(S,e.de);if(!q||q[0]!==k||q[1]!=='nuevo')return false;S.pra.q[k]=1;praMarcas(S,C);return true}
 function praEntrega(S,C,k){const e=ENCARGO[k],q=praDe(S,e.de);if(!q||q[0]!==k||q[1]!=='listo')return null;const o={gold:coins(S,winGold(S.lvl)*e.p.o*goldM(S)),bones:e.p.bones||0,eggs:e.p.eggs||0,item:null,txt:''},x=gainXp(S,winXp(S.lvl)*e.p.x);o.xp=x.n;o.ups=x.ups;S.bones+=o.bones;S.eggs+=o.eggs;track(S,'coin',o.gold);
  if(e.p.item){o.item=botin(C,e.p.item);o.txt=give(S,o.item)}

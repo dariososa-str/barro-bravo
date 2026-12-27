@@ -3,10 +3,10 @@
 // per: segundos por golpe; alc: alcance del golpe; lejos: pelea a distancia. hp y atk multiplican los de un luchador común.
 const CLASE={
  guerrero:{n:'Guerrero',rol:'Aguanta y pega fuerte de cerca',d:'Mucha vida, armadura pesada y golpes que tumban. Se mete en el medio y sale caminando.',hp:1.25,atk:1.05,per:.5,alc:3.2,c:'#b5313c',st:{str:8,agi:4,vit:8,spd:4}},
- mago:{n:'Maga',rol:'Magia de área a distancia',d:'Fuego, hielo y rayo desde lejos. Poca vida, pero nada llega a tocarla si sabes moverte.',hp:.98,atk:1.1,per:.46,alc:10,lejos:1,c:'#3a3fa8',st:{str:8,agi:5,vit:5,spd:6}},
+ mago:{n:'Maga',rol:'Magia de área a distancia',d:'Fuego, hielo y rayo desde lejos. Poca vida, pero nada llega a tocarla si sabes moverte.',hp:1.08,atk:1.1,per:.46,alc:10,lejos:1,c:'#3a3fa8',st:{str:8,agi:5,vit:5,spd:6}},
  arquero:{n:'Arquero',rol:'Tiros rápidos y trampas',d:'Dispara sin parar, se escapa de un salto y deja trampas en el camino. Lo acompaña un halcón.',hp:1,atk:1.1,per:.4,alc:11.5,lejos:1,c:'#3f7a45',st:{str:7,agi:7,vit:5,spd:5}},
  nigromante:{n:'Nigromante',rol:'Levanta muertos y roba vida',d:'Sus esqueletos pelean por él. Pudre, drena y hace estallar lo que ya cayó.',hp:1.05,atk:1,per:.54,alc:3.4,c:'#4a3f6b',st:{str:7,agi:4,vit:7,spd:6}},
- asesina:{n:'Asesina',rol:'Rápida, letal por la espalda',d:'Desaparece, aparece atrás y remata. Pega más fuerte por la espalda.',hp:1.12,atk:1.12,per:.28,alc:2.8,c:'#d13a5c',st:{str:7,agi:8,vit:5,spd:4}}};
+ asesina:{n:'Asesina',rol:'Rápida, letal por la espalda',d:'Desaparece, aparece atrás y remata. Pega más fuerte por la espalda.',hp:1.36,atk:1.14,per:.28,alc:2.8,c:'#d13a5c',st:{str:7,agi:8,vit:5,spd:4}}};
 const HNIV=[1,2,4,7,11,16],HMAX=5,PAMAX=5; // nivel en que se aprende cada hechizo
 // v(rango) declara los números; de ahí leen la simulación y el texto.
 const X100=x=>Math.round(x*100)+'%';
@@ -67,7 +67,7 @@ const CONJ={
  bosque:['arquero','del Bosque',['#3f7a45','#7a5233','#d8b56a','#2b4a33'],{vel:.05},{crit:.08,dodge:.05}],aguila:['arquero','del Águila',['#c9a36a','#5b6f8f','#f3ead6','#4a3a2c'],{crit:.05},{vatk:.12,area:.1}],ocaso:['arquero','del Ocaso',['#5a2f6b','#2f2438','#ff9a5a','#33203f'],{atk:.07},{gig:.18,critd:.25}],
  tumba:['nigromante','de la Tumba',['#2d2740','#5bff9a','#e8e0c8','#17131f'],{sierv:.15},{sierv:.3,cdr:.08}],peste:['nigromante','de la Peste',['#5a6a2a','#d6ff4a','#d8cfa0','#2b3318'],{area:.08},{atk:.1,kheal:.02}],sangre:['nigromante','de Sangre',['#6b1524','#ff4a5a','#f0d9c8','#2f0b14'],{hp:.08},{leech:.05,regen:.005}],
  noche:['asesina','de la Noche',['#33304a','#d13a5c','#c9ced8','#1f1c2e'],{crit:.05},{critd:.4,vel:.06}],escorpion:['asesina','del Escorpión',['#7a4a22','#ffb52e','#f0d9a0','#3a2414'],{vatk:.06},{ejec:.25,leech:.03}],escarcha:['asesina','de Escarcha',['#d8e6f2','#4fb7ff','#8fa3c0','#51657f'],{dodge:.05},{cdr:.12,dodge:.05}]};
-// Las alas se fabrican (etapa 6 del plan). El nombre visible está aquí; el modelo, en figura3d.js.
+// Alas: nombre visible y bonificación. Las recetas están en alas.js; el modelo, en figura3d.js.
 const ALA={angel:['Guardián del alba',{hp:.1,regen:.006}],cuervo:['Cuervo de medianoche',{crit:.06,vel:.05}],fenix:['Fénix',{atk:.08,save:.35}],serafin:['Serafín dorado',{hp:.08,def:.12,cdr:.06}],dragon:['Dragón carmesí',{atk:.1,gig:.12}],murcielago:['Vampiro',{leech:.04,vel:.05}],demonio:['Señor del abismo',{atk:.12,critd:.2}],escarcha:['Dragón de escarcha',{red:.06,def:.1}],mariposa:['Monarca',{vel:.08,gold:.15}],luna:['Polilla lunar',{cdr:.1,regen:.004}],hada:['Hada del bosque',{vel:.08,air:.3}],cristal:['Prisma eterno',{area:.12,cdr:.06}],hueso:['Osario',{sierv:.25,thorn:.25}],engranaje:['Autómata',{vatk:.1,def:.08}],hoja:['Corazón del bosque',{hp:.08,kheal:.02}],espadas:['Mil espadas',{critd:.35,ejec:.15}]};
 const SLOTC={arma:'Arma',cabeza:'Cabeza',torso:'Torso',manos:'Manos',pies:'Pies',alas:'Alas'};
 const KCL={},SETC={};KINDS.alas={};
@@ -83,7 +83,7 @@ const SETSD=cl=>cl?Object.fromEntries(Object.entries(SETC).filter(([k])=>KCL[k]=
 function claseNueva(cl,nombre){const S=newState();S.cl=cl;S.name=String(nombre||CLASE[cl].n).slice(0,16);S.sk={};S.eq=[];S.hz={};S.pas={};Object.assign(S,CLASE[cl].st);
  const it=(s,k)=>({...mkItem(1,0,s,cl),k});S.gear={arma:it('arma',Object.keys(ARMAC[cl])[0]),torso:it('torso',Object.keys(SETSD(cl))[0])};S.seen=[];claseAprende(S);return S}
 function claseAprende(S){const n=[];hechDe(S.cl).forEach((k,i)=>{if(S.lvl>=HNIV[i]&&!S.hz[k]){S.hz[k]=1;n.push(k)}});return n}
-function heroeClase(S){const c=CLASE[S.cl],mods=Object.entries(S.pas).map(([k,n])=>({bon:escala(PASIVA[k][1],n)}));
+function heroeClase(S){if(S.gear.alas)S.gear.alas.l=S.lvl;const c=CLASE[S.cl],mods=Object.entries(S.pas).map(([k,n])=>({bon:escala(PASIVA[k][1],n)}));
  const f=fighter({name:S.name,lvl:S.lvl,str:S.str,agi:S.agi,vit:S.vit,spd:S.spd,sk:{},eq:hechDe(S.cl).filter(k=>S.hz[k]),gear:S.gear,mods,mul:1,hpMul:c.hp*(1+tot(S,'vida')),atkMul:c.atk*(1+tot(S,'fuerza')),rageM:1,pet:S.pet&&S.pets[S.pet]?{k:S.pet,...S.pets[S.pet]}:null,title:'',ai:false,ia:'equilibrado',ing:1,tino:.55});
  const M=f.M={};for(const k in MTXT)M[k]=f.bon[k]||0;f.cl=S.cl;f.hz=S.hz;f.red+=M.red;f.save=Math.max(f.save,M.save);f.thorn+=M.thorn;f.crit=Math.min(.75,f.crit+S.agi*.0015);
  f.pot={};for(const s in S.gear){const t=S.gear[s],p=t&&t.p&&LEG[t.p];if(p&&p.h)f.pot[p.h]=1}return f}
@@ -114,7 +114,7 @@ function claseGolpe(C,H){const h=C.h,F=h.f,a=h.dir,A=amp(F),largo=don(C,'largo')
 function claseHabil(C,k,I){
  const h=C.h,F=h.f,s=HECH[k];if(!s||!F.eq.includes(k)||h.cd[k]>0||!['libre','golpe'].includes(h.st))return false;const v=hv(F,k),q=pot(F,k),R={bola:11,cadena:9,ventisca:9.5,meteoro:10,lluvia:11,nube:9,salto:7,paso:v.dist,estallido:9,drenar:8,parpadeo:v.dist}[k]||9,p=clasePunto(C,I,R),dir=(k==='parpadeo'||k==='carga')&&(I&&(I.x||I.z))&&!(I&&I.pun)?Math.atan2(I.x,I.z):p.a;
  if(k==='paso'){const l=cercanos(C,h,v.dist).filter(m=>vista(C,h,m)),m=I&&I.pun?l.sort((a,b)=>near(a,p)-near(b,p))[0]:l[0];if(!m){emit(C,'nada',{x:h.x,z:h.z});return false}
-  const a=m.dir+Math.PI;let ok=false;for(const e of[0,.8,-.8,1.6,-1.6,3.1]){const x=m.x+Math.sin(a+e)*(m.r+.65),z=m.z+Math.cos(a+e)*(m.r+.65);if(cuevaLibre(C,x,z,h.r)&&vista(C,m,{x,z})){emit(C,'sombra',{x:h.x,z:h.z});h.x=x;h.z=z;ok=true;break}}h.dir=Math.atan2(m.x-h.x,m.z-h.z);h.inv=Math.max(h.inv,.35);if(ok)emit(C,'sombra',{x:h.x,z:h.z});cuevaPega(C,m,v.m*q,{crit:1,espalda:ok,pesado:1,emp:2})}
+  const a=m.dir+Math.PI;let ok=false;for(const e of[0,.8,-.8,1.6,-1.6,3.1]){const x=m.x+Math.sin(a+e)*(m.r+.65),z=m.z+Math.cos(a+e)*(m.r+.65);if(cuevaLibre(C,x,z,h.r)&&vista(C,m,{x,z})){emit(C,'sombra',{x:h.x,z:h.z});h.x=x;h.z=z;ok=true;break}}h.dir=Math.atan2(m.x-h.x,m.z-h.z);h.inv=Math.max(h.inv,.55);if(ok)emit(C,'sombra',{x:h.x,z:h.z});cuevaPega(C,m,v.m*q,{crit:1,espalda:ok,pesado:1,emp:2})}
  h.cd[k]=s.cd*(1-Math.min(.5,F.M.cdr))*(F.pot[k]?PCD:1)*(don(C,'eco')?.65:1);h.st='libre';h.cast=.35;if(!['nova','torbellino','grito','muro','cuchillas','humo','veneno','liche','esqueletos','halcon','paso'].includes(k))h.dir=dir;emit(C,'hechizo',{k,x:h.x,z:h.z});
  const m=(v.m||0)*q,A=(k2,o)=>claseArea(C,k2,p.x,p.z,o);
  switch(k){
@@ -126,7 +126,7 @@ function claseHabil(C,k,I){
   case'terremoto':for(let i=0;i<v.n;i++){const d=1.6+i*1.75,x=h.x+Math.sin(dir)*d,z=h.z+Math.cos(dir)*d;if(cuevaSolid(C,x,z))break;claseArea(C,'fisura',x,z,{r:1.55,T:.12+i*.11,mult:m,o:{frost:1,emp:5}})}break;
   case'bola':claseTiro(C,'bola',p.a,m,{v:14,alc:12,r:.4,ex:v.r,o:{burn:v.burn,emp:4,pesado:1}});break;
   case'nova':claseExplota(C,h.x,h.z,v.r,m,{frost:1,stun:v.stun,emp:3},'hielo');break;
-  case'parpadeo':claseExplota(C,h.x,h.z,v.r,m,{},'arcano');h.inv=Math.max(h.inv,.35);cuevaMueve(C,h,Math.sin(dir)*v.dist,Math.cos(dir)*v.dist);emit(C,'sombra',{x:h.x,z:h.z,k:'arcano'});break;
+  case'parpadeo':claseExplota(C,h.x,h.z,v.r,m,{},'arcano');h.inv=Math.max(h.inv,.55);cuevaMueve(C,h,Math.sin(dir)*v.dist,Math.cos(dir)*v.dist);emit(C,'sombra',{x:h.x,z:h.z,k:'arcano'});break;
   case'cadena':{let a=h,l=[],n=v.n;while(n--){const b=cercanos(C,a===h?{x:p.x,z:p.z}:a,a===h?4:5).find(e=>!l.includes(e)&&(a!==h||near(e,h)<R+1))||(a===h?cercanos(C,h,R)[0]:null);if(!b||l.includes(b))break;l.push(b);emit(C,'rayo',{x:a.x,z:a.z,x2:b.x,z2:b.z});a={x:b.x,z:b.z};cuevaPega(C,b,m,{emp:1,pesado:1})}break}
   case'ventisca':A(k,{r:v.r,cada:.5,dur:v.dur,mult:m,o:{frost:1,emp:0}});break;
   case'meteoro':A(k,{r:v.r,T:1,mult:m,o:{burn:v.burn,emp:8,stun:.5}});break;
@@ -176,5 +176,5 @@ function clasePaso(C,dt){const h=C.h,F=h.f,M=F.M;
 function claseBlanco(C,m){const h=C.h;let b=h.oculto>0?h.visto||h:h,d=h.oculto>0?1e9:near(m,h);for(const s of C.siervos)if(!s.vuela&&s.hp>0){const q=near(m,s)*(s.k==='senuelo'?.25:.8);if(q<d&&q<9){d=q;b=s}}return b}
 // Multiplicadores de daño de la clase
 function claseFuerza(C,m,o){const h=C.h,F=h.f,M=F.M;let x=1;if(m.hp<m.max*.35)x+=M.ejec;if(BICHO[m.k].big)x+=M.gig;
- if(!o.fijo){if(F.cl==='asesina'&&!o.zona&&(o.espalda||Math.abs(giro(m.dir,Math.atan2(h.x-m.x,h.z-m.z)))>1.9))x*=1.35;if(h.oculto>0){x*=1+h.bono;h.oculto=0}}return x}
+ if(!o.fijo){if(F.cl==='asesina'&&!o.zona&&(o.espalda||Math.abs(giro(m.dir,Math.atan2(h.x-m.x,h.z-m.z)))>1.9))x*=1.45;if(h.oculto>0){x*=1+h.bono;h.oculto=0}}return x}
 const ELQ={fuego:{burn:.5},veneno:{burn:.65},hielo:{frost:1},rayo:{}};

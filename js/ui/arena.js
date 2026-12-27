@@ -37,7 +37,7 @@ function draw3(now,raw,dt){const d=dt/1000;shake*=.85;if(shake<.5)shake=0;
  if(gap>0&&gap<200)avg+=(gap-avg)*.02;if(avg>30&&dpi>.5){dpi=dpi>.75?.75:.5;D3.lower();avg=18;size()}}
 function frame(now){gap=now-last;const raw=Math.max(0,Math.min(50,now-last||16));last=now;const dt=raw*spd();
  for(const t of[...tw]){t.e+=dt;const k=Math.min(1,t.e/t.ms),s=k*k*(3-2*k);for(const p in t.to)t.o[p]=t.from[p]+(t.to[p]-t.from[p])*s;if(k===1){tw.splice(tw.indexOf(t),1);t.res()}}
- if(clMenu||!CU){const c=$('hero');if(clMenu&&c&&c.width&&RET){const r=c.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){if(spin&&!calm)yaw+=raw/2600;RET.retrato(c,hero(S),yaw,now)}}requestAnimationFrame(frame);return}
+ if(clMenu||!CU){const c=$('hero');if(clMenu&&c&&c.width&&RET){const r=c.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){if(spin&&!calm)yaw+=raw/2600;RET.retrato(c,alHeroe(),yaw,now)}}requestAnimationFrame(frame);return}
  if(CU&&CV3){cuevaCuadro(now,raw);requestAnimationFrame(frame);return}
  if(on3()){draw3(now,raw,dt);requestAnimationFrame(frame);return}
  const key=curReg()+'|'+cv.width+'|'+cv.height;if(!busy&&key!==bgKey||!bg||bg.width!==cv.width){backdrop();bgKey=key}

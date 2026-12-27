@@ -8,7 +8,7 @@ Pedido: solo mundo abierto, para un jugador, dejando abierta la opción de vario
 3. [x] **Mundo procedural.** Hecho. Cada entrada al juego estrena semilla; volver de la cueva conserva el mundo. Mapa con M, 13 tótems de viaje (se encienden al acercarse), nivel mínimo y máximo por lugar (`praNivel`). Ya se dibuja y simula por zonas cercanas. Pedido original: Unas 260x260 baldosas (20 veces la superficie actual). Tamaño por mapa (hoy `CN` es una constante compartida con la cueva). Aldea fija en el centro y el resto por semilla. Biomas: pradera, bosque, pantano, nieve, desierto, volcán. Viaje rápido. Prueba: 200 semillas donde se llega a todo.
 4. [ ] **Rendimiento.** Dibujar y simular por zonas cercanas: hecho en la etapa 3. Falta medirlo en una placa de video real y lo siguiente: Cada persona ronda las 30 llamadas de dibujo y 50 mil triángulos: hacer una versión liviana para lo lejano.
 5. [x] **Criaturas.** Hechas: 44 (39 repartidas en los biomas, 3 de cueva o cría y 2 jefes), 16 formas de atacar (`ATAQ`), un recurso común y uno raro por zona (`REC`, en `S.rec`) y bestiario (`S.bes`). Hechos también los 7 jefes en cadena, 6 subjefes y 12 poderes de élite (ver Historia).
-6. [ ] **Alas y libro de recetas.** Ver abajo.
+6. [x] **Alas y libro de recetas.** Hecha: `js/alas.js`, pestaña Alas en Equipo y Alma, la tejedora, en la aldea. Falta la opinión del usuario sobre lo que cuestan. El arquero gana pocas veces al Rey (7 de 36 simuladas, como la asesina): mirar si se ajusta.
 7. [ ] **Mazmorras.** Cuevas de forma orgánica (no salas cuadradas), 25 a 30 zonas, 4 temas, varios jefes.
 8. [ ] **Quitar la arena.** El juego abre en el mundo. Sacar turnos, pisos, expediciones, retos y modo 2D. Lo que siga sirviendo pasa a menús dentro del mundo.
 
@@ -47,7 +47,7 @@ Las alas no caen hechas. Cada una se fabrica con un objeto único de un jefe má
 - **Receta:** 1 esencia de jefe + unos 20 recursos comunes de la zona + 5 raros + monedas. Los jefes sueltan la esencia siempre la primera vez y después con una probabilidad que sube en cada intento fallido.
 - Se fabrica en la aldea. Las alas valen para cualquier clase y no se pierden.
 - Los recursos van en una bolsa aparte que no ocupa inventario.
-- Reparto propuesto (se ajusta al hacer las zonas y los jefes):
+- Reparto (costos en `RECETA`; demonio pide la esencia del Rey Hueco):
 
 | Zona | Alas |
 | --- | --- |
