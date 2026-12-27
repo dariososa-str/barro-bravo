@@ -1,7 +1,9 @@
 // El luchador con clase en 3D: figura, animación, proyectiles, zonas, aliados, iconos de objetos y retratos.
 // makeClases3D(kit, figura, scene, fx) devuelve { crea, cuadro, limpia }. makeRetratos3D(kit, figura) dibuja iconos y retratos.
 const palDe = g => { const p = {}; for (const s of ['cabeza', 'torso', 'manos', 'pies']) { const t = g[s], c = t && CONJ[t.k.slice(2)]; if (c) p[s] = c[2]; } return p; };
-const figuraDe = (F3, cl, g, op = {}) => F3.heroe(cl, { pal: palDe(g), arma: g.arma && g.arma.k, alas: g.alas && g.alas.k, ...op });
+// Formas de cada pieza puesta: lo que falta no se dibuja
+const conjDe = g => { const p = {}; for (const s of ['cabeza', 'torso', 'manos', 'pies']) if (g[s] && KCL[g[s].k]) p[s] = g[s].k.slice(2); return p; };
+const figuraDe = (F3, cl, g, op = {}) => F3.heroe(cl, { pal: palDe(g), conj: conjDe(g), arma: g.arma && g.arma.k, alas: g.alas && g.alas.k, ...op });
 function soltar(g) { g.traverse(o => { if (o.isMesh && o.geometry) o.geometry.dispose(); }); }
 function makeClases3D(K, F3, scene, fx) {
   const { T, C, geo, G } = K, PI = Math.PI, mios = new Map(), areas = new Map(), sier = new Map(); let fig = null, esc = null, dn = 0, ult = 0, humo = 0;
