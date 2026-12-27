@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+### Quitado
+- La arena por turnos y todo lo que dependía de ella: pisos, clanes, talentos, reliquias, brebajes, expediciones, retos, ascenso y modo 2D. Las partidas con clase cargan igual.
+
+### Cambiado
+- Misiones y logros nuevos, hechos para el mundo abierto. Los tótems vuelven a estar en el Campamento, Aventura.
+- "Vender solo" funciona con lo que juntas en el mundo y en la cueva.
+
 ### Nuevo
 - **La Pradera Vieja:** mundo abierto para recorrer a pie, con aldea, seis personajes, seis encargos (uno se repite con otra presa), siete campamentos, día y noche.
 - Secretos que el mundo recuerda: 12 muñecos de barro, 7 cofres, tres piedras que despertar y un cementerio sellado.

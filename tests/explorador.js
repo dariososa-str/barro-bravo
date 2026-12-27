@@ -18,7 +18,7 @@ module.exports=(G,rnd=Math.random)=>{
    if(d<1.6)I.golpe=true;if(d>1){const p=hacia(C,v)||{x:v.x-h.x,z:v.z-h.z};I.x=p.x;I.z=p.z}return I}
   if(!C.campo&&M.t&&--M.n>0&&!M.t.used&&!M.t.rota&&!M.t.done&&(M.t.k!=='llave'||M.t.shut)&&G.near(M.t,h)>1&&!C.exit){const p=hacia(C,M.t);if(p){I.x=p.x;I.z=p.z;return I}}
   const D0=ruta(C,h.x,h.z,false,-1,C.campo?45:1e9),puedo=t=>D0[cel(t.z)*CN+cel(t.x)],obj=C.exit?[C.exit]:[...C.drops.filter(d=>d.k!=='carne'||h.hp<h.max),...C.props.filter(p=>!p.used&&!p.rota&&p.k!=='vasija'&&(p.k!=='fuente'||h.hp<h.max*.85||h.caldo<2)),...C.R.filter(r=>!r.done&&(r.k!=='jefe'||C.key)),...C.doors.filter(d=>d.k==='llave'&&d.shut&&C.key)].filter(t=>puedo(t)>=0).sort((a,b)=>(a.k==='jefe')-(b.k==='jefe')||puedo(a)-puedo(b));
-  let t=obj[0];M.t=t;M.n=10;if(!t){const d=C.doors.find(d=>d.k==='llave'&&d.shut);if(C.key&&d)t={x:d.x,z:d.z}}
+  let t=obj[0];M.t=t;M.n=10;if(!t&&C.key){const d=C.doors.find(d=>d.k==='llave'&&d.shut);if(d){d.shut=false;const D=ruta(C,d.x,d.z);d.shut=true;const c=cel(h.z)*CN+cel(h.x);let b=c;for(const n of[c+1,c-1,c+CN,c-CN])if(D[n]>=0&&D[n]<D[b])b=n;I.x=(b%CN+.5)*CQ-h.x;I.z=(Math.floor(b/CN)+.5)*CQ-h.z;return I}}
   if(t){let p=hacia(C,t);if(!p){const r=C.R.find(r=>r.k==='jefe'),D=ruta(C,t.x,t.z,true),c=cel(h.z)*CN+cel(h.x);let b=c;for(const n of[c+1,c-1,c+CN,c-CN])if(D[n]>=0&&D[n]<D[b])b=n;p={x:(b%CN+.5)*CQ-h.x,z:(Math.floor(b/CN)+.5)*CQ-h.z}}I.x=p.x;I.z=p.z}
   return I}
  function juega(C,tino=.6,max=1500){const M={};let bad=0;while(!C.over&&C.t<max){if(C.pick){G.cuevaDon(C,C.pick[0]);continue}G.cuevaPaso(C,piensa(C,M,tino),1/30);C.ev.length=0;if(!Number.isFinite(C.h.x+C.h.hp)||!G.cuevaLibre(C,C.h.x,C.h.z,.2))bad++}return{over:C.over,t:C.t,hp:C.h.hp/C.h.max,bad}}

@@ -13,15 +13,17 @@ JavaScript sin compilar: scripts clásicos con `'use strict'` que comparten ámb
 - `js/historia.js`: la cadena `JEFES` (guarida `l` de `LUGAR`, nivel, llave, esencia, textos), `S.his`, `hisVence`, `hisVuelta`. Las guaridas llevan `cap` y su puerta `guarida` abre con `S.his.k>=cap`. Al agregar lugares, subir `PLUG`.
 - `js/alas.js`: `RECETA` de cada ala, `alaFalta`, `alaFabrica`, `alaPone`. `S.ala` = las que ya tienes; la puesta va en `S.gear.alas` y nunca pasa por la mochila. Se teje solo en la aldea (`alaCerca`). El libro es `V.alas` en `js/ui/clases.js`.
 - `js/mazmorra3d.js`: suelo, paredes, adornos, luces y puertas de cada tema (`VISTA`), por zonas de 16 baldosas; si agregas piezas, revisa `uso` contra `TOPE`.
-- `js/cueva3d.js`: escena, cámara y partículas; `pose` pasa el estado del monstruo a `bichos3d.js`. `js/pradera3d.js`: terreno por zonas de 13 baldosas (`arma`, `ventana`), árboles y suelo por bioma, gente, fauna, clima, día y noche; `dib` pasa piezas viejas al estilo de dibujo. Ambos usan el `kit` de piezas de `js/arena3d.js` (`buildFighter`, `poseFighter`, `mat`, `G`...).
+- `js/cueva3d.js`: escena, cámara y partículas; `pose` pasa el estado del monstruo a `bichos3d.js`. `js/pradera3d.js`: terreno por zonas de 13 baldosas (`arma`, `ventana`), árboles y suelo por bioma, gente, fauna, clima, día y noche; `dib` pasa piezas viejas al estilo de dibujo. Ambos usan el `kit` de piezas de `js/taller3d.js` (`mat`, `sp`, `rod`, `G`...), que también arma las mascotas (`P3`).
 - `js/figura3d.js`: estilo nuevo (personas, armas, alas, criaturas). `Pieza` junta formas en una malla por hueso; `anima` es la pose dentro del juego, `EXTRA` las armas nuevas, `FORMA` lo que agrega cada pieza de cada conjunto (se mira con `/tests/galeria.html?v=conjuntos:asesina` o `:asesina:atras`).
-- `js/clases.js`: reglas de clase. Tablas `CLASE`, `HECH` (hechizos), `PASIVA`, `ARMAC`, `CONJ`, `ALA`. `claseNueva`, `heroeClase`, `claseGolpe`, `claseHabil`, `clasePaso`. Lo propio vive en `C.mios` (tiros), `C.areas` y `C.siervos`. Si `S.cl` es null, todo funciona como antes: así siguen las pruebas de la arena hasta la etapa 8.
+- `js/clases.js`: reglas de clase. Tablas `CLASE`, `HECH` (hechizos), `PASIVA`, `ARMAC`, `CONJ`, `ALA`. `claseNueva`, `heroeClase`, `claseGolpe`, `claseHabil`, `clasePaso`. Lo propio vive en `C.mios` (tiros), `C.areas` y `C.siervos`. `S.cl` solo es null antes de elegir personaje.
 - `js/clases3d.js`: el luchador, efectos de hechizos, iconos de objetos y retratos.
-- `js/ui/clases.js`: elegir clase, campamento (paneles sobre el juego, tecla C), sonidos de hechizos y **arranque**. La arena ya no se ve.
+- `js/ui/clases.js`: elegir clase, campamento (paneles sobre el juego, tecla C), sonidos de hechizos y **arranque**.
 - `js/ui/calidad.js`: niveles de calidad (`CALQ`), ajuste automático (`calCuadro`) y prueba de rendimiento. `CV3.calidad(nivel)` reparte los valores a `pradera3d.js` y `clases3d.js`. `S.cal`: 0 automática.
 - `js/ui/cueva.js`: controles, marcador, `CUEV` (reacción a sucesos), `cuevaCuadro`. `js/ui/pradera.js`: charlas, tienda, mapa.
-- `js/persistencia.js`: `clean()` es la lista blanca del guardado: todo campo nuevo va ahí, en `newState` y en `KEEP`.
-- Arena por turnos: `combate.js`, `expedicion.js`, `ui/arena.js`, `ui/pelea.js`. `hero`, `enemy` y `fighter` viven en `combate.js` y la acción los usa.
+- `js/persistencia.js`: `clean()` es la lista blanca del guardado: todo campo nuevo va ahí y en `newState`. Las pruebas comprueban que carga una partida de cuando había arena.
+- `js/combate.js`: `fighter` (números del luchador; lo llama `heroeClase`), `mit` (defensa), `petF` y `REFN`, la vida, el ataque y la defensa de referencia por nivel: ahí se ajusta la dificultad general.
+- `js/progresion.js`: `newState`, niveles, equipo recomendado, `MIS` (misiones) y `ACH` (logros). Las cuentas van en `S.st` con `track`, desde `CUEV`.
+- `js/ui/paneles.js`: pestañas (`TABS`, `GRP`, `V`) y tarjeta de objeto. `js/ui/ventanas.js`: `box`, `ask`, `toast`, subir de nivel. `js/ui/inicio.js`: acciones de los botones (`DATA` por `data-*`, `IDS` por id). `js/ui/cuadro.js`: lienzo y `frame`.
 
 ## Comandos
 `node --test tests/*.test.js 2>&1 | grep -E "^# (pass|fail)|^not ok"` y `npm start` (puerto 8124). `tests/explorador.js` es el bot.

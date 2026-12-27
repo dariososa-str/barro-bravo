@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),A=require('node:assert/strict'),{cargar,rng}=require('./cargar');
 const G=cargar(),X=require('./explorador')(G,rng(7)),{PN,CQ}=G;
-const nueva=(seed=1,f)=>{G.setRnd(rng(seed));const S=G.newState();if(f)f(S);return[S,G.praderaNueva(S)]};
+const nueva=(seed=1,f)=>{G.setRnd(rng(seed));const S=G.claseNueva('guerrero');if(f)f(S);return[S,G.praderaNueva(S)]};
 // Un héroe de clase con equipo de su nivel, como llega un jugador de verdad
 const equipa=(S,lv,cl)=>{Object.assign(S,G.claseNueva(cl),{pra:S.pra});while(S.lvl<lv)G.gainXp(S,G.need(S.lvl));S.pend=0;for(const q of['arma','cabeza','torso','manos','pies'])S.gear[q]=G.mkItem(Math.max(1,lv-1),1,q,cl)};
 const pasa=(S,C,t,I={})=>{for(let i=0;i<t*30;i++)G.praderaPaso(S,C,typeof I==='function'?I():I,1/30)};

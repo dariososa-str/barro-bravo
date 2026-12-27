@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),A=require('node:assert/strict'),{cargar,rng}=require('./cargar');
 const G=cargar(),X=require('./explorador')(G,rng(99));
-const nueva=(seed,d=1,f)=>{G.setRnd(rng(seed));const S=G.newState();S.cue=50;if(f)f(S);return[S,G.cuevaNueva(S,d)]};
+const nueva=(seed,d=1,f)=>{G.setRnd(rng(seed));const S=G.claseNueva('guerrero');S.cue=50;if(f)f(S);return[S,G.cuevaNueva(S,d)]};
 const quieto=(C,t,I={})=>{for(let i=0;i<t*60;i++)G.cuevaPaso(C,I,1/60)};
 
 test('cueva: 200 mazmorras conectadas, de 25 a 30 zonas, y nadie nace en la roca',()=>{
@@ -32,11 +32,8 @@ test('cueva: el escarabajo frena de frente, pero no de espaldas',()=>{
  m.dir=a;const f=G.cuevaPega(C,m,1);m.dir=a+Math.PI;const b=G.cuevaPega(C,m,1);A.ok(b>f*2.5,`${f} contra ${b}`)});
 test('cueva: la puerta del jefe solo abre con la llave',()=>{
  const[,C]=nueva(8),d=C.doors.find(d=>d.k==='llave');C.h.x=d.x+(d.hor?-2:0);C.h.z=d.z+(d.hor?0:-2);G.cuevaPaso(C,{},1/60);A.ok(d.shut);C.key=true;G.cuevaPaso(C,{},1/60);A.ok(!d.shut)});
-test('cueva: cada habilidad activa funciona sin romper números',()=>{
- for(const k of Object.keys(G.SK).filter(k=>G.SK[k].cd)){const[,C]=nueva(5,1,S=>{S.sk={[k]:3};S.eq=[k];S.pet='gallo';S.pets.gallo={l:3,r:0,sp:null,c:0}});C.h.hp=Math.round(C.h.max/2);const m=G.cuevaMon(C,'golem',C.h.x+2.5,C.h.z,0,false);m.st='va';const v=C.h.hp,w=m.hp;
-  A.ok(G.cuevaHabil(C,k),k);A.equal(G.cuevaHabil(C,k),false);A.ok(m.hp<w||C.h.hp>v||C.h.sh>0||C.h.buff>0||C.h.red>0,`${k} no hace nada`);A.ok(Number.isFinite(C.h.hp+m.hp))}G.setRnd()});
 test('cueva: premios, profundidad y guardado',()=>{
- const S=G.newState();A.equal(G.cueMax(S),1);const C=G.cuevaNueva(S,9);A.equal(C.d,1);C.loot.gold=100;C.loot.items=[1,2,3].map(()=>G.mkItem(1,1));const g=S.gold;
+ const S=G.claseNueva('guerrero');A.equal(G.cueMax(S),1);const C=G.cuevaNueva(S,9);A.equal(C.d,1);C.loot.gold=100;C.loot.items=[1,2,3].map(()=>G.mkItem(1,1));const g=S.gold;
  const o=G.cuevaCierra(S,C,'caida');A.equal(o.items.length,2);A.equal(S.gold,g+60);A.equal(S.cue,0);
  const D=G.cuevaNueva(S,1);G.cuevaCierra(S,D,'fin');A.equal(S.cue,1);A.equal(G.cueMax(S),2);
  A.equal(G.clean(JSON.parse(JSON.stringify(S))).cue,1);const old=JSON.parse(JSON.stringify(S));delete old.cue;A.equal(G.clean(old).cue,0)});

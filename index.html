@@ -9,24 +9,8 @@
 <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
-<header><div class="wrap"><h1>Barro Bravo</h1><span id="lv"></span><span id="gold"></span><span id="bones"></span><span id="ash"></span><button id="music" aria-pressed="true">Música</button><button id="mute" aria-pressed="false">Silenciar</button></div></header>
-<section id="arena" aria-label="Arena de combate">
-<canvas id="gl" aria-hidden="true"></canvas><canvas id="cv" role="img" aria-label="Dos luchadores neandertales frente a frente"></canvas>
-<div class="hud wrap">
-<div><div class="n big" id="n0"></div><div class="bar"><i class="g" id="g0"></i><i id="h0"></i><i class="s" id="s0"></i></div><div class="rb"><i id="r0"></i></div><div id="air" role="img"></div><small id="t0"></small><div class="chips" id="c0"></div></div>
-<div id="floor" class="big"></div>
-<div class="r"><div class="n big" id="n1"></div><div class="bar"><i class="g" id="g1"></i><i id="h1"></i><i class="s" id="s1"></i></div><div class="rb"><i id="r1"></i></div><small id="t1"></small><div class="chips" id="c1"></div></div>
-</div>
-<div id="tele" role="status" hidden></div><div id="resp" role="group" aria-label="Responder al ataque" hidden></div><div id="prize" role="status" hidden></div>
-<div id="combo" class="big" hidden></div><div id="vs" class="big" hidden></div>
-</section>
-<section id="ctl"><div class="wrap">
-<div class="row"><button id="go" class="hot">Pelear</button><button id="pradera" class="prin">Explorar la Pradera</button><button id="cueva" class="cuin">Entrar a la cueva</button><button id="rage" disabled><span>Furia 0%</span></button><button id="tact">Respondo yo</button><button id="auto">Habilidades automáticas</button><button id="chain">Encadenar peleas</button><button id="speed">Velocidad x1</button><button id="pause" disabled>Pausa</button><button id="skip" disabled>Saltar</button><button id="spy">Espiar rival</button><button id="prev" aria-label="Piso anterior">Piso −</button><button id="next" aria-label="Piso siguiente">Piso +</button><button id="stay" aria-pressed="false">Repetir piso</button></div>
-<div class="row" id="acts"></div>
-<div id="log" aria-live="polite"></div>
-<div id="info"></div>
-</div></section>
-<main class="wrap"><div class="row mtop"><h2 class="mr">Campamento</h2><button class="hot" id="menucierra">Volver al juego</button></div><nav id="grp" aria-label="Secciones"></nav><nav role="tablist" id="tabs"></nav><section id="view"></section></main>
+<section id="escena" aria-label="Mundo"><canvas id="gl" aria-hidden="true"></canvas><canvas id="cv" role="img" aria-label="Tu personaje en el mundo"></canvas></section>
+<main class="wrap"><div class="row mtop"><h1 class="mr">Campamento</h1><span id="lv"></span><span id="gold"></span><span id="bones"></span><button id="music" aria-pressed="true">Música</button><button id="mute" aria-pressed="false">Silenciar</button><button class="hot" id="menucierra">Volver al juego</button></div><nav id="grp" aria-label="Secciones"></nav><nav role="tablist" id="tabs"></nav><section id="view"></section></main>
 <section id="cue" aria-label="Cueva Honda" hidden>
 <div id="cuflash"></div>
 <div class="cul"><b id="cunom" class="big"></b><div class="bar"><i id="cuhp"></i><i class="s" id="cush"></i></div><div class="row"><div id="cuair" role="img" aria-label="Aliento"></div><small id="cuvida"></small></div><div id="cubol"></div><div id="cudon"></div></div>
@@ -38,14 +22,11 @@
 <div id="modal" role="dialog" aria-modal="true" hidden><div id="mbox"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/datos.js"></script>
-<script src="js/efectos.js"></script>
-<script src="js/mundo.js"></script>
 <script src="js/objetos.js"></script>
 <script src="js/clases.js"></script>
 <script src="js/combate.js"></script>
 <script src="js/economia.js"></script>
 <script src="js/progresion.js"></script>
-<script src="js/expedicion.js"></script>
 <script src="js/cueva.js"></script>
 <script src="js/criaturas.js"></script>
 <script src="js/jefes.js"></script>
@@ -55,7 +36,7 @@
 <script src="js/pradera.js"></script>
 <script src="js/persistencia.js"></script>
 <script src="js/musica.js"></script>
-<script src="js/arena3d.js"></script>
+<script src="js/taller3d.js"></script>
 <script src="js/pradera3d.js"></script>
 <script src="js/figura3d.js"></script>
 <script src="js/bichos3d.js"></script>
@@ -64,9 +45,7 @@
 <script src="js/cueva3d.js"></script>
 <script src="js/ui/base.js"></script>
 <script src="js/ui/sonido.js"></script>
-<script src="js/ui/dibujo2d.js"></script>
-<script src="js/ui/arena.js"></script>
-<script src="js/ui/pelea.js"></script>
+<script src="js/ui/cuadro.js"></script>
 <script src="js/ui/ventanas.js"></script>
 <script src="js/ui/paneles.js"></script>
 <script src="js/ui/cueva.js"></script>

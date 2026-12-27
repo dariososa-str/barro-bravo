@@ -45,7 +45,7 @@ const ENCARGO={
  caza:{de:'bruno',n:'Encargo de caza',g:6,rep:1,p:{o:4,x:3}}};
 // Presas del cazador, de la más cercana a la más lejana. Avanza con cada encargo entregado y vuelve a empezar
 const PRESA=[['jabali','jabalíes'],['avispa','avispones'],['topo','topos'],['cabra','cabras'],['arana','arañas'],['zorro','zorros'],['duende','duendes'],['rana','ranas'],['ahogado','ahogados'],['lobo','lobos'],['pinguino','pingüinos'],['escorpion','alacranes'],['esqueleto','guardias de hueso'],['salamandra','salamandras'],['cangrejo','cangrejos'],['caballero','caballeros de ceniza']];
-const PIEDRA=['orilla','ruinas','bosque'],FIGURA=12,VIAJES=12; // dónde está cada piedra; muñecos; refugios para viajar
+const PIEDRA=['orilla','ruinas','bosque'],FIGURA=12; // dónde está cada piedra; muñecos
 const CHOZA=[[24,40],[33,40],[22,44],[35,46],[26,50],[31,51]].map(([x,y])=>[x+PVX,y+PVY]);
 
 // s semilla, q encargos, n cuentas, t piedras, f muñecos. De este mundo: m lugares vistos, u cofres abiertos, w tótems despiertos, v zonas exploradas
@@ -188,7 +188,7 @@ function praderaPaso(S,C,I,dt){
   if(p.k==='figura'&&d<1.1){p.rota=true;S.pra.f[p.id]=1;const n=praCuenta(S.pra.f),o={x:p.x,z:p.z,n,g:coins(S,winGold(C.f)*2)};if(n===4){S.bones+=2;o.p='2 huesos de jefe'}if(n===8){S.eggs++;o.p='1 huevo'}if(n===12){S.bones+=5;o.p='5 huesos de jefe';cuevaDrop(C,p.x,p.z,'objeto',botin(C,3))}emit(C,'figura',o)}
   if(p.k==='baya'){if(!p.hay&&C.t>p.vuelve)p.hay=true;if(p.hay&&d<1.3&&h.hp<h.max*.95){p.hay=false;p.vuelve=C.t+75;cuevaCura(C,h.max*.18);emit(C,'baya',{x:p.x,z:p.z})}}}}
 // Pasa el morral a la partida. En el mundo abierto no se pierde nada al caer.
-function praderaCobra(S,C){const L=C.loot;if(!L.gold&&!L.xp&&!L.items.length)return null;const o={gold:coins(S,L.gold*goldM(S)),items:[],sold:0},x=gainXp(S,L.xp);o.xp=x.n;o.ups=x.ups;L.items.forEach(t=>{if(S.bag.length<S.cap){S.bag.push(t);o.items.push(t)}else{S.gold=safe(S.gold+isell(t));o.sold++}});C.loot={gold:0,xp:0,bones:0,items:[]};if(o.gold)track(S,'coin',o.gold);noteLeg(S);return o}
+function praderaCobra(S,C){const L=C.loot;if(!L.gold&&!L.xp&&!L.items.length)return null;const o={gold:coins(S,L.gold*goldM(S)),items:[],sold:0},x=gainXp(S,L.xp);o.xp=x.n;o.ups=x.ups;guarda(S,L.items,o);C.loot={gold:0,xp:0,bones:0,items:[]};if(o.gold)track(S,'coin',o.gold);noteLeg(S);return o}
 function praderaRevive(S,C){const h=C.h;C.over=null;C.R.forEach(r=>{if(r.live)praCalma(C,r)});const p=C.props.filter(p=>p.k==='totem'&&p.vivo).sort((a,b)=>near(h,a)-near(h,b))[0];Object.assign(h,{x:p.x,z:p.z+2.4,hp:h.max,sh:0,st:'libre',t:0,inv:2,vx:0,vz:0,air:h.airM,caldo:C.caldos,saved:false,chain:0,dir:0});if(h.pet){h.pet.x=h.x-1;h.pet.z=h.z}C.room=p.room;return C.R[p.room].n}
 // Viaje rápido a un tótem despierto
 function praderaViaja(S,C,i){const h=C.h,p=C.props.find(p=>p.k==='totem'&&p.room===i);if(!p||!S.pra.w[i]||C.pelea||C.over||h.st!=='libre')return false;Object.assign(h,{x:p.x,z:p.z+2.4,vx:0,vz:0,dir:0});if(h.pet){h.pet.x=h.x-1;h.pet.z=h.z}for(const s of C.siervos){s.x=h.x;s.z=h.z}C.shots=[];C.mios=[];C.areas=[];C.room=i;return true}

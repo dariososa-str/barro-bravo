@@ -71,22 +71,22 @@ const CONJ={
 const ALA={angel:['Guardián del alba',{hp:.1,regen:.006}],cuervo:['Cuervo de medianoche',{crit:.06,vel:.05}],fenix:['Fénix',{atk:.08,save:.35}],serafin:['Serafín dorado',{hp:.08,def:.12,cdr:.06}],dragon:['Dragón carmesí',{atk:.1,gig:.12}],murcielago:['Vampiro',{leech:.04,vel:.05}],demonio:['Señor del abismo',{atk:.12,critd:.2}],escarcha:['Dragón de escarcha',{red:.06,def:.1}],mariposa:['Monarca',{vel:.08,gold:.15}],luna:['Polilla lunar',{cdr:.1,regen:.004}],hada:['Hada del bosque',{vel:.08,air:.3}],cristal:['Prisma eterno',{area:.12,cdr:.06}],hueso:['Osario',{sierv:.25,thorn:.25}],engranaje:['Autómata',{vatk:.1,def:.08}],hoja:['Corazón del bosque',{hp:.08,kheal:.02}],espadas:['Mil espadas',{critd:.35,ejec:.15}]};
 const SLOTC={arma:'Arma',cabeza:'Cabeza',torso:'Torso',manos:'Manos',pies:'Pies',alas:'Alas'};
 const KCL={},SETC={};KINDS.alas={};
-// El id lleva la clase delante para no chocar con las armas de siempre
+// El id lleva la clase delante: hay nombres que se repiten entre clases
 for(const cl in ARMAC)ARMAC[cl]=Object.fromEntries(Object.entries(ARMAC[cl]).map(([k,x])=>[cl+'_'+k,x]));
 for(const cl in ARMAC)for(const k in ARMAC[cl]){KINDS.arma[k]=ARMAC[cl][k];KCL[k]=cl}
 for(const k in CONJ){const[cl,de,,a,b]=CONJ[k],id='c_'+k,p={};['cabeza','torso','manos','pies'].forEach((s,i)=>{KINDS[s][id]=[`${PIEZA[cl][i]} ${de}`,[.9,1.5,.7,.8][i]*(cl==='guerrero'?1.15:cl==='mago'?.9:1)];p[s]=id});KCL[id]=cl;SETC[id]=[`Conjunto ${de}`,p,a,b]}
 for(const k in ALA)KINDS.alas[k]=['Alas: '+ALA[k][0],.8];
 // Legendario de clase: potencia un hechizo
-const PDAN=1.45,PCD=.75;for(const k in HECH)LEG['h_'+k]={n:HECH[k].n,s:'clase',h:k,m:{},d:`${HECH[k].n}: ${X100(PDAN-1)} más de fuerza y se recarga ${X100(1-PCD)} antes.`};
-const SETSD=cl=>cl?Object.fromEntries(Object.entries(SETC).filter(([k])=>KCL[k]===cl)):SETS;
+const PDAN=1.45,PCD=.75;for(const k in HECH)LEG['h_'+k]={n:HECH[k].n,h:k,d:`${HECH[k].n}: ${X100(PDAN-1)} más de fuerza y se recarga ${X100(1-PCD)} antes.`};
+const SETSD=cl=>Object.fromEntries(Object.entries(SETC).filter(([k])=>KCL[k]===cl));
 // ---------- Personaje ----------
-function claseNueva(cl,nombre){const S=newState();S.cl=cl;S.name=String(nombre||CLASE[cl].n).slice(0,16);S.sk={};S.eq=[];S.hz={};S.pas={};Object.assign(S,CLASE[cl].st);
- const it=(s,k)=>({...mkItem(1,0,s,cl),k});S.gear={arma:it('arma',Object.keys(ARMAC[cl])[0]),torso:it('torso',Object.keys(SETSD(cl))[0])};S.seen=[];claseAprende(S);return S}
+function claseNueva(cl,nombre){const S=newState();S.cl=cl;S.name=String(nombre||CLASE[cl].n).slice(0,16);Object.assign(S,CLASE[cl].st);
+ const it=(s,k)=>({...mkItem(1,0,s,cl),k});S.gear={arma:it('arma',Object.keys(ARMAC[cl])[0]),torso:it('torso',Object.keys(SETSD(cl))[0])};claseAprende(S);return S}
 function claseAprende(S){const n=[];hechDe(S.cl).forEach((k,i)=>{if(S.lvl>=HNIV[i]&&!S.hz[k]){S.hz[k]=1;n.push(k)}});return n}
-function heroeClase(S){if(S.gear.alas)S.gear.alas.l=S.lvl;const c=CLASE[S.cl],mods=Object.entries(S.pas).map(([k,n])=>({bon:escala(PASIVA[k][1],n)}));
- const f=fighter({name:S.name,lvl:S.lvl,str:S.str,agi:S.agi,vit:S.vit,spd:S.spd,sk:{},eq:hechDe(S.cl).filter(k=>S.hz[k]),gear:S.gear,mods,mul:1,hpMul:c.hp*(1+tot(S,'vida')),atkMul:c.atk*(1+tot(S,'fuerza')),rageM:1,pet:S.pet&&S.pets[S.pet]?{k:S.pet,...S.pets[S.pet]}:null,title:'',ai:false,ia:'equilibrado',ing:1,tino:.55});
- const M=f.M={};for(const k in MTXT)M[k]=f.bon[k]||0;f.cl=S.cl;f.hz=S.hz;f.red+=M.red;f.save=Math.max(f.save,M.save);f.thorn+=M.thorn;f.crit=Math.min(.75,f.crit+S.agi*.0015);
- f.pot={};for(const s in S.gear){const t=S.gear[s],p=t&&t.p&&LEG[t.p];if(p&&p.h)f.pot[p.h]=1}return f}
+function heroeClase(S){if(S.gear.alas)S.gear.alas.l=S.lvl;const c=CLASE[S.cl],mods=Object.entries(S.pas).map(([k,n])=>escala(PASIVA[k][1],n));
+ const f=fighter({name:S.name,lvl:S.lvl,str:S.str,agi:S.agi,vit:S.vit,spd:S.spd,eq:hechDe(S.cl).filter(k=>S.hz[k]),gear:S.gear,mods,hpMul:c.hp*(1+tot(S,'vida')),atkMul:c.atk*(1+tot(S,'fuerza')),rageM:1+tot(S,'furia'),pet:S.pet&&S.pets[S.pet]?{k:S.pet,...S.pets[S.pet]}:null});
+ const M=f.M={};for(const k in MTXT)M[k]=f.bon[k]||0;f.cl=S.cl;f.hz=S.hz;f.red=M.red;f.save=M.save;f.thorn=M.thorn;f.crit=Math.min(.75,f.crit+S.agi*.0015);
+ f.pot={};for(const s in S.gear){const t=S.gear[s];if(t&&t.p)f.pot[LEG[t.p].h]=1}return f}
 function claseElige(S){const h=Object.keys(S.hz).filter(k=>S.hz[k]<HMAX).sort(()=>rnd()-.5),p=Object.keys(PASIVA).filter(k=>(S.pas[k]||0)<PAMAX).sort(()=>rnd()-.5),o=[];
  if(h[0]){const k=h[0],r=S.hz[k]+1;o.push({hz:k,n:HECH[k].n,h:`Hechizo a rango ${r}`,d:HECH[k].d(HECH[k].v(r))})}
  for(const k of p.slice(0,3-o.length)){const r=(S.pas[k]||0)+1;o.push({pa:k,n:PASIVA[k][0],h:r>1?`Pasiva a rango ${r}`:'Pasiva nueva',d:modTxt(escala(PASIVA[k][1],r))+(r>1?' en total.':'.')})}
