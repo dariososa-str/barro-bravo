@@ -13,6 +13,9 @@ function makeMazmorra3D(K, dib) {
   const suyo = (a, b) => a < 0 || b < 0 || a >= CN || b >= CN ? 0 : cv.map[b * CN + a], liq = (a, b) => a < 0 || b < 0 || a >= CN || b >= CN ? 0 : cv.liq[b * CN + a], zn = (a, b) => cv.zn[b * CN + a], pick2 = (l, q) => l[Math.floor(q * l.length) % l.length];
 
   // ---------- Suelo ----------
+  // Máscara de los charcos de una zona, o null si es seca. Repite el relleno con que pinta() los dibuja
+  function moja3(za, zb) { const A = za * PB, B = zb * PB, L = []; for (let b = B - 3; b < B + PB + 3; b++) for (let a = A - 3; a < A + PB + 3; a++) if (liq(a, b)) L.push([a, b]); if (!L.length) return null;
+    return K.luz.mascara(176, 176 / PB, { todo: f => { for (const [a, b] of L) { f(a - A + .5, b - B + .5, .82); for (const [p, q] of [[1, 0], [0, 1], [1, 1], [1, -1]]) if (liq(a + p, b + q)) for (const t of [.25, .5, .75]) f(a - A + .5 + p * t, b - B + .5 + q * t, .82); } }, hondo: f => { for (const [a, b] of L) if (liq(a + 1, b) && liq(a - 1, b) && liq(a, b + 1) && liq(a, b - 1)) f(a - A + .5, b - B + .5, .78); } }); }
   function pinta(za, zb) { const n = 512, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d', { willReadFrequently: true }), e = n / PB, A = za * PB, B = zb * PB, bola = (a, b, r, col) => { x.fillStyle = col; x.beginPath(); x.arc((a - A) * e, (b - B) * e, r * e, 0, 7); x.fill(); }, todo = fn => { for (let b = B - 2; b < B + PB + 2; b++) for (let a = A - 2; a < A + PB + 2; a++) fn(a, b, suyo(a, b)); };
     x.fillStyle = V.roca; x.fillRect(0, 0, n, n); todo((a, b, k) => { if (k || liq(a, b)) bola(a + .5, b + .5, 1.12, '#00000055'); });
     todo((a, b, k) => { if (k || liq(a, b)) bola(a + .5, b + .5, .92, k === 2 ? V.tunel : pick2(V.piso, h2(a >> 1, b >> 1, 3))); });
@@ -29,12 +32,12 @@ function makeMazmorra3D(K, dib) {
     x.globalAlpha = .3; todo((a, b, k) => { if (!k && !liq(a, b)) bola(a + .5, b + .5, .78, '#0a0610'); }); x.globalAlpha = 1;
     // charcos: el relleno se une entre baldosas vecinas para que la orilla quede pareja
     const charco = (r, c) => todo((a, b) => { if (!liq(a, b)) return; bola(a + .5, b + .5, r, c); for (const [p, q] of [[1, 0], [0, 1], [1, 1], [1, -1]]) if (liq(a + p, b + q)) for (const t of [.25, .5, .75]) bola(a + .5 + p * t, b + .5 + q * t, r, c); });
-    charco(.95, V.roca); charco(.82, V.liq[0]); charco(.5, V.liq[1]); todo((a, b) => { if (liq(a, b) && h2(a, b, 4) < .5) bola(a + .2 + h2(a, b, 1) * .6, b + .2 + h2(a, b, 2) * .6, .11, V.liq[2]); });
+    charco(.95, V.roca); charco(.82, V.liq[1]);
     const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t; }
 
   // ---------- Instancias ----------
   const TOPE = { ro: 3000, ca: 3400, he: 2800, co: 1900, es: 1800, tr: 900, lu: 900, br: 700 }, uso = {}; // uso: lo máximo que se pidió de cada pieza
-  function instancias() { const { grad, brillo } = K.F3.mats, toon = new T.MeshToonMaterial({ gradientMap: grad }), bor = new T.MeshBasicMaterial({ color: C('#140d18'), side: T.BackSide }), luz = new T.MeshBasicMaterial(); toon.onBeforeCompile = brillo; toon.customProgramCacheKey = () => 'maz';
+  function instancias() { const { grad, brillo } = K.F3.mats, toon = new T.MeshToonMaterial({ gradientMap: grad }), bor = new T.MeshBasicMaterial({ color: C('#140d18'), side: T.BackSide }), luz = new T.MeshBasicMaterial({ opacity: 1.6 }); toon.onBeforeCompile = brillo; toon.customProgramCacheKey = () => 'maz';
     bor.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed+=normalize(position+vec3(1e-5))*.045;'); }; bor.customProgramCacheKey = () => 'mazb';
     const D = { ro: [new T.DodecahedronGeometry(1, 0), toon, 1], ca: [new T.BoxGeometry(1, 1, 1), toon, 1], he: [new T.CylinderGeometry(1, 1.06, 1, 6), toon, 1], co: [new T.ConeGeometry(1, 1, 6), toon, 1], es: [new T.SphereGeometry(1, 10, 7), toon, 1], tr: [new T.CylinderGeometry(.8, 1, 1, 7), toon, 1], lu: [new T.ConeGeometry(1, 1, 5), luz], br: [new T.SphereGeometry(1, 8, 6), luz] }, o = {};
     for (const k in D) { const [g, m, b] = D[k], i = new T.InstancedMesh(g, m, TOPE[k]); i.setColorAt(0, C('#fff')); i.count = 0; i.castShadow = i.receiveShadow = !!b; i.frustumCulled = false; i.instanceMatrix.setUsage(T.DynamicDrawUsage); o[k] = i; if (b) { const j = new T.InstancedMesh(g, bor, TOPE[k]); j.instanceMatrix = i.instanceMatrix; j.frustumCulled = false; j.count = 0; i.bor = j; } } return o; }
@@ -66,7 +69,7 @@ function makeMazmorra3D(K, dib) {
       let c = 0, l = 0; for (let y = -2; y < 3; y++) for (let w = -2; w < 3; w++) if (suyo(a + w, b + y)) { if (Math.abs(w) < 2 && Math.abs(y) < 2) c++; else l++; }
       if (zn(a, b) >= 0) { if (c > 4) suelto(a, b, x, z, id, u); else pared(a, b, x, z, 0, id, u, p); } else if (c) pared(a, b, x, z, 0, id, u, p); else if (l) pared(a, b, x, z, 1, id, u, p); }
     for (const k in q) { q[k].m = new Float32Array(q[k].m); q[k].c = new Float32Array(q[k].c); } Q = null;
-    const t = pinta(za, zb), g = new T.Mesh(geo('mazp', () => new T.PlaneGeometry(LB, LB)), new T.MeshToonMaterial({ map: t, gradientMap: K.F3.mats.grad })); g.rotation.x = -PI / 2; g.position.set((za + .5) * LB, 0, (zb + .5) * LB); g.receiveShadow = true; base.add(g); return { za, zb, q, g, t }; }
+    const t = pinta(za, zb), masc = K.luz.pide(() => moja3(za, zb)), g = new T.Mesh(geo('mazp', () => new T.PlaneGeometry(LB, LB)), K.luz.suelo(new T.MeshToonMaterial({ map: t, gradientMap: K.F3.mats.grad }), masc)); g.rotation.x = -PI / 2; g.position.set((za + .5) * LB, 0, (zb + .5) * LB); g.receiveShadow = true; base.add(g); return { za, zb, q, g, t, masc }; }
   let tapa = new Set(), zonas = new Map();
   function ventana(X, Z, todo) { const ver = [], falta = []; for (let zb = Math.max(0, Math.floor((Z - 38 * K.zum) / LB)); zb <= Math.min(NB - 1, Math.floor((Z + 38 * K.zum) / LB)); zb++) for (let za = Math.max(0, Math.floor((X - 38 * K.zum) / LB)); za <= Math.min(NB - 1, Math.floor((X + 38 * K.zum) / LB)); za++) { const d = Math.hypot(Math.max(za * LB - X, 0, X - (za + 1) * LB), Math.max(zb * LB - Z, 0, Z - (zb + 1) * LB)), k = za + ',' + zb; if (d < 25 * K.zum) ver.push(k); if (!zonas.has(k) && d < 34 * K.zum) falta.push([d, k, za, zb]); }
     falta.sort((a, b) => a[0] - b[0]); let n = 0; for (const [d, k, za, zb] of falta) if (todo && d < 25 * K.zum || d < 18 * K.zum || !n) { zonas.set(k, arma(za, zb)); n++; }
@@ -89,7 +92,7 @@ function makeMazmorra3D(K, dib) {
     if (k === 'llave') return dib(G([bx(W, 2.3, .5, '#4a2f3a', 0, 1.15, 0), ...[-1.5, -.75, .75, 1.5].map(x => bx(.12, 2.34, .58, '#33202a', x, 1.15, 0)), ...[.35, 1.95].map(y => bx(W, .2, .64, '#e5b32c', 0, y, 0)), sp(.5, '#e5b32c', 0, 1.15, .2, 1, 1.1, .5), sp(.5, '#e5b32c', 0, 1.15, -.2, 1, 1.1, .5), sp(.15, INK, 0, 1.22, .46), bx(.11, .32, .1, INK, 0, 1.02, .44), ...[-1, 1].map(s => sp(.12, glow('#ff4a5a', 1.2), s * 1.1, 1.5, .27))]));
     return dib(G([[-1.4, .6, .85], [-.35, .55, .95], [.75, .65, .9], [1.6, .5, .7], [-.8, 1.4, .7], [.3, 1.5, .75], [1.15, 1.45, .6]].map((p, i) => { const m = mesh(geo('roca', () => new T.DodecahedronGeometry(1, 0)), V.pared[i % 3], p[0], p[1], 0); m.scale.setScalar(p[2]); m.rotation.set(p[0], p[1], p[2]); return m; }).concat([[-.4, 1.8, .2, 1.1], [.2, 1.1, -.3, .5], [.2, 1.1, .9, .7]].flatMap(p => [1, -1].map(s => rod([p[0], p[1], s * .85], [p[2], p[3], s * .92], .05, glow('#ffd98a', .9))))))); }
 
-  function suelta() { for (const z of zonas.values()) { z.g.material.dispose(); z.t.dispose(); } zonas.clear(); act = ''; liqs = []; luces = []; cv = null; }
+  function suelta() { for (const z of zonas.values()) { z.g.material.dispose(); z.t.dispose(); K.luz.deja(z.masc); } zonas.clear(); act = ''; liqs = []; luces = []; cv = null; }
   function build(lvl, CV, L) { suelta(); cv = CV; V = VISTA[CV.tema.id]; base = new T.Group(); lvl.add(base); if (!INS) INS = instancias(); for (const k in INS) { base.add(INS[k]); if (INS[k].bor) base.add(INS[k].bor); }
     const { scene, hemi, sun, mote, lamps } = L; scene.background.copy(C(V.fondo)); scene.fog.color.copy(C(V.fondo)); hemi.color.copy(C(V.cielo)); hemi.groundColor.copy(C(V.tierra)); hemi.intensity = V.hemi; sun.color.copy(C(V.sol)); sun.intensity = V.solI; mote.material.color.copy(C(V.mota)); lamps.forEach(l => { l.color.copy(C(V.luz)); l.intensity = 0; });
     // una luz cada tanto contra la pared de cada zona; alrededor del jefe, más

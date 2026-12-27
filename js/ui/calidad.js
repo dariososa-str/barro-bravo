@@ -1,8 +1,8 @@
 'use strict';
 // Calidad gráfica: niveles, ajuste automático y prueba de rendimiento. S.cal: 0 automática, 1 alta, 2 media, 3 baja.
 const CALN=['Automática','Alta','Media','Baja'];
-// tope: píxeles por punto de pantalla; som: lado del mapa de sombras; lejos: a qué distancia una figura pasa a su versión liviana; pasto: cuánto se dibuja; celda: detalle de las figuras cercanas (0 completo)
-const CALQ=[null,{tope:2,som:1024,lejos:10.5,pasto:1,hoja:2,lamps:3,celda:0},{tope:1.25,som:1024,lejos:7.5,pasto:.6,hoja:1,lamps:3,celda:.014},{tope:.8,som:0,lejos:5,pasto:.35,hoja:1,lamps:1,celda:.02}];
+// tope: píxeles por punto de pantalla; som: lado del mapa de sombras; lejos: a qué distancia una figura pasa a su versión liviana; pasto: cuánto se dibuja; celda: detalle de las figuras cercanas (0 completo); post: resplandor y color final (0 sin él)
+const CALQ=[null,{tope:2,som:1024,lejos:10.5,pasto:1,hoja:2,lamps:3,celda:0,post:2},{tope:1.25,som:1024,lejos:7.5,pasto:.6,hoja:1,lamps:3,celda:.014,post:1},{tope:.8,som:0,lejos:5,pasto:.35,hoja:1,lamps:1,celda:.02,post:0}];
 let calNivel=1,calLento=0,calPrueba=null;
 const calTope=()=>Math.min(devicePixelRatio||1,CALQ[calNivel].tope)/Math.min(2,devicePixelRatio||1);
 function calPon(n){calNivel=clamp(n,1,3);calLento=0;dpi=calTope();avg=16;if(CV3)CV3.calidad(CALQ[calNivel]);size()}

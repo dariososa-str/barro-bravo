@@ -62,6 +62,6 @@ Object.assign(CUEV,{
  choque:e=>CV3.burst(e.x,e.z,e.k==='alma'?'#5bff9a':['chispa','orbe'].includes(e.k)?'#8fdcff':'#e8cf95',3,2,1),drena:e=>{CV3.ray(e.x2,e.z2,e.x,e.z,'#ff4a6a');CV3.burst(e.x2,e.z2,'#ff4a6a',6,3,1)},
  sombra:e=>{CV3.burst(e.x,e.z,e.k==='arcano'?['#b48cff','#ffffff']:e.k==='esqueleto'?'#efe6cd':['#3a3650','#6a5f86'],10,2.6,.8,.14)},aliado:e=>{if(e.k==='halcon')snd(1300,.08,'triangle',.05,900);else noise(1200,.08,.1,'bandpass')},aliadoDuele:e=>cuSay(e.x,e.z,fmt(e.n),'#c9b8d8',16),nada:e=>cuSay(e.x,e.z,'Nadie cerca','#d5eee8',20,2.2)});
 // ---------- Arranque ----------
-size();requestAnimationFrame(frame);
+calPon(S.cal||1);requestAnimationFrame(frame);
 if(loaded.bad)toast('No pudimos leer tu partida. Guardamos una copia y empezamos otra.');
 if(S.cl)claseEntra();else claseElegir();

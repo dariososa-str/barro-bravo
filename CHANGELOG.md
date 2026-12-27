@@ -6,6 +6,8 @@
 - La arena por turnos y todo lo que dependía de ella: pisos, clanes, talentos, reliquias, brebajes, expediciones, retos, ascenso y modo 2D. Las partidas con clase cargan igual.
 
 ### Cambiado
+- La calidad gráfica elegida se mantiene al volver a entrar; antes siempre arrancaba en alta.
+- Agua y lava animadas, resplandor en lo que emite luz, sombras donde las cosas tocan el suelo, y luz y color con más contraste. En calidad baja no hay resplandor ni color final.
 - Con la mochila llena se vende lo menos valioso sin proteger, nunca un legendario, y el aviso dice qué se vendió y por cuánto.
 - El agua clara y el borde de la lava se pueden pisar: el agua frena un poco y la lava quema sin matar. Con alas y 3 segundos sin pelear vuelas: 10% más de velocidad y cruzas todo, también lo hondo.
 - La mochila muestra aparte lo que llevas equipado, con tu figura y una casilla por lugar.

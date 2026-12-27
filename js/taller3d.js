@@ -20,7 +20,7 @@ function makeTaller3D(gl) {
   // ---------- Piezas (geometrías y materiales se reutilizan) ----------
   const geos = {}, mats = {};
   const geo = (k, fn) => geos[k] || (geos[k] = fn());
-  const mat = (col, o = {}) => { const k = col + JSON.stringify(o); return mats[k] || (mats[k] = new T.MeshStandardMaterial({ color: C(col), roughness: o.r ?? .8, metalness: o.m || 0, emissive: o.e ? C(o.e) : C('#000'), emissiveIntensity: o.ei || 1, bumpMap: o.m ? null : bump, bumpScale: .035, side: T.DoubleSide })); };
+  const mat = (col, o = {}) => { const k = col + JSON.stringify(o); return mats[k] || (mats[k] = new T.MeshStandardMaterial({ color: C(col), roughness: o.r ?? .8, metalness: o.m || 0, emissive: o.e ? C(o.e) : C('#000'), emissiveIntensity: o.ei || 1, opacity: o.e ? 1 + Math.min(1, (o.ei || 1) * .55) : 1, bumpMap: o.m ? null : bump, bumpScale: .035, side: T.DoubleSide })); };
   const metal = c => mat(c, { m: .12, r: .32 }), M = c => typeof c === 'string' ? (c === IRON || c === GOLD ? metal(c) : mat(c)) : c;
   const mesh = (g, c, x = 0, y = 0, z = 0) => { const m = new T.Mesh(g, M(c)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; };
   const sp = (r, c, x, y, z, sx = 1, sy = sx, sz = sx) => { const m = mesh(geo('s', () => new T.SphereGeometry(1, 20, 14)), c, x, y, z); m.scale.set(r * sx, r * sy, r * sz); return m; };
@@ -58,5 +58,6 @@ function makeTaller3D(gl) {
   let aspect = 2; const size = (w, h) => { R.setSize(w, h, false); aspect = w / h; };
   // zum: distancia de la cámara elegida (1 es la normal). De ahí sale cuánto mundo se arma y se dibuja
   const kit = { T, R, gl, C, mat, mesh, geo, sp, cy, co, bx, to, la, rod, tube, rot, at, G, tint, paint, bump, glowTex, buildPet, aspect: () => aspect, zum: 1 };
+  kit.luz = makeLuz3D(kit);
   return { kit, petIcon, size };
 }
