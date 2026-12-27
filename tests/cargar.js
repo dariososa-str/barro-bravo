@@ -1,7 +1,7 @@
 'use strict';
 // Carga las reglas del juego en un contexto aislado, sin navegador. rng(semilla) hace repetible cualquier prueba.
 const fs=require('fs'),path=require('path'),vm=require('vm');
-const FILES=['datos','objetos','clases','combate','economia','progresion','cueva','fisica','criaturas','jefes','historia','mazmorra','alas','pradera','relieve','persistencia'];
+const FILES=['datos','objetos','clases','combate','economia','progresion','cueva','fisica','furia','criaturas','jefes','historia','mazmorra','alas','pradera','relieve','persistencia'];
 function cargar(){
  const c=vm.createContext({console,Math,Date,structuredClone,btoa,atob,escape,unescape,encodeURIComponent,decodeURIComponent});
  const src=FILES.map(f=>fs.readFileSync(path.join(__dirname,'..','js',f+'.js'),'utf8'));
