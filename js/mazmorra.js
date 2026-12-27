@@ -1,6 +1,6 @@
 'use strict';
 // Mazmorras de la Cueva Honda: contorno irregular, túneles que serpentean, 26 a 30 zonas y cuatro temas. Sin DOM.
-// C.map: 0 roca, 1 zona, 2 túnel. C.zn: a qué zona pertenece cada baldosa (-1 ninguna). C.liq: charcos (no se pisan).
+// C.map: 0 roca, 1 zona, 2 túnel. C.zn: a qué zona pertenece cada baldosa (-1 ninguna). C.liq: charcos (de ahí sale C.agu, en cueva.js).
 const TEMA=[
  {id:'gruta',n:'Gruta Musgosa',jefe:'sapo',sub:['setarey','golem'],m:[['babosa',3],['arana',2.4],['murcielago',2.4],['hongo',2],['escarabajo',1.5],['rana',1.4]],nido:['babosa','arana'],rec:[0,1]},
  {id:'cripta',n:'Cripta Olvidada',jefe:'enterrador',sub:['nodriza','golem'],m:[['esqueleto',3],['murcielago',2.2],['ahogado',2],['fatuo',1.2],['anima',1.4],['topo',1.4]],nido:['murcielago','esqueleto'],rec:[2]},
@@ -64,7 +64,7 @@ function cuevaDist(R,from){const d=R.map(()=>99),q=[from];d[from]=0;while(q.leng
 const REJAS=['jefe','sub','embos','trampas'];
 function cuevaNueva(S,d=1){
  d=clamp(Math.floor(d)||1,1,cueMax(S));const F=mazMapa(),{R,E,map}=F,N=CN,C=Object.assign(cuevaBase(S,cueNivel(S,d),d),{R,E,map,zn:F.id,liq:new Uint8Array(N*N),tema:mazTema(d),med:0});
- for(const r of R){const X=r.cel.map(i=>i%N),Y=r.cel.map(i=>Math.floor(i/N));r.x0=Math.min(...X);r.y0=Math.min(...Y);r.w=Math.max(...X)-r.x0+1;r.h=Math.max(...Y)-r.y0+1;r.x=(r.tx+.5)*CQ;r.z=(r.ty+.5)*CQ;mazAdorna(C,r)}
+ for(const r of R){const X=r.cel.map(i=>i%N),Y=r.cel.map(i=>Math.floor(i/N));r.x0=Math.min(...X);r.y0=Math.min(...Y);r.w=Math.max(...X)-r.x0+1;r.h=Math.max(...Y)-r.y0+1;r.x=(r.tx+.5)*CQ;r.z=(r.ty+.5)*CQ;mazAdorna(C,r)}C.agu=aguaHace(N,i=>C.liq[i]===1,()=>C.tema.id==='fragua');
  const puerta=(p,k,room)=>{const q=p.c.map(i=>[i%N,Math.floor(i/N)]);C.doors.push({k,room,cells:p.c,hor:p.hor,shut:k!=='reja',hp:3,x:(q[0][0]+q[1][0]+1)/2*CQ,z:(q[0][1]+q[1][1]+1)/2*CQ})};
  for(const e of E){if(REJAS.includes(R[e.a].k))puerta(e.pa,'reja',e.a);if(REJAS.includes(R[e.b].k))puerta(e.pb,'reja',e.b);if(e.k!=='libre')puerta(e.pm,e.k,-1)}
  for(const r of R)cuevaLlena(C,r);

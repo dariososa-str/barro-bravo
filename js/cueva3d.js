@@ -14,7 +14,7 @@ function makeCueva3D(K) {
   // ---------- Calidad gráfica (los niveles están en ui/calidad.js) ----------
   let Q3 = { tope: 2, som: 1024, lejos: 10.5, pasto: 1, hoja: 2, lamps: 3, celda: 0 }, nb = 0;
   // Sin sombras, cada figura lleva una mancha redonda para no parecer que flota
-  const MB = 60, manchas = new T.InstancedMesh(new T.CircleGeometry(1, 18).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: .32, depthWrite: false }), MB), mancha = (x, z, r) => { dum.position.set(x, .035, z); dum.rotation.set(0, 0, 0); dum.scale.setScalar(r * 1.15); dum.updateMatrix(); manchas.setMatrixAt(nb++, dum.matrix); }, bajoTierra = m => m.st === 'bajo' || m.fade; manchas.frustumCulled = false; manchas.count = 0; scene.add(manchas);
+  const MB = 140, manchas = new T.InstancedMesh(new T.CircleGeometry(1, 18).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: .32, depthWrite: false }), MB), mancha = (x, z, r) => { dum.position.set(x, .035, z); dum.rotation.set(0, 0, 0); dum.scale.setScalar(r * 1.15); dum.updateMatrix(); manchas.setMatrixAt(nb++, dum.matrix); }, bajoTierra = m => m.st === 'bajo' || m.fade; manchas.frustumCulled = false; manchas.count = 0; scene.add(manchas);
   function luces() { lamps.forEach((l, i) => l.visible = i < (campo ? 1 : Q3.lamps)); }
   function lejania(k) { K.zum = k; scene.fog.near = 25 * k; scene.fog.far = 47 * k; const c = sun.shadow.camera; c.left = c.bottom = -17 * k; c.right = c.top = 17 * k; c.updateProjectionMatrix(); }
   // Arma todas las figuras y compila los materiales al entrar: hacerlo a mitad de una caminata daba tirones
@@ -62,7 +62,7 @@ function makeCueva3D(K) {
   const BI = K.BI || (K.BI = makeBichos3D(T, K.F3));
   function pose(o, m, CV, now) { const prep = m.st === 'prepara' ? 1 - Math.max(0, m.t) / m.T : 0, bajo = m.st === 'bajo'; let k = 1, y = m.y || 0; if (m.st === 'nace') { k = 1 - Math.max(0, m.t) / .7; y -= (1 - k) * .9; k = .3 + k * .7; }
     BI.anima(o.p, { i: m.i, t: now / 1000, st: m.st, prep, corre: m.mov, golpe: m.gol > 0 ? m.gol / .25 : 0, dano: m.hurt > 0 ? m.hurt / .16 : 0, muere: m.fade || 0, lame: m.lame || 0 });
-    o.p.root.visible = !bajo; o.p.root.scale.setScalar(o.p.talla * k * (m.tam || 1)); o.p.root.position.y = y; o.p.root.rotation.y = m.dir; o.g.position.set(m.x, 0, m.z);
+    o.p.root.visible = !bajo; o.p.root.scale.setScalar(o.p.talla * k * (m.tam || 1)); o.p.root.position.y = y - (m.en && !o.p.fly ? .16 * o.p.talla : 0); o.p.root.rotation.y = m.dir; o.g.position.set(m.x, 0, m.z);
     if (o.aura) { o.aura.visible = !bajo && !m.fade; o.aura.rotation.y = now / 700; o.aura.children.forEach((q, i) => { if (i) q.position.y = .15 + (now / 900 + i * .37) % 1 * 1.3; }); } o.star.visible = m.st === 'mareo'; o.star.rotation.y = now / 200; o.fire.visible = m.burn > 0; if (o.fire.visible) o.fire.material.opacity = .4 + Math.random() * .3; if (o.sh) o.sh.visible = !bajo; }
   function frame(CV, s) { // s: {raw, dt, now, calm, golpe: 0..1}
     const h = CV.h, now = s.now, dt = s.dt, sec = dt; const fight = CV.R[CV.room] && CV.R[CV.room].live, bossOn = fight && CV.R[CV.room].k === 'jefe';

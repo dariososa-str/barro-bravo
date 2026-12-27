@@ -44,10 +44,13 @@ Object.assign(BICHO,{
 // Criaturas que aparecen en cada bioma: [clave, frecuencia]
 const criaDe=b=>Object.keys(BICHO).filter(k=>BICHO[k].w&&(BICHO[k].b||[]).includes(b)).map(k=>[k,BICHO[k].w]);
 
+// Las que vuelan: el agua no las frena ni las hunde
+const BICHV=new Set(['avispa','libelula','buho','buitre','murcielago','anima','fatuo','reinavispa']);
+
 // ---------- Recursos: uno común y uno raro por bioma ----------
 const REC={c0:['Cuero curtido','#b5764a'],r0:['Colmillo dorado','#ffd447'],c1:['Savia dulce','#e8a13a'],r1:['Corazón de roble','#6fe07a'],c2:['Baba espesa','#8fcf4a'],r2:['Perla de fango','#d8b8ff'],c3:['Pelaje blanco','#e8f2fb'],r3:['Cristal de escarcha','#7fe0ff'],c4:['Quitina','#d99a4a'],r4:['Ojo de ámbar','#ff9a2e'],c5:['Ceniza viva','#a08a90'],r5:['Núcleo de magma','#ff5a2a']};
 function criaBotin(C,m){const B=BICHO[m.k];if(!C.campo&&!C.tema||m.k==='babosita'||m.cria)return;const b=C.tema?pick(C.tema.rec):C.bio?C.bio[pidx(clamp(Math.floor(m.x/CQ),0,PN-1),clamp(Math.floor(m.z/CQ),0,PN-1))]:0;
- for(let i=B.boss?8:B.sub?5:B.big?2:m.eli?3:rnd()<.6?1:0;i--;)cuevaDrop(C,m.x,m.z,'recurso','c'+b);if(rnd()<(B.boss||B.sub?1:m.eli?.4:B.big?.25:.05))cuevaDrop(C,m.x,m.z,'recurso','r'+b)}
+ for(let i=B.boss?8:B.sub?5:B.big?C.campo?1:2:m.eli?C.campo?2:3:rnd()<(C.campo?.28:.6)?1:0;i--;)cuevaDrop(C,m.x,m.z,'recurso','c'+b);if(rnd()<(B.boss||B.sub?1:m.eli?C.campo?.25:.4:B.big?C.campo?.12:.25:C.campo?.02:.05))cuevaDrop(C,m.x,m.z,'recurso','r'+b)}
 
 // ---------- Bestiario: conocer a una criatura da ventaja contra ella ----------
 const BESR=[10,40,120],besRango=n=>BESR.filter(x=>(n||0)>=x).length,BESM=.05;

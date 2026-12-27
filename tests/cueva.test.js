@@ -37,3 +37,4 @@ test('cueva: premios, profundidad y guardado',()=>{
  const o=G.cuevaCierra(S,C,'caida');A.equal(o.items.length,2);A.equal(S.gold,g+60);A.equal(S.cue,0);
  const D=G.cuevaNueva(S,1);G.cuevaCierra(S,D,'fin');A.equal(S.cue,1);A.equal(G.cueMax(S),2);
  A.equal(G.clean(JSON.parse(JSON.stringify(S))).cue,1);const old=JSON.parse(JSON.stringify(S));delete old.cue;A.equal(G.clean(old).cue,0)});
+test('cueva: los charcos se pisan y no saltean la puerta del jefe',()=>{let n=0;for(let s=1;s<=60;s++){G.setRnd(rng(s*13));const S=G.claseNueva('mago');S.cue=20;const C=G.cuevaNueva(S,1+s%4),V=Uint8Array.from(C.map,(x,i)=>x||C.agu[i]?1:0),D=X.ruta({...C,map:V},C.h.x,C.h.z),r=C.R.find(r=>r.k==='jefe');n+=C.agu.reduce((a,x)=>a+(x?1:0),0);A.ok(D[Math.floor(r.z/G.CQ)*C.n+Math.floor(r.x/G.CQ)]<0,`cueva ${s}`)}A.ok(n>60);G.setRnd()});
