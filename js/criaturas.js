@@ -43,7 +43,7 @@ Object.assign(BICHO,{
  const t={babosa:'Las babosas se parten en dos. Junta a las babositas y remátalas de un golpe.',babosita:'Rápidas y frágiles. Un solo golpe de zona alcanza.',mimo:'Parece un cofre. Si tiene dientes, no es un cofre.',murcielago:'El murciélago se frena antes de lanzarse: rueda hacia un costado.',hongo:'El hongo escupe de lejos. Acércate rodando.',escarabajo:'El caparazón frena los golpes de frente. Esquiva su embestida: si choca, queda mareado.',arana:'Las arañas saltan juntas. No dejes que te rodeen.',golem:'El guardián tiene la llave. Sal del círculo rojo antes de que se llene.',sapo:'Cuando salta, corre fuera del círculo y pégale al caer.'};for(const k in t)BICHO[k].t=t[k]}
 // Criaturas que aparecen en cada bioma: [clave, frecuencia]
 // Las tierras nuevas toman criaturas prestadas hasta tener las suyas
-const CRIAP={7:['anima','buho','fatuo','escarabajo','zorro','libelula','murcielago','guiverno'],8:['esqueleto','caballero','ahogado','murcielago','buitre','diablillo','anima','gusano']};
+const CRIAP={8:['esqueleto','caballero','ahogado','murcielago','buitre','diablillo','anima','gusano']};
 const criaVive=(k,b)=>(BICHO[k].b||[]).includes(b)||(CRIAP[b]||[]).includes(k);
 const criaDe=b=>Object.keys(BICHO).filter(k=>BICHO[k].w&&criaVive(k,b)).map(k=>[k,BICHO[k].w]);
 
@@ -53,7 +53,7 @@ const BICHV=new Set(['avispa','libelula','buho','buitre','murcielago','anima','f
 // ---------- Recursos: uno común y uno raro por bioma ----------
 const REC={c0:['Cuero curtido','#b5764a'],r0:['Colmillo dorado','#ffd447'],c1:['Savia dulce','#e8a13a'],r1:['Corazón de roble','#6fe07a'],c2:['Baba espesa','#8fcf4a'],r2:['Perla de fango','#d8b8ff'],c3:['Pelaje blanco','#e8f2fb'],r3:['Cristal de escarcha','#7fe0ff'],c4:['Quitina','#d99a4a'],r4:['Ojo de ámbar','#ff9a2e'],c5:['Ceniza viva','#a08a90'],r5:['Núcleo de magma','#ff5a2a'],c6:['Fibra de liana','#6fbf4a'],r6:['Ídolo de jade','#3fe0a0'],c7:['Polvo de cristal','#a99cff'],r7:['Lágrima de luna','#8ff0ff'],c8:['Hueso maldito','#b8b0a0'],r8:['Rubí de sangre','#e0244f'],c9:['Pluma suave','#fff1dc'],r9:['Huevo de oro','#ffcf3d']};
 function criaBotin(C,m){const B=BICHO[m.k];if(!C.campo&&!C.tema||m.k==='babosita'||m.cria)return;const b=C.tema?pick(C.tema.rec):C.bio?C.bio[pidx(clamp(Math.floor(m.x/CQ),0,PN-1),clamp(Math.floor(m.z/CQ),0,PN-1))]:0;
- for(let i=B.boss?8:B.sub?5:B.big?C.campo?1:2:m.eli?C.campo?2:3:rnd()<(C.campo?.28:.6)?1:0;i--;)cuevaDrop(C,m.x,m.z,'recurso','c'+b);if(rnd()<(B.boss||B.sub?1:m.eli?C.campo?.25:.4:B.big?C.campo?.12:.25:C.campo?.02:.05))cuevaDrop(C,m.x,m.z,'recurso','r'+b);if(b===9&&m.k!=='juanchala')islaBotin(C,m);if(b===6&&m.k!=='jaguarpiedra')selvaBotin(C,m)}
+ for(let i=B.boss?8:B.sub?5:B.big?C.campo?1:2:m.eli?C.campo?2:3:rnd()<(C.campo?.28:.6)?1:0;i--;)cuevaDrop(C,m.x,m.z,'recurso','c'+b);if(rnd()<(B.boss||B.sub?1:m.eli?C.campo?.25:.4:B.big?C.campo?.12:.25:C.campo?.02:.05))cuevaDrop(C,m.x,m.z,'recurso','r'+b);if(b===9&&m.k!=='juanchala')islaBotin(C,m);if(b===6&&m.k!=='jaguarpiedra')selvaBotin(C,m);if(b===7&&m.k!=='dragoncristal')cristalBotin(C,m)}
 
 // ---------- Bestiario: conocer a una criatura da ventaja contra ella ----------
 const BESR=[10,40,120],besRango=n=>BESR.filter(x=>(n||0)>=x).length,BESM=.05;

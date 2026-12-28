@@ -81,7 +81,7 @@ function islaFigura({ T, PI, V3, mez, Pieza, tubo, malla, torno, placa, espejo, 
 // Lo que se arroja: huevo, botella, fajo, grano y pluma. Una copia nueva cada vez, con geometría compartida
 function islaCosas(K) {
   const { G, sp, cy, bx, co, rot } = K, m = {}, PI = Math.PI;
-  const D = { ...selvaCosas(K),
+  const D = { ...selvaCosas(K), ...cristalCosas(K),
     huevo: () => G([sp(.2, '#fff6e4', 0, 0, 0, 1, 1.3, 1)]),
     botella: () => G([rot(cy(.1, .1, .36, '#3f8a4a', 0, 0, 0, 10), PI / 2, 0, 0), rot(cy(.04, .075, .2, '#3f8a4a', 0, 0, .27, 8), PI / 2, 0, 0), rot(cy(.104, .104, .15, '#fff1dc', 0, 0, -.02, 10), PI / 2, 0, 0)]),
     fajo: () => G([bx(.42, .16, .24, '#6fbf6a', 0, 0, 0), bx(.12, .175, .255, '#fff6df', 0, 0, 0), bx(.43, .025, .25, '#3f8a4a', 0, .035, 0), bx(.43, .025, .25, '#3f8a4a', 0, -.04, 0)]),

@@ -6,6 +6,12 @@
 - La arena por turnos y todo lo que dependía de ella: pisos, clanes, talentos, reliquias, brebajes, expediciones, retos, ascenso y modo 2D. Las partidas con clase cargan igual.
 
 ### Agregado
+- El Bosque de Cristal tiene vida propia: ciervos, zorros, lobos y polillas de luz que te encandilan; gólems de prisma que devuelven los disparos, erizos que sueltan esquirlas y arañas de vidrio; hadas que te hacen caminar al revés, duendes con faroles y hongos bailarines; y sombras que en lo oscuro casi no se lastiman.
+- Cristales que se encienden a golpes. Dentro de su luz, las sombras son lentas y débiles.
+- Aurora, la dragona de cristal: vuela tirando rayos, cae en picada y queda aturdida en el suelo. A media vida rompe sus escamas y se vuelve luz. Nivel 30, deja la Llave de Cristal.
+- La Gruta Sin Luz, una mazmorra a oscuras con puertas que se abren al encender todos los cristales de la sala, dos guardianes y Eclipse, la Reina de la Noche.
+- Cinco armas cuyos golpes sueltan rayos que saltan entre enemigos y rebotan en las paredes, y cinco conjuntos que dejan un reflejo tuyo al rodar: distrae y estalla. Solo salen en el bosque. También, las alas Aurora boreal.
+- Titania, la reina de las hadas, subjefa del bosque.
 - La Selva con Ruinas tiene vida propia: jaguares que te rodean, monos que roban monedas, caimanes que salen del río, ranas y anacondas; una tribu enmascarada con chamán y tótems; ídolos, máscaras y estatuas que despiertan; y plantas que muerden, atrapan y sueltan esporas.
 - El Guerrero Jaguar, un jefe de piedra que salta entre seis columnas. A media vida se parte y sale un jaguar de fuego. Deja la Llave de Jade.
 - El Templo de las Trampas, con dardos, losas que ceden y bolas de piedra que también lastiman a los monstruos, dos guardianes y la Serpiente Emplumada.
@@ -19,7 +25,7 @@
 - La Bóveda de Juanchala: una mazmorra propia con dos guardianes y la Gallina de los Huevos de Oro. Se abre con la llave que deja Juanchala.
 - Un arma única por clase (Sartén gigante, Báculo del Gran Huevo, Arco emplumado, Báculo de Pata de Gallo y Cuchillas de Cresta), cada una con su efecto, y un conjunto único que deja un huevo explosivo al rodar. Solo caen en la isla.
 - Alas nuevas: Gallina con suerte.
-- Un mundo seis veces más grande (637 por 637 baldosas) con cuatro biomas nuevos: Selva con ruinas, Bosque de Cristal (siempre de noche), Tierras Malditas e Isla de las Gallinas, rodeada de mar y a la que solo se llega volando. Por ahora viven en ellos criaturas de otras tierras.
+- Un mundo seis veces más grande (637 por 637 baldosas) con cuatro biomas nuevos: Selva con ruinas, Bosque de Cristal (siempre de noche), Tierras Malditas e Isla de las Gallinas, rodeada de mar y a la que solo se llega volando. Por ahora, en las Tierras Malditas viven criaturas de otras tierras.
 - Más de 1.100 lugares y manadas, 26 refugios con tótem y recursos propios de cada tierra nueva.
 - Mapa con zoom: rueda o botones para acercar, arrastrar para moverse y un botón que te ubica.
 - Una furia distinta para cada clase: Espada colosal, Agujero negro, Tormenta de flechas, Marea de almas y Marca mortal.

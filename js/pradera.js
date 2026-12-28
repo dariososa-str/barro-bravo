@@ -42,14 +42,16 @@ const LUGAR=[
  {id:'subavispa',sub:'reinavispa',b:[0],r:[26,80],n:'Colmena Alta',d:'Zumba hasta el suelo.',m:['reinavispa','avispa','avispa']},{id:'subarana',sub:'viudamadre',b:[1],r:[60,150],n:'Telar de la Viuda',d:'Hay capullos del tamaño de una persona.',m:['viudamadre','arana','arana']},{id:'subcapitan',sub:'capitan',b:[2],r:[60,170],n:'Naufragio Seco',d:'Nadie sabe cómo llegó un barco aquí.',m:['capitan','ahogado','ahogado']},{id:'sublobo',sub:'lobofiero',b:[3],r:[110,260],n:'Roca del Aullido',d:'La manada tiene dueño.',m:['lobofiero','lobo','lobo']},{id:'subfaraon',sub:'faraon',b:[4],r:[110,260],n:'Tumba Abierta',d:'La puerta se rompió desde adentro.',m:['faraon','esqueleto','esqueleto']},{id:'subyunque',sub:'yunque',b:[5],r:[180,300],n:'Playa de Escoria',d:'Pinzas marcadas en la piedra.',m:['yunque','cangrejo']},{id:'subcapataz',sub:'capataz',b:[9],n:'El Fichero',d:'Aquí se marca la entrada. Nadie marca la salida.',m:['capataz','cuidador','cuidador']},
  {id:'boveda',k:'boca',n:'La Bóveda',d:'Una puerta blindada debajo de un gallinero.',b:[9],w:7,h:5},
  {id:'patio',cap:8,b:[6],r:[120,290],n:'Patio del Jaguar',d:'Seis columnas y una estatua que respira.'},{id:'subanaconda',sub:'anacondareina',b:[6],r:[120,290],n:'Pozo de las Serpientes',d:'El suelo se mueve.',m:['anacondareina','ranadardo','ranadardo']},
- {id:'templo',k:'boca',n:'El Templo de las Trampas',d:'Una boca de piedra con colmillos de jade.',b:[6],r:[120,290],w:7,h:5}];
+ {id:'templo',k:'boca',n:'El Templo de las Trampas',d:'Una boca de piedra con colmillos de jade.',b:[6],r:[120,290],w:7,h:5},
+ {id:'nidodragon',cap:9,b:[7],r:[200,310],n:'Nido de Aurora',d:'Un claro de cristal bajo un cielo sin luna.'},{id:'subhadas',sub:'reinahadas',b:[7],r:[200,310],n:'Corte de las Hadas',d:'Risitas, y ninguna es amable.',m:['reinahadas','hada','hada']},
+ {id:'gruta',k:'boca',n:'La Gruta Sin Luz',d:'La oscuridad sale de adentro, como si respirara.',b:[7],r:[200,310],w:7,h:5}];
 for(const o of LUGAR){if(o.cap)Object.assign(o,{k:'jefe',w:11,h:11,cerco:1,lo:JEFES[o.cap].lv,m:[JEFES[o.cap].k],dur:1.25});if(o.sub)Object.assign(o,{k:'pelea',w:10,h:10,dur:1})}
 const PLUG=1300,PLUGC=680,PSUEL=460,PCOF=260,PISLA=16; // topes de lugares, de lugares con nombre, de manadas sueltas y de cofres por mundo; mínimo de lugares en la isla
 const GENTE={
  greda:{n:'Abuela Greda',x:PC,y:PC-3,c:['Esta tierra tiene memoria. Las piedras altas también.','Come algo antes de salir. Las bayas rojas curan.']},
  pucho:{n:'Pucho, el cocinero',x:PC+4,y:PC,c:['Junto al fuego recuperas la vida y te lleno las calabazas de caldo.','El caldo sin sal es agua con tristeza.']},
  nina:{n:'Nina',x:PC-4,y:PC+2,c:['¡Hay doce muñequitos de barro escondidos! Yo escondí algunos. Los otros no sé quién.','Hay una pared rajada {secreto} de aquí. Suena hueca.']},
- bruno:{n:'Bruno, el cazador',x:PC-5,y:PC-3,c:['Vuelve cuando quieras: siempre hay bichos de sobra.','{isla}, pasando el mar, hay una isla llena de gallinas. No hay puente: solo se llega volando.','{patio} está la selva. Los monos roban, el agua muerde y las estatuas miran.']},
+ bruno:{n:'Bruno, el cazador',x:PC-5,y:PC-3,c:['Vuelve cuando quieras: siempre hay bichos de sobra.','{isla}, pasando el mar, hay una isla llena de gallinas. No hay puente: solo se llega volando.','{patio} está la selva. Los monos roban, el agua muerde y las estatuas miran.','{nidodragon} siempre es de noche. Si algo no se deja lastimar, pégale a un cristal: la luz hace el resto.']},
  trueque:{n:'Trueque, el mercader',x:PC+5,y:PC+4,c:['Todo usado, nada roto. O al revés.']},
  alma:{n:'Alma, la tejedora de alas',x:PC-1,y:PC+3,c:['Una esencia de guardián, algo de cada tierra y mucha paciencia. Así nace un par de alas.','Las alas no se compran ni se encuentran. Se merecen.','Los élites guardan los materiales raros. Búscalos por el aro de color.']},
  ramona:{n:'Ramona, la exploradora',boca:1,c:['Cada vez que entro, la cueva cambia. Los mapas no sirven.']}};
@@ -172,9 +174,9 @@ function praderaNueva(S,donde='aldea'){
   else if(k==='piedra')P(k,c,{...o,on:!!S.pra.t[o.id],act:'Despertar la piedra'});else if(k==='olla'){if(!S.pra.n.olla)P(k,c,{...o,act:'Recoger la olla'})}else if(k==='cachorro'){if(!S.pra.n.cachorro)P(k,c,{...o,act:'Llamar a Tita'})}
   else if(k==='totem')P(k,c,{...o,act:'Viajar',vivo:!!S.pra.w[o.room]});else if(k==='ramona')P('gente',c,{id:'ramona',act:'Hablar'});else P(k,c,o)}
  for(const id in GENTE)if(!GENTE[id].boca)P('gente',[GENTE[id].x,GENTE[id].y],{id,act:'Hablar'});
- P('fogata',[PC,PC+1]);P('boca',[boca.x0+3,boca.y0],{act:'Entrar a la cueva',r:1.4});for(const t of TEMA)if(t.lug){const b=lug(t.lug);P('boca',[b.x0+3,b.y0],{act:t.id==='corral'?'Entrar a la Bóveda':'Entrar al Templo',r:1.4,bov:t.id})}C.fuegos=C.props.filter(p=>p.k==='fogata');
+ P('fogata',[PC,PC+1]);P('boca',[boca.x0+3,boca.y0],{act:'Entrar a la cueva',r:1.4});for(const t of TEMA)if(t.lug){const b=lug(t.lug);P('boca',[b.x0+3,b.y0],{act:t.act,r:1.4,bov:t.id})}C.fuegos=C.props.filter(p=>p.k==='fogata');
  const at=donde==='cueva'?[boca.x0+3.5,boca.y0+3]:[PC,PC+3];C.h.x=at[0]*CQ;C.h.z=at[1]*CQ;C.h.dir=donde==='cueva'?0:Math.PI;if(C.h.pet){C.h.pet.x=C.h.x-1.2;C.h.pet.z=C.h.z}C.room=donde==='cueva'?boca.i:0;C.h.caldo=C.caldos=S.pra.q.olla===2?3:2;
- praCerca(S,C);C.ev=[];praMarcas(S,C);return C}
+ cristalCampo(C);praCerca(S,C);C.ev=[];praMarcas(S,C);return C}
 
 // ---------- Encargos ----------
 // Lugares que piden los encargos en curso; los cumplidos señalan a quien paga

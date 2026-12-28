@@ -76,7 +76,7 @@ function selvaEstado(C,m,h){
  m.fa=2;m.t=m.T=.24}
 // A media vida la piedra se parte: onda alrededor y sale el jaguar de fuego
 function selvaMuda(C,m){m.forma=BICHO[m.k].muda;m.st='mareo';m.t=.9;m.y=0;m.up=false;m.vel=1.18;C.zon=C.zon.filter(z=>z.m!==m);if(!cuevaLibre(C,m.x,m.z,.85)){const r=C.R[m.room];m.x=r.x;m.z=r.z}
- circ(C,m,m.x,m.z,4.6,1,1,{fuego:0,roca:1});emit(C,'muda',{x:m.x,z:m.z,i:m.i})}
+ circ(C,m,m.x,m.z,4.6,1,1,{fuego:0,roca:m.k==='jaguarpiedra'?1:0,luz:m.k==='dragoncristal'?1:0});emit(C,'muda',{x:m.x,z:m.z,i:m.i,k:m.k})}
 
 // ---------- Veneno de la serpiente: se acumula, se contagia y pasa a otros al morir ----------
 const PONMAX=6,PONM=.045,PONR=2.4;
