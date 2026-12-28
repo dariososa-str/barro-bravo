@@ -9,7 +9,7 @@ const corre=(C,s,I={},f)=>{for(let i=0;i<s*60&&!C.over;i++){G.cuevaPaso(C,I,1/60
 
 test('cristal: criaturas propias, sus lugares en todos los mundos y cristales al alcance',()=>{
  const l=G.criaDe(7).map(x=>x[0]);A.ok(l.length>=13);for(const k of l)A.deepEqual([...BICHO[k].b],[7],k);
- for(let s=1;s<=24;s++){const W=G.praMundo(s*911);for(const id of['nidodragon','subhadas','gruta']){const r=W.L.find(r=>r.id===id);A.ok(r,s+' '+id);A.equal(r.b,7,s+' '+id)}A.equal(W.L.find(r=>r.id==='nidodragon').lo,30)}
+ for(let s=1;s<=24;s++){const W=G.praMundo(s*911);for(const id of['nidodragon','subhadas','gruta']){const r=W.L.find(r=>r.id===id);A.ok(r,s+' '+id);A.equal(r.b,7,s+' '+id)}A.equal(W.L.find(r=>r.id==='nidodragon').lo,175)}
  const S=heroe('mago');S.pra.s=911;const C=G.praderaNueva(S);A.ok(C.lum.length>10);for(const p of C.lum)A.ok(G.cuevaLibre(C,p.x,p.z,.3))});
 test('cristal: Aurora vuela, dispara, cae y queda en el suelo; cambia a media vida',()=>{
  for(const s of[911,1822,2733]){const S=heroe('guerrero');S.pra.s=s;const C=G.praderaNueva(S),r=C.R.find(r=>r.id==='nidodragon'),h=C.h;C.mon=[];C.R.forEach(q=>{q.pob=true;q.done=q!==r});h.x=r.x+3;h.z=r.z;const j=G.cuevaMon(C,'dragoncristal',r.x,r.z,r.i,false);r.live=true;j.st='va';let alto=0,caes=0,suelo=0,luz=0,mu=0,pega=0;

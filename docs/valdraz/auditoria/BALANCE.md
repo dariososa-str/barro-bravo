@@ -4,6 +4,8 @@
 
 Todo lo demás de este documento es **propuesta sin programar**. Cada dato indica si está medido o supuesto.
 
+> **Actualización del 2026-12-28:** la etapa C ya aplicó la curva, la dificultad y las clases, con valores nuevos. Ver COMPARACION_C.md. Lo que sigue es la auditoría previa: `REF=nuevo` ya no existe en los scripts.
+
 ## Resumen
 
 1. **60 horas de farmeo efectivo son unas 107 horas de juego real** si solo se farmea (entre 88 y 131 según los hábitos).
@@ -201,7 +203,7 @@ Antes del nivel 50 la mejora debe costar muy poco.
 
 ## 11. Pendientes de balance
 
-Pedidos por Darío el 2026-12-28. **Sin implementar.** No forman parte de la etapa A.
+Pedidos por Darío el 2026-12-28. Muertes y clases se resolvieron en la etapa C. **El desplazamiento sigue pendiente.**
 
 | Pendiente | Medido hoy | Condición o meta |
 |---|---|---|

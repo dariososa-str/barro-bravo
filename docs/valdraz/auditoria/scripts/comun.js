@@ -12,8 +12,3 @@ function viste(S,q){const cl=S.cl,L=S.lvl,sets=Object.values(G.SETSD(cl)).slice(
  const it=(s,k)=>({...G.mkItem(l,r,s,cl),k});S.gear={};['cabeza','torso','manos','pies'].forEach((s,i)=>{S.gear[s]=it(s,sets[q==='optimo'?0:q==='promedio'?(i<2?0:i-1):i%3][s])});
  S.gear.arma=G.mkItem(l,r,'arma',cl);if(q==='optimo')S.gear.alas={i:0,s:'alas',k:'dragon',r:0,l:L,c:0,a:[],e:null,p:null};return S}
 module.exports={G,X,rng,NIV,CL,med,prom,nivel,viste};
-// REF=nuevo prueba en memoria la referencia de enemigos propuesta: igual hasta el nivel 50 y más suave después.
-// Factores [nivel, vida, ataque]; se interpolan sobre los nodos de REFN. No cambia ningún archivo del juego.
-const FAC=[[50,1,1],[100,.78,.72],[150,.62,.56],[175,.55,.5],[200,.48,.46],[300,.48,.46]];
-if(process.env.REF==='nuevo'){const R=G.run('REFN'),v0=[60,80,100,125,150,175,200].map(l=>[l,...G.refNivel(l)]),fac=l=>{let i=FAC.findIndex(f=>f[0]>=l);if(i<1)return[1,1];const a=FAC[i-1],b=FAC[i],q=(l-a[0])/(b[0]-a[0]);return[1,2].map(j=>a[j]*(b[j]/a[j])**q)};
- const n=v0.map(([l,h,a,d])=>{const f=fac(l);return[l,Math.round(h*f[0]),Math.round(a*f[1]),Math.round(d)]});R.splice(R.findIndex(r=>r[0]===60),R.length,...n,[300,n[6][1]*2,n[6][2]*2,n[6][3]*1.5]);module.exports.REFN=R}

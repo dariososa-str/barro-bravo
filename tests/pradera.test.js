@@ -3,7 +3,7 @@ const test=require('node:test'),A=require('node:assert/strict'),{cargar,rng}=req
 const G=cargar(),X=require('./explorador')(G,rng(7)),{PN,CQ}=G;
 const nueva=(seed=1,f)=>{G.setRnd(rng(seed));const S=G.claseNueva('guerrero');if(f)f(S);return[S,G.praderaNueva(S)]};
 // Un héroe de clase con equipo de su nivel, como llega un jugador de verdad
-const equipa=(S,lv,cl)=>{Object.assign(S,G.claseNueva(cl),{pra:S.pra});while(S.lvl<lv)G.gainXp(S,G.need(S.lvl));S.pend=0;for(const q of['arma','cabeza','torso','manos','pies'])S.gear[q]=G.mkItem(Math.max(1,lv-1),1,q,cl)};
+const equipa=(S,lv,cl)=>{Object.assign(S,G.claseNueva(cl),{pra:S.pra});while(S.lvl<lv)G.gainXp(S,G.need(S.lvl));while(S.pend){const c=G.choices(S);G.take(S,c[S.pend%c.length])}for(const q of['arma','cabeza','torso','manos','pies'])S.gear[q]=G.mkItem(Math.max(1,lv-1),1,q,cl)};
 const pasa=(S,C,t,I={})=>{for(let i=0;i<t*30;i++)G.praderaPaso(S,C,typeof I==='function'?I():I,1/30)};
 const va=(S,C,x,z)=>{C.h.x=x;C.h.z=z;pasa(S,C,.1)},lug=(C,id)=>C.R.find(r=>r.id===id);
 
@@ -21,7 +21,7 @@ test('mundo: es el mismo al volver, sigue donde quedaste y solo cambia si lo pid
  const a=G.praMundo(77),b=(G.praMundo(78),G.praMundo(77));A.deepEqual(a.T,b.T);A.equal(JSON.stringify(a.O),JSON.stringify(b.O));G.setRnd()});
 test('mundo: un cofre abierto se llena de nuevo después de una hora, sin que lo veas',()=>{const[S,C]=nueva(5),p=C.props.find(p=>p.k==='cofre'&&p.id===3);p.used=true;S.pra.u[3]=1;S.pra.r=G.PREFILL+5;C.h.x=p.x+5;C.h.z=p.z;G.praCofres(S,C);A.ok(p.used);C.h.x=p.x+80;S.pra.r=G.PREFILL-9;G.praCofres(S,C);A.ok(p.used);S.pra.r=G.PREFILL+5;G.praCofres(S,C);A.ok(!p.used&&!S.pra.u[3]);G.setRnd()});
 test('mundo: tótems, viaje y niveles por zona',()=>{const[S,C]=nueva(4),r=C.R.find(r=>r.k==='refugio'),a=C.R.filter(r=>r.k==='pelea');A.ok(!G.praderaViaja(S,C,r.i));va(S,C,r.x,r.z);A.ok(S.pra.w[r.i]);va(S,C,...[G.PC*CQ,(G.PC+3)*CQ]);A.ok(S.pra.w[0]);A.ok(G.praderaViaja(S,C,r.i));A.ok(G.cuevaLibre(C,C.h.x,C.h.z,.4));A.ok(G.near(C.h,r)<5);
- const v=a.find(r=>r.b===5);A.ok(v.lo>=26);va(S,C,v.x,v.z);A.ok(v.live&&v.niv===v.lo&&C.f===v.lo);A.ok(!G.praderaViaja(S,C,0),'en pelea no se viaja');S.lvl=99;A.equal(G.praNivel(S,v),v.lo+8);A.ok(C.mon.length<60);G.setRnd()});
+ const v=a.find(r=>r.b===5);A.ok(v.lo>=100);va(S,C,v.x,v.z);A.ok(v.live&&v.niv===v.lo&&C.f===v.lo);A.ok(!G.praderaViaja(S,C,0),'en pelea no se viaja');S.lvl=99;A.equal(G.praNivel(S,v),v.lo);A.ok(C.mon.length<60);G.setRnd()});
 test('pradera: encargo completo, una sola paga',()=>{
  const[S,C]=nueva();va(S,C,lug(C,'huerta').x+18,lug(C,'huerta').z);A.equal(G.praDe(S,'greda')[1],'nuevo');A.equal(G.praEntrega(S,C,'babosas'),null);A.ok(G.praAcepta(S,C,'babosas'));A.ok(!G.praAcepta(S,C,'babosas'));
  for(const m of C.mon.filter(m=>m.k==='babosa')){m.st='va';C.h.f.atk=1e9;C.ev.length=0;G.cuevaMuere(C,m)}

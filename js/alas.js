@@ -5,8 +5,8 @@ const RECETA={
  mariposa:[0,0,12,2],hada:[0,0,18,3],angel:[0,0,24,5],
  hoja:[1,1,15,3],luna:[1,1,20,4],cuervo:[1,1,25,5],
  hueso:[2,2,18,3],murcielago:[2,2,24,5],
- escarcha:[3,3,20,4],cristal:[3,3,26,5],
- engranaje:[4,4,20,4],espadas:[4,4,25,5],serafin:[4,4,30,6],
+ escarcha:[4,3,20,4],cristal:[4,3,26,5],
+ engranaje:[3,4,20,4],espadas:[3,4,25,5],serafin:[3,4,30,6],
  fenix:[5,5,22,4],dragon:[5,5,30,6],demonio:[6,5,35,8],
  gallina:[7,9,30,6],quetzal:[8,6,28,6],aurora:[9,7,30,7],manto:[10,8,32,8]};
 const alaPide=k=>{const[j,z,c,r]=RECETA[k];return{j,z,c,r,oro:winGold(JEFES[j].lv)*10}};

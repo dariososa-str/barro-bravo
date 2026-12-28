@@ -29,8 +29,9 @@ const DONES={
  filo:{n:'Ojo de cazador',d:'20% más de golpes críticos.',c:'#2f8a57'}};
 const cidx=(x,y)=>y*CN+x,ctile=v=>Math.floor(v/CQ);
 // Con clase, la cueva acompaña tu nivel: cada profundidad suma vida y daño (cuevaMon)
-const cueNivel=(S,d)=>Math.min(FLOORMAX,Math.max(1,S.lvl-1,1+(d-1)*2));
-const cueMax=S=>Math.min(CUEMAX,(S.cue||0)+1);
+// Cada profundidad tiene su nivel fijo: de 1 a 200 en 50 profundidades. Se entra por la que sigue, sin alejarse más de dos de la que va con tu nivel
+const cueNivel=(S,d)=>Math.round(1+(d-1)*(NIVMAX-1)/(CUEMAX-1)),cueProf=l=>1+Math.floor((l-1)*(CUEMAX-1)/(NIVMAX-1));
+const cueMax=S=>Math.min(CUEMAX,clamp((S.cue||0)+1,cueProf(S.lvl),cueProf(S.lvl)+2));
 
 // El mapa y el armado de cada mazmorra están en mazmorra.js
 // Botín del nivel de la zona, siempre de tu clase
@@ -48,7 +49,7 @@ const cuevaMuro=(C,x,z)=>cuevaSolid(C,x,z,true);
 const cuevaSolid=(C,x,z,al)=>{const a=ctile(x),b=ctile(z);if(a<0||b<0||a>=C.n||b>=C.n)return true;const i=b*C.n+a;const q=C.agu?C.agu[i]:0;return!C.map[i]&&!(q&&(al||q%2))||C.doors.some(d=>d.shut&&d.cells.includes(i))};
 const cuevaLibre=(C,x,z,r,al)=>!cuevaSolid(C,x-r,z-r,al)&&!cuevaSolid(C,x+r,z-r,al)&&!cuevaSolid(C,x-r,z+r,al)&&!cuevaSolid(C,x+r,z+r,al);
 function cuevaLugar(C,r,m=1,lejos=0){for(let i=0;i<60;i++){const x=(r.x0+m+rnd()*(r.w-2*m))*CQ,z=(r.y0+m+rnd()*(r.h-2*m))*CQ;if((!C.zn||C.zn[ctile(z)*C.n+ctile(x)]===r.i)&&!aguaEn(C,x,z)&&cuevaLibre(C,x,z,.75)&&(!lejos||Math.hypot(x-C.h.x,z-C.h.z)>lejos))return[x,z]}return[r.x,r.z]}
-function cuevaMon(C,k,x,z,room,asleep=true){const B=BICHO[k],s=1+.05*(C.d-1),hp=Math.max(1,Math.round(C.ref.max*B.hp*s)),m={i:C.uid++,k,x,z,hx:x,hz:z,room,hp,max:hp,atk:C.ref.atk*B.atk*s,def:C.ref.def,lvl:C.f,r:B.r,dir:rnd()*6.28,st:asleep?'duerme':'nace',t:asleep?0:.7,cd:.5+rnd()*B.cd,y:0,kx:0,kz:0,burn:0,burnN:0,cold:0,a:rnd()*6.28,side:rnd()<.5?1:-1,pat:0};C.mon.push(m);return m}
+function cuevaMon(C,k,x,z,room,asleep=true){const B=BICHO[k],hp=Math.max(1,Math.round(C.ref.max*B.hp)),m={i:C.uid++,k,x,z,hx:x,hz:z,room,hp,max:hp,atk:C.ref.atk*B.atk,def:C.ref.def,lvl:C.f,r:B.r,dir:rnd()*6.28,st:asleep?'duerme':'nace',t:asleep?0:.7,cd:.5+rnd()*B.cd,y:0,kx:0,kz:0,burn:0,burnN:0,cold:0,a:rnd()*6.28,side:rnd()<.5?1:-1,pat:0};C.mon.push(m);return m}
 
 // ---------- Simulación ----------
 const near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),emit=(C,t,o={})=>C.ev.push(C.J.length>1?{t,j:C.ja,...o}:{t,...o}),don=(C,k)=>C.dones.includes(k);
@@ -78,7 +79,7 @@ function cuevaPega(C,m,mult,o={}){
 // Cuánto vale cada criatura común: en el mundo hay muchas más, así que cada una deja menos. Jefes y subjefes no cambian
 const comun=(C,B)=>B.boss||B.sub?1:C.campo?1/3:.5;
 // Lo que deja un monstruo a cada uno que cobra
-function cuevaPremio(C,m,w){const B=BICHO[m.k];C.loot.xp=safe(C.loot.xp+winXp(C.f)*.16*w*comun(C,B));for(let i=0;i<(B.boss?14:B.sub?9:B.big?C.campo?4:6:m.eli?C.campo?3:5:m.cria?0:m.k==='babosita'?C.campo?0:1:C.campo?+(rnd()<.7):2);i++)cuevaDrop(C,m.x,m.z,'moneda',winGold(C.f)*.07*(B.boss?2:1));
+function cuevaPremio(C,m,w){const B=BICHO[m.k],px=C.campo&&C.R[m.room]&&BIOMA[C.R[m.room].b]?BIOMA[C.R[m.room].b].px||1:1;C.loot.xp=safe(C.loot.xp+winXp(m.lvl)*.16*w*comun(C,B)*px*xpDif(C.dueno?C.dueno.lvl:m.lvl,m.lvl));for(let i=0;i<(B.boss?14:B.sub?9:B.big?C.campo?4:6:m.eli?C.campo?3:5:m.cria?0:m.k==='babosita'?C.campo?0:1:C.campo?+(rnd()<.7):2);i++)cuevaDrop(C,m.x,m.z,'moneda',winGold(C.f)*.07*(B.boss?2:1));
  if(don(C,'sed'))cuevaCura(C,C.h.max*.05);if(C.h.f.cl){if(C.h.f.M.kheal)cuevaCura(C,C.h.max*C.h.f.M.kheal);if(C.h.f.cl==='nigromante')C.tumbas.push({x:m.x,z:m.z,t:12})}if(rnd()<(B.big?1:C.campo?.08:.13))cuevaDrop(C,m.x,m.z,'carne',.16)}
 const cuevaCuenta=(C,m)=>{if(C.bes)C.bes[m.k]=(C.bes[m.k]||0)+1;criaBotin(C,m)},cuevaMimo=(C,m)=>{if(m.k==='mimo')for(const r of[2,1])cuevaDrop(C,m.x,m.z,'objeto',botin(C,r))};
 function cuevaMuere(C,m){
@@ -253,7 +254,7 @@ function cuevaIA(C,m,dt){
 // ---------- Cierre ----------
 // why: 'fin' (venciste al jefe), 'salida' (te fuiste) o 'caida' (conservas 60% de monedas, 80% de experiencia y la mitad de los objetos)
 function cuevaCierra(S,C,why){if(C.cobrada)return null;C.cobrada=true;const L=C.loot,q=why==='caida',o={why,d:C.d,kills:C.kills,items:[],sold:0,t:C.t,salas:C.R.filter(r=>r.done).length};
- o.gold=coins(S,L.gold*(q?.6:1)*goldM(S));const x=gainXp(S,(L.xp+(why==='fin'?winXp(C.f)*2:0))*(q?.8:1));o.xp=x.n;o.ups=x.ups;o.bones=why==='fin'?L.bones:0;S.bones+=o.bones;
+ o.gold=coins(S,L.gold*(q?.6:1)*goldM(S));const x=gainXp(S,(L.xp+(why==='fin'?winXp(C.f)*2*xpDif(S.lvl,C.f):0))*(q?.8:1));o.xp=x.n;o.ups=x.ups;o.bones=why==='fin'?L.bones:0;S.bones+=o.bones;
  guarda(S,q?L.items.slice(0,Math.ceil(L.items.length/2)):L.items,o);
  if(why==='fin'&&!C.tema.fijo&&C.d>(S.cue||0)){S.cue=Math.min(CUEMAX,C.d);o.nueva=S.cue<CUEMAX}
  if(o.gold)track(S,'coin',o.gold);if(why==='fin')track(S,'maz');noteLeg(S);return o}

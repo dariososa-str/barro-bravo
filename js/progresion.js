@@ -1,15 +1,21 @@
 'use strict';
 // Progresión: estado de la partida, niveles, equipo recomendado, misiones y logros.
 // Versión del guardado. La 3 es la primera de Valdraz (la 2 era Barro Bravo). Al subirla, agrega el paso en MIGRA y una partida de ejemplo en tests/partidas
-const SAVEV=3;
-const need=l=>18+l*15;
+// La 4 trae niveles fijos por región, tope 200 y el Coloso de Bronce antes que Ventisca
+const SAVEV=4;
+// Experiencia para pasar del nivel l al siguiente. La curva suma 60 horas de farmeo efectivo del 1 al 200: cada nivel pide 1,2 minutos más 10 segundos por nivel.
+// RITMO: criaturas comunes que vence por hora el jugador simulado con equipo promedio; una persona, la mitad. Si cambia la dificultad hay que volver a medirlo
+// (docs/valdraz/auditoria/scripts/regiones.js)
+const RITMO=[[1,2850],[50,2800],[65,2200],[200,2200]],HORAS=60;
+const ritmo=l=>{const i=Math.max(1,RITMO.findIndex(r=>r[0]>=l)),a=RITMO[i-1],b=RITMO[i];return(a[1]+(b[1]-a[1])*(l-a[0])/(b[0]-a[0]))/2};
+const minNivel=l=>(1.2+.168*l)*HORAS/59.7,need=l=>Math.round(ritmo(Math.min(l,NIVMAX))*winXp(l)*.16/3*minNivel(l)/60);
 // Partida sin personaje: claseNueva (clases.js) la completa.
 function newState(){return{v:SAVEV,id:idNuevo(),cl:null,name:'',lvl:1,xp:0,gold:60,pend:0,str:6,agi:6,vit:6,spd:6,hz:{},ord:[],pas:{},
   gear:{},bag:[],shop:[],cap:24,asell:-1,leg:[],pets:{},pet:null,eggs:0,bones:0,tot:{},cue:0,pra:praNueva(),his:hisNueva(),ala:{},bes:{},rec:{},
   mis:[],ach:[],st:{},tip:{},at:0,mute:false,music:true,vm:55,vs:80,cal:0,cam:100}}
 const hero=S=>heroeClase(S);
 // ---------- Subir de nivel ----------
-function gainXp(S,n){n=Math.round(safe(n)*(1+tot(S,'sabio')));S.xp=safe(S.xp+n);let ups=0;while(S.xp>=need(S.lvl)&&S.lvl<FLOORMAX){S.xp-=need(S.lvl);S.lvl++;S.pend++;ups++;for(const k in STAT)S[k]++;claseAprende(S)}if(ups)stock(S);return{n,ups}}
+function gainXp(S,n){n=Math.round(safe(n)*(1+tot(S,'sabio')));S.xp=safe(S.xp+n);let ups=0;while(S.xp>=need(S.lvl)&&S.lvl<NIVMAX){S.xp-=need(S.lvl);S.lvl++;S.pend++;ups++;for(const k in STAT)S[k]++;claseAprende(S)}if(S.lvl>=NIVMAX)S.xp=0;if(ups)stock(S);return{n,ups}}
 const choices=S=>claseElige(S);
 function take(S,c){if(S.pend<1)return;if(c.hz)S.hz[c.hz]=Math.min(HMAX,(S.hz[c.hz]||0)+1);else if(c.pa)S.pas[c.pa]=Math.min(PAMAX,(S.pas[c.pa]||0)+1);else S[c.s]+=4;S.pend--}
 // ---------- Equipo recomendado ----------

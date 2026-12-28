@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),A=require('node:assert/strict'),{cargar,rng}=require('./cargar');
 const G=cargar(),X=require('./explorador')(G,rng(99));
-const nueva=(seed,d=1,f)=>{G.setRnd(rng(seed));const S=G.claseNueva('guerrero');S.cue=50;if(f)f(S);return[S,G.cuevaNueva(S,d)]};
+const nueva=(seed,d=1,f)=>{G.setRnd(rng(seed));const S=G.claseNueva('guerrero');S.cue=50;S.lvl=Math.max(1,(d-3)*4+2);if(f)f(S);return[S,G.cuevaNueva(S,d)]};
 const quieto=(C,t,I={})=>{for(let i=0;i<t*60;i++)G.cuevaPaso(C,I,1/60)};
 
 test('cueva: 200 mazmorras conectadas, de 25 a 30 zonas, y nadie nace en la roca',()=>{

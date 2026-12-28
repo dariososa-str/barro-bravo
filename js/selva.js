@@ -140,4 +140,4 @@ function selvaTrampas(C,r,l){const N=CN,X=i=>i%N,Y=i=>Math.floor(i/N),bo=C.E.fla
 // ---------- El agua de la selva: quien la vadea a pie puede despertar a un caimán ----------
 function selvaAgua(S,C,dt){const h=C.h,i=Math.floor(h.z/CQ)*C.n+Math.floor(h.x/CQ);if(C.caT>C.t||h.vuela||!h.en||C.bio[i]!==6)return;C.caiman=(C.caiman||0)+dt;if(C.caiman<2.4)return;C.caiman=0;C.caT=C.t+16;
  C.mon=C.mon.filter(m=>!m.rio||near(m,h)<45);if(C.mon.some(m=>m.rio&&vivo(m)))return;
- for(let t=0;t<24;t++){const a=rnd()*6.28,d=2.8+rnd()*2.5,x=h.x+Math.sin(a)*d,z=h.z+Math.cos(a)*d;if(!aguaEn(C,x,z)||!cuevaLibre(C,x,z,.8))continue;const g=C.ref,f=clamp(S.lvl,BIOMA[6].min+HISN*S.his.d,BIOMA[6].min+HISN*S.his.d+8);C.ref=cuevaRef(S,f);const m=cuevaMon(C,'caiman',x,z,C.room,false);C.ref=g;m.rio=1;m.cd=.2;m.prox='golpe';emit(C,'emerge',{x,z});return}}
+ for(let t=0;t<24;t++){const a=rnd()*6.28,d=2.8+rnd()*2.5,x=h.x+Math.sin(a)*d,z=h.z+Math.cos(a)*d;if(!aguaEn(C,x,z)||!cuevaLibre(C,x,z,.8))continue;const g=C.ref,f=praZona(C,h);C.ref=cuevaRef(S,f);const m=cuevaMon(C,'caiman',x,z,C.room,false);C.ref=g;m.lvl=f;m.rio=1;m.cd=.2;m.prox='golpe';emit(C,'emerge',{x,z});return}}

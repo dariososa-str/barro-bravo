@@ -3,7 +3,7 @@ const test=require('node:test'),A=require('node:assert/strict'),{cargar,rng}=req
 const G=cargar(),{BICHO,ATAQ,JEFES,LUGAR,ELITE}=G,X=require('./explorador')(G,rng(7));
 const campo=(cl='guerrero',s=1,f)=>{G.setRnd(rng(s));const S=G.claseNueva(cl);if(f)f(S);return[S,G.praderaNueva(S)]};
 const vacia=C=>{C.mon=[];C.R.forEach(r=>{r.m=null;r.pob=true;r.done=true})};
-const nivel=(S,lv,cl)=>{while(S.lvl<lv)G.gainXp(S,G.need(S.lvl));S.pend=0;G.hechDe(cl).forEach((q,i)=>{if(lv>=G.HNIV[i])S.hz[q]=Math.min(5,1+Math.floor(lv/8))});for(const q of['arma','cabeza','torso','manos','pies'])S.gear[q]=G.mkItem(Math.max(1,lv-1),Math.min(3,1+Math.floor(lv/8)),q,cl)};
+const nivel=(S,lv,cl)=>{while(S.lvl<lv)G.gainXp(S,G.need(S.lvl));while(S.pend){const c=G.choices(S);G.take(S,c[S.pend%c.length])}G.hechDe(cl).forEach((q,i)=>{if(lv>=G.HNIV[i])S.hz[q]=Math.min(5,1+Math.floor(lv/8))});for(const q of['arma','cabeza','torso','manos','pies'])S.gear[q]=G.mkItem(Math.max(1,lv-1),Math.min(3,1+Math.floor(lv/8)),q,cl)};
 
 test('historia: siete jefes cada vez más fuertes, con guarida, fases y un subjefe por bioma',()=>{
  A.equal(G.JEFN,7);JEFES.slice(0,7).forEach((j,i)=>{const B=BICHO[j.k],L=LUGAR.find(l=>l.id===j.l);A.ok(B.boss&&L&&L.m[0]===j.k&&L.cerco,j.k);A.ok(j.ll&&j.es&&j.a&&j.z);if(i){A.ok(j.lv>JEFES[i-1].lv);A.equal(L.lo,j.lv);A.ok(B.fases.length>=2);A.ok(new Set(B.fases.flat()).size>=4)}});

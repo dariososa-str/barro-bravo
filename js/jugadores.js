@@ -35,10 +35,10 @@ function jugJunto(C,j,o){const J=C.J[j],h=J.h;let x=o.x,z=o.z;for(let i=0;i<16;i
 function jugCae(C){const h=C.h;h.st='caido';h.caeT=CAIDOT;h.ayuda=0;C.fur=null;if(jugVarios(C)&&C.J.some(jugPie))return emit(C,'derriba',{x:h.x,z:h.z});jugTodos(C)}
 function jugTodos(C){if(C.over||C.J.some(jugPie))return;C.over='caida';emit(C,'fin',{why:'caida'})}
 function jugLevanta(C,v=LEVANTAV){const h=C.h;Object.assign(h,{st:'libre',t:0,hp:Math.max(1,Math.round(h.max*v)),inv:2,vx:0,vz:0,ayuda:0,caeT:0});emit(C,'levanta',{x:h.x,z:h.z})}
-// Los caídos: los levanta un compañero quieto al lado y sin que le peguen. En el mundo abierto, si nadie llega, despiertan en un tótem; en la mazmorra, al despejar la zona
+// Los caídos: los levanta un compañero quieto al lado y sin que le peguen. En el mundo abierto, si nadie llega, despiertan en un tótem; en la mazmorra, en la entrada, o antes si el grupo despeja la zona. Nadie sigue caído más de CAIDOT
 function jugCaidos(C,dt){if(!jugVarios(C)||C.over)return;C.J.forEach((J,j)=>{if(J.fuera||J.h.st!=='caido')return;const h=J.h;h.caeT-=dt;
   const a=C.J.find(o=>o!==J&&jugPie(o)&&near(o.h,h)<LEVANTAR&&!o.h.mov&&o.h.st==='libre'&&!(o.h.hurt>0));h.ayuda=a?h.ayuda+dt:0;if(a)a.act=C.t;
-  jugCon(C,j,()=>{if(h.ayuda>=LEVANTAT)jugLevanta(C);else if(h.caeT<=0&&C.campo)praLevanta(C)})})}
+  jugCon(C,j,()=>{if(h.ayuda>=LEVANTAT)jugLevanta(C);else if(h.caeT<=0){if(C.campo)praLevanta(C);else{const r=C.R.find(r=>r.k==='inicio');jugJunto(C,j,r);J.room=r.i;jugLevanta(C)}}})})}
 // ---------- Paso fijo ----------
 // La simulación avanza siempre de a PASO. acumula: {r: lo que sobró}. paso(primero) hace uno. Devuelve qué parte del siguiente ya pasó, para suavizar el dibujo
 const PASO=1/60,PASOMAX=6;

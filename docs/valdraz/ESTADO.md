@@ -3,10 +3,18 @@
 - Fecha base: 2026-12-28.
 - Diseño v1.0 consolidado. No implica que las mecánicas estén programadas.
 - Nombre, logo y concepto de menú aprobados. El menú de referencia es un mockup independiente, no una pantalla integrada.
-- Repo indicado por Darío: dariososa-str/barro-bravo. Inventario técnico hecho sobre `e6a9540`: ver auditoria/INVENTARIO.md. El código del juego no se modificó.
-- Auditoría completa: INVENTARIO.md, DIAGNOSTICO.md, BALANCE.md (propuesta vigente), ARQUITECTURA.md y MUNDO.md, en auditoria/. Siguiente paso: que Darío autorice la etapa A (guardado nuevo, Three.js local, nombre Valdraz).
+- Repo indicado por Darío: dariososa-str/barro-bravo. Inventario técnico hecho sobre `e6a9540`: ver auditoria/INVENTARIO.md. Ese inventario describe el código de antes de las etapas A, B y C.
+- Auditoría completa: INVENTARIO.md, DIAGNOSTICO.md, BALANCE.md (propuesta vigente), ARQUITECTURA.md y MUNDO.md, en auditoria/. Etapas A, B y C hechas; el balance vigente está en COMPARACION_C.md.
 - Pendientes de medición: escalado grupal (requiere varios jugadores en la simulación) y rendimiento en una PC real.
 - Propuestas aún abiertas: nombres finales de subclases/biomas/NPC, cifras exactas de balance, tarifas, capacidades, tiempos de respawn y detalles de sincronización; alcance por etapa se determina por auditoría.
+
+## Continuar desde otra computadora
+- **Rama:** `valdraz/etapa-a` (contiene las etapas A, B y C; `main` sigue en la versión anterior, Barro Bravo).
+- **Traerla:** `git clone -b valdraz/etapa-a https://github.com/dariososa-str/barro-bravo.git`, o en una copia existente `git fetch` y `git switch valdraz/etapa-a`.
+- **Usarla:** necesita Node.js, sin instalar paquetes. `npm start` abre el juego en http://localhost:8124 y `node --test tests/*.test.js` corre las pruebas (unos 3 minutos).
+- **Partidas:** no viajan con el repositorio. Para llevar un personaje, usar en el juego Campamento, Partida, que guarda y trae el archivo `valdraz.json`. No agregar ese archivo a git.
+- **Hecho:** A (guardado, sin internet, nombre), B (varios jugadores en la simulación, sin red) y C (nivel 200, regiones fijas, dificultad y clases).
+- **Sigue:** etapa D (equipo) de auditoria/ARQUITECTURA.md, cuando Darío la autorice. Antes conviene jugar un rato para comprobar el ritmo y la dificultad de los jefes.
 
 ## Registro para futuras sesiones
 Agregar entradas breves con fecha, tarea, decisiones aprobadas, archivos modificados, pruebas, hallazgos, bloqueos y próximo paso. No duplicar documentos completos.
@@ -68,3 +76,14 @@ Agregar entradas breves con fecha, tarea, decisiones aprobadas, archivos modific
 - **Pruebas:** 158 pruebas, 17 nuevas; todas pasan en una corrida completa. Con un jugador, 35 partidas simuladas (5 clases; 6 mazmorras y mundo abierto) dieron el mismo resultado exacto que antes del cambio.
 - **No incluido:** red, dibujar a los compañeros, vida de enemigos según el grupo, bono de experiencia por grupo ni modo sincronizado. Las trampas del templo reaccionan al jugador más cercano. Sigue pendiente comparar criaturas solo con sus vecinas para bajar el costo con muchas activas.
 - **Reanudar en:** etapa C de ARQUITECTURA.md, con autorización.
+
+### 2026-12-28 · Etapa C: progresión y dificultad
+- **Rama:** valdraz/etapa-a. Las etapas A y B están en el commit 8206f86; la C, en el siguiente. Rama subida a GitHub por pedido de Darío, sin fusionar con main.
+- **Pedido por Darío:** tope 200, niveles fijos por región, curva de 60 horas, menos muertes, clases parejas y compatibilidad con partidas. Mantener provisionalmente 3 s de reanimación y 40% de vida.
+- **Hecho:** ver auditoria/COMPARACION_C.md, con todos los números. Medido: 58,2 horas efectivas, clases de 55 a 61 y 2 caídas en 11,9 horas simuladas, ambas en regiones ajenas.
+- **Corregido de la etapa B:** en la mazmorra, el derribado podía esperar más de 60 s. Ahora vuelve en la entrada con 40% de vida.
+- **Decisiones provisionales mías, a confirmar:** Cristal 150–175 e Isla 175–200 hasta que existan la Capital y el Abismo; Selva 70–90; experiencia menor por diferencia de nivel (completa hasta 5, después 10% por nivel); más experiencia en Desierto, Selva (1,2) e Isla (1,65).
+- **Guardado:** versión 4, con copia previa y partida de ejemplo.
+- **Pruebas:** 168 de 168 en una corrida completa, 10 nuevas. Navegador: partida versión 3 convertida con copia, sin errores.
+- **Pendiente:** ritmo de una persona, caminata, penalización por muerte, dificultad de jefes, vida y experiencia según el grupo.
+- **Reanudar en:** etapa D (equipo), con autorización.

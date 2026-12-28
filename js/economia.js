@@ -12,6 +12,8 @@ const give=(S,t)=>{const v=mete(S,t),c=`Consigues: ${iname(t)} (${RAR[t.r][0].to
 function guarda(S,l,o){o.lleno=o.lleno||[];o.solo=o.solo||[];for(const t of l){if(t.r<=S.asell&&t.r<4){S.gold=safe(S.gold+isell(t));o.solo.push(t);continue}const v=mete(S,t);if(v)o.lleno.push(v);if(v!==t)o.items.push(t)}o.items=o.items.filter(t=>S.bag.includes(t));o.sold=o.lleno.length+o.solo.length}
 const ventaTxt=o=>[['Mochila llena: vendiste',o.lleno],['Venta automática:',o.solo]].filter(([,l])=>l&&l.length).map(([a,l])=>`${a} ${l.length>2?`${l.length} objetos`:l.map(iname).join(' y ')} por ${l.reduce((n,t)=>n+isell(t),0)} monedas.`).join(' ');
 const winGold=f=>12+f*6,winXp=f=>14+f*9;
+// Parte de la experiencia que da una criatura de nivel f a alguien de nivel l: completa hasta 5 niveles de diferencia, después 10% menos por nivel
+const xpDif=(l,f)=>clamp(1-.1*(Math.abs(l-f)-5),.1,1);
 const capCost=S=>150+((S.cap-24)/6)**2*350+(S.cap-24)*40,CAPMAX=60;
 // Un objeto no puede pasar de tu nivel + 5: así el equipo nuevo sigue importando.
 const upCost=t=>Math.round(iprice(t)*.45),upCap=S=>S.lvl+5,canUp=(S,t)=>t.l<upCap(S)&&S.gold>=upCost(t);

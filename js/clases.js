@@ -2,11 +2,11 @@
 // Clases del mundo abierto: hechizos, pasivas, armas, conjuntos y alas. Sin DOM. La simulación (cueva.js) llama a clase*.
 // per: segundos por golpe; alc: alcance del golpe; lejos: pelea a distancia. hp y atk multiplican los de un luchador común.
 const CLASE={
- guerrero:{n:'Guerrero',rol:'Aguanta y pega fuerte de cerca',d:'Mucha vida, armadura pesada y golpes que tumban. Se mete en el medio y sale caminando.',hp:1.25,atk:1.05,per:.5,alc:3.2,c:'#b5313c',st:{str:8,agi:4,vit:8,spd:4}},
+ guerrero:{n:'Guerrero',rol:'Aguanta y pega fuerte de cerca',d:'Mucha vida, armadura pesada y golpes que tumban. Se mete en el medio y sale caminando.',hp:1.25,atk:1.3,per:.5,alc:3.2,c:'#b5313c',st:{str:8,agi:4,vit:8,spd:4}},
  mago:{n:'Maga',rol:'Magia de área a distancia',d:'Fuego, hielo y rayo desde lejos. Poca vida, pero nada llega a tocarla si sabes moverte.',hp:1.08,atk:1.1,per:.46,alc:10,lejos:1,c:'#3a3fa8',st:{str:8,agi:5,vit:5,spd:6}},
- arquero:{n:'Arquero',rol:'Tiros rápidos y trampas',d:'Dispara sin parar, se escapa de un salto y deja trampas en el camino. Lo acompaña un halcón.',hp:1.16,atk:1.12,per:.4,alc:11.5,lejos:1,c:'#3f7a45',st:{str:7,agi:7,vit:5,spd:5}},
- nigromante:{n:'Nigromante',rol:'Levanta muertos y roba vida',d:'Sus esqueletos pelean por él. Pudre, drena y hace estallar lo que ya cayó.',hp:1.05,atk:1,per:.54,alc:3.4,c:'#4a3f6b',st:{str:7,agi:4,vit:7,spd:6}},
- asesina:{n:'Asesina',rol:'Rápida, letal por la espalda',d:'Desaparece, aparece atrás y remata. Pega más fuerte por la espalda.',hp:1.36,atk:1.14,per:.28,alc:2.8,c:'#d13a5c',st:{str:7,agi:8,vit:5,spd:4}}};
+ arquero:{n:'Arquero',rol:'Tiros rápidos y trampas',d:'Dispara sin parar, se escapa de un salto y deja trampas en el camino. Lo acompaña un halcón.',hp:1.16,atk:1.34,per:.4,alc:11.5,lejos:1,c:'#3f7a45',st:{str:7,agi:7,vit:5,spd:5}},
+ nigromante:{n:'Nigromante',rol:'Levanta muertos y roba vida',d:'Sus esqueletos pelean por él. Pudre, drena y hace estallar lo que ya cayó.',hp:1.12,atk:.94,per:.54,alc:3.4,c:'#4a3f6b',st:{str:7,agi:4,vit:7,spd:6}},
+ asesina:{n:'Asesina',rol:'Rápida, letal por la espalda',d:'Desaparece, aparece atrás y remata. Pega más fuerte por la espalda.',hp:1.36,atk:1.11,per:.28,alc:2.8,c:'#d13a5c',st:{str:7,agi:8,vit:5,spd:4}}};
 const HNIV=[1,2,4,7,11,16],HMAX=5,PAMAX=5; // nivel en que se aprende cada hechizo
 // v(rango) declara los números; de ahí leen la simulación y el texto.
 const X100=x=>Math.round(x*100)+'%';

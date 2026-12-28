@@ -10,7 +10,7 @@ const corre=(C,s,I={},f)=>{for(let i=0;i<s*60&&!C.over;i++){G.cuevaPaso(C,I,1/60
 
 test('isla: tiene sus criaturas y sus tres lugares en todos los mundos',()=>{
  A.ok(G.criaDe(9).length>=8);for(const[k]of G.criaDe(9))A.deepEqual([...BICHO[k].b],[9],k);
- for(let s=1;s<=24;s++){const W=G.praMundo(s*911),R=W.L||W.R;for(const id of['isla','gerencia','subcapataz','boveda']){const r=R.find(r=>r.id===id);A.ok(r&&r.b===9,s+' '+id);if(id==='gerencia')A.equal(r.lo,38)}}});
+ for(let s=1;s<=24;s++){const W=G.praMundo(s*911),R=W.L||W.R;for(const id of['isla','gerencia','subcapataz','boveda']){const r=R.find(r=>r.id===id);A.ok(r&&r.b===9,s+' '+id);if(id==='gerencia')A.equal(r.lo,195)}}});
 test('isla: cada ataque nuevo termina y Juanchala pierde la cabeza a media vida',()=>{const S=heroe('guerrero'),C=claro(S,G.BOVEDA),j=pone(C,'juanchala',4);const vis=new Set();
  let raya=0,rabia=0,desp=0,pega=0;const mira=()=>{for(const z of C.zon)if(z.rayo)raya++;for(const s of C.shots)vis.add(s.ob);for(const z of C.zon)vis.add(z.ob);for(const e of C.ev){if(e.t==='rabia')rabia++;if(e.t==='dice'&&/DESPEDIDO|CALLE/.test(e.s))desp++;if(e.t==='duele')pega++}C.ev=[];C.h.hp=C.h.max};
  corre(C,30,{},mira);A.ok(vis.has('fajo'));A.equal(raya,0);A.equal(desp,0);j.hp=j.max*.49;corre(C,40,{},mira);A.equal(rabia,1);A.ok(raya>0&&desp>0&&pega>0);A.ok(Number.isFinite(j.x+j.z));A.ok(C.zon.length<80&&C.shots.length<80)});

@@ -5,7 +5,7 @@ const setRnd=f=>{rnd=f||Math.random};
 const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),pick=a=>a[ri(0,a.length-1)];
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const NUMMAX=1e15,safe=x=>Number.isFinite(x)?clamp(x,0,NUMMAX):x>0?NUMMAX:0; // ningún valor de juego sale de aquí
-const FLOORMAX=1e5;
+const NIVMAX=200,FLOORMAX=NIVMAX+5; // nivel máximo de personajes y criaturas; los objetos llegan a 5 más
 // Identificador permanente: no se repite entre partidas ni entre PC. No usa rnd, para no mover el azar del juego
 const IDP=Date.now().toString(36)+Math.random().toString(36).slice(2,8).padEnd(6,'0');let idN=0;
 const idNuevo=()=>IDP+'-'+(idN++).toString(36),idVale=i=>typeof i==='string'&&/^[a-z0-9]{8,20}-[a-z0-9]{1,8}$/.test(i);

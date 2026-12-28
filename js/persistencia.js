@@ -5,7 +5,9 @@
 const KEY='valdraz',KEYBAD=KEY+'-rota',KEYBB='barro-bravo-3',SAVEV0=2;
 // MIGRA[n] recibe una partida de la versión n y devuelve la misma en la n+1. Nunca se borra un paso: así cualquier partida llega a la versión actual
 const MIGRA={
- 2:o=>o // de Barro Bravo a Valdraz: mismos datos; clean() pone los identificadores permanentes
+ 2:o=>o, // de Barro Bravo a Valdraz: mismos datos; clean() pone los identificadores permanentes
+ // El Coloso de Bronce (antes 4) y Ventisca (antes 3) cambian de lugar en la cadena. Con una sola de esas llaves se conserva la victoria, pero toca vencer al Coloso
+ 3:o=>{const h=o.his;if(h&&typeof h==='object'){for(const k of['v','e','f']){const m=h[k];if(m&&typeof m==='object'){const a=m[3],b=m[4];delete m[3];delete m[4];if(b!==undefined)m[3]=b;if(a!==undefined)m[4]=a}}if(h.k===4)h.k=3}return o}
 };
 function saveSube(o,a=SAVEV,pasos=MIGRA){
  if(!o||typeof o!=='object'||!Number.isInteger(o.v)||o.v<SAVEV0||o.v>a)return null;
@@ -20,8 +22,8 @@ function clean(o){
  const it=t=>{if(!t||!has(KINDS,t.s)||!has(kinds(t.s),t.k))return null;const r=n(t.r,0,0,4),c=KCL[t.k];
   return{i:idDe(t.i),f:t.f?1:0,o:t.o?1:0,s:t.s,k:t.k,r,l:n(t.l,1,1,FLOORMAX),c:n(t.c,0,0,COLS.length-1),a:arr(t.a).filter(a=>Array.isArray(a)&&has(STAT,a[0])).slice(0,4).map(a=>[a[0],n(a[1],1,1,1e6)]),e:t.s==='arma'&&has(ELEM,t.e)?t.e:null,p:r!==4||t.s==='alas'?null:has(LEG,t.p)&&HECH[LEG[t.p].h].cl===c?t.p:'h_'+hechDe(c)[0]}};
  const s={...b,id:idVale(o.id)?o.id:b.id,cl:has(CLASE,o.cl)?o.cl:null,name:String(o.name||'').slice(0,16)},mia=t=>t&&(t.s==='alas'||KCL[t.k]===s.cl),list=(a,m)=>arr(a).map(it).filter(mia).slice(0,m);
- s.lvl=n(o.lvl,1,1,FLOORMAX);for(const k of['str','agi','vit','spd'])s[k]=n(o[k],b[k],1,1e7);for(const k of['xp','gold','pend','bones','eggs','at'])s[k]=n(o[k],b[k]);
- s.pend=Math.min(s.pend,9999);s.xp=Math.min(s.xp,need(s.lvl)*50);s.cap=24+6*Math.floor((n(o.cap,24,24,CAPMAX)-24)/6);s.asell=n(o.asell,-1,-1,2);
+ s.lvl=n(o.lvl,1,1,NIVMAX);for(const k of['str','agi','vit','spd'])s[k]=n(o[k],b[k],1,1e7);for(const k of['xp','gold','pend','bones','eggs','at'])s[k]=n(o[k],b[k]);
+ s.pend=Math.min(s.pend,9999);s.xp=s.lvl<NIVMAX?Math.min(s.xp,need(s.lvl)):0;s.cap=24+6*Math.floor((n(o.cap,24,24,CAPMAX)-24)/6);s.asell=n(o.asell,-1,-1,2);
  for(const k of['mute','music'])s[k]=o[k]===undefined?b[k]:!!o[k];s.vm=n(o.vm,55,0,100);s.vs=n(o.vs,80,0,100);s.cal=n(o.cal,0,0,3);s.cam=n(o.cam,100,60,130);
  if(s.cl){for(const k of hechDe(s.cl)){const v=o.hz&&n(o.hz[k],0,0,HMAX);if(v)s.hz[k]=v}s.ord=[...new Set(arr(o.ord))].filter(k=>typeof k==='string'&&hechDe(s.cl).includes(k)&&s.hz[k]);s.pas=num(o.pas,Object.keys(PASIVA),PAMAX);claseAprende(s)}
  s.bag=list(o.bag,CAPMAX+60);s.shop=list(o.shop,6);for(const k in SLOTC){const t=it(o.gear&&o.gear[k]);if(mia(t)&&t.s===k)s.gear[k]=t}

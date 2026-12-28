@@ -5,6 +5,14 @@
 ### Quitado
 - La arena por turnos y todo lo que dependía de ella: pisos, clanes, talentos, reliquias, brebajes, expediciones, retos, ascenso y modo 2D. Las partidas con clase cargan igual.
 
+### Cambiado
+- El nivel máximo es 200, y el mundo tiene criaturas de nivel 1 a 200. Cada región tiene niveles fijos: ya no suben contigo.
+- Subir de nivel pide más experiencia. Las criaturas muy por encima o por debajo de tu nivel dan menos.
+- Las criaturas de nivel alto tienen menos vida y pegan mucho menos: caer pasa a ser algo raro con equipo de tu nivel.
+- Guerrero y Arquero pegan más. Nigromante tiene más vida y pega un poco menos. Asesina pega un poco menos.
+- El Coloso de Bronce es ahora el cuarto jefe y Ventisca, la quinta.
+- Cada profundidad de la Cueva Honda tiene su nivel fijo, y se entra por una acorde al tuyo.
+
 ### Agregado
 - El juego pasa a llamarse Valdraz: The Keybearers.
 - Los personajes de Barro Bravo se pueden traer a Valdraz al empezar o desde Campamento, Partida. Antes de traer cada uno se guarda una copia, y las partidas originales no cambian.
