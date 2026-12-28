@@ -6,6 +6,11 @@
 - La arena por turnos y todo lo que dependía de ella: pisos, clanes, talentos, reliquias, brebajes, expediciones, retos, ascenso y modo 2D. Las partidas con clase cargan igual.
 
 ### Agregado
+- Las Tierras Malditas tienen vida propia: vampiros y murciélagos que se curan al morder, sirvientes hipnotizados, caballeros sin cabeza que te la tiran, armaduras que se rearman, muertos que salen de la tierra, sepultureros, sabuesos de hueso, damas en pena que atraviesan todo, brujas con calderos, gárgolas que se vuelven de piedra, espantapájaros con cuervos y árboles con sogas.
+- Aldemar, el Rey Muerto: levanta soldados de las tumbas y, mientras quede uno en pie, recibe la mitad del daño. A media vida pierde la armadura y sigue como un espectro más rápido. Nivel 34, deja la Llave de la Corona.
+- El Castillo de Aldemar: palancas de cuatro colores que abren sus rejas y puentes, bibliotecas falsas que esconden pasadizos, cuadros que te siguen con la mirada, dos guardianes y el Conde Vólkar.
+- Cinco armas que hacen sangrar y te devuelven vida, cada una con su efecto, y cinco conjuntos que al rodar te convierten en una bandada de murciélagos que atraviesa y muerde. Solo salen en las Tierras Malditas. También, las alas Manto del Rey Muerto.
+- La Condesa Carmesí, subjefa de las Tierras Malditas.
 - El Bosque de Cristal tiene vida propia: ciervos, zorros, lobos y polillas de luz que te encandilan; gólems de prisma que devuelven los disparos, erizos que sueltan esquirlas y arañas de vidrio; hadas que te hacen caminar al revés, duendes con faroles y hongos bailarines; y sombras que en lo oscuro casi no se lastiman.
 - Cristales que se encienden a golpes. Dentro de su luz, las sombras son lentas y débiles.
 - Aurora, la dragona de cristal: vuela tirando rayos, cae en picada y queda aturdida en el suelo. A media vida rompe sus escamas y se vuelve luz. Nivel 30, deja la Llave de Cristal.
@@ -25,7 +30,7 @@
 - La Bóveda de Juanchala: una mazmorra propia con dos guardianes y la Gallina de los Huevos de Oro. Se abre con la llave que deja Juanchala.
 - Un arma única por clase (Sartén gigante, Báculo del Gran Huevo, Arco emplumado, Báculo de Pata de Gallo y Cuchillas de Cresta), cada una con su efecto, y un conjunto único que deja un huevo explosivo al rodar. Solo caen en la isla.
 - Alas nuevas: Gallina con suerte.
-- Un mundo seis veces más grande (637 por 637 baldosas) con cuatro biomas nuevos: Selva con ruinas, Bosque de Cristal (siempre de noche), Tierras Malditas e Isla de las Gallinas, rodeada de mar y a la que solo se llega volando. Por ahora, en las Tierras Malditas viven criaturas de otras tierras.
+- Un mundo seis veces más grande (637 por 637 baldosas) con cuatro biomas nuevos: Selva con ruinas, Bosque de Cristal (siempre de noche), Tierras Malditas e Isla de las Gallinas, rodeada de mar y a la que solo se llega volando.
 - Más de 1.100 lugares y manadas, 26 refugios con tótem y recursos propios de cada tierra nueva.
 - Mapa con zoom: rueda o botones para acercar, arrastrar para moverse y un botón que te ubica.
 - Una furia distinta para cada clase: Espada colosal, Agujero negro, Tormenta de flechas, Marea de almas y Marca mortal.

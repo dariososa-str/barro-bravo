@@ -27,7 +27,7 @@ for(const k of['polilla','hada','umbra','reinahadas','eclipse','dragoncristal'])
 const LUMR=5.5,LUMT=18; // hasta dónde llega la luz y cuánto dura encendido un cristal que se apaga solo
 const enLuz=(C,p)=>C.lum.some(l=>l.on>0&&near(l,p)<LUMR);
 const cristalPone=(C,x,z,room,fijo)=>{const l={k:'lumbre',x,z,room,r:.5,on:0,dur:fijo?Infinity:LUMT,c:ri(0,2)};C.props.push(l);C.lum.push(l);return l};
-function cristalEnciende(C,l){if(l.on>l.dur-1)return;const era=l.on>0;l.on=l.dur;if(era)return;emit(C,'enciende',{x:l.x,z:l.z});for(const m of C.mon)if(vivo(m)&&BICHO[m.k].sombra&&!BICHO[m.k].boss&&!BICHO[m.k].sub&&m.st!=='duerme'&&alcanza(m)&&near(m,l)<LUMR){m.st='mareo';m.t=1;m.y=0}cristalAbre(C)}
+function cristalEnciende(C,l){if(l.k!=='lumbre')return malditaToca(C,l);if(l.on>l.dur-1)return;const era=l.on>0;l.on=l.dur;if(era)return;emit(C,'enciende',{x:l.x,z:l.z});for(const m of C.mon)if(vivo(m)&&BICHO[m.k].sombra&&!BICHO[m.k].boss&&!BICHO[m.k].sub&&m.st!=='duerme'&&alcanza(m)&&near(m,l)<LUMR){m.st='mareo';m.t=1;m.y=0}cristalAbre(C)}
 // Golpear cerca de un cristal lo enciende
 const cristalToca=(C,p,r)=>{for(const l of C.lum)if(near(l,p)<r)cristalEnciende(C,l)};
 const cristalApaga=(C,p,r)=>{let n=0;for(const l of C.lum)if(l.on>0&&near(l,p)<r){l.on=0;n++;emit(C,'apagon',{x:l.x,z:l.z})}return n};

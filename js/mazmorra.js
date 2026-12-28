@@ -9,8 +9,9 @@ const TEMA=[
  // fijo: no entra en la vuelta de las profundidades; se llega por su propia puerta
  {id:'corral',fijo:38,lug:'boveda',act:'Entrar a la Bóveda',ll:7,n:'La Bóveda de Juanchala',jefe:'gallinaoro',sub:['sargento','brujamayor'],m:[['cuidador',2.4],['gallinaninja',2],['gallinaescudo',2],['gallinabruja',1.4],['huevito',2],['huevopodrido',1.4],['huevodorado',.25]],nido:['huevito','huevopodrido'],rec:[9]},
  {id:'templo',fijo:22,lug:'templo',act:'Entrar al Templo',ll:8,trampas:1,n:'El Templo de las Trampas',jefe:'emplumada',sub:['granchaman','idolodoble'],m:[['lancero',2.4],['cerbatana',1.6],['chaman',1],['mascara',2],['estatua',1.2],['idolo',.7],['ranadardo',1.5],['espora',.9],['liana',1],['anaconda',.6]],nido:['ranadardo','mascara'],rec:[6]},
- {id:'prisma',fijo:32,lug:'gruta',act:'Entrar a la Gruta',ll:9,oscura:1,n:'La Gruta Sin Luz',jefe:'eclipse',sub:['nocturno','prismamayor'],m:[['acechador',2.6],['umbra',2.2],['devoraluz',.7],['aranavidrio',1.6],['erizo',1.6],['prismon',.6],['polilla',1.2],['bailarin',1]],nido:['umbra','aranavidrio'],rec:[7]}];
-const mazTema=d=>TEMA[(d-1)%4],BOVEDA=TEMA[4],TEMPLO=TEMA[5],GRUTA=TEMA[6],temaDe=id=>TEMA.find(t=>t.id===id),temaLv=(S,t)=>Math.max(t.fijo+HISN*S.his.d,S.lvl-1);
+ {id:'prisma',fijo:32,lug:'gruta',act:'Entrar a la Gruta',ll:9,oscura:1,n:'La Gruta Sin Luz',jefe:'eclipse',sub:['nocturno','prismamayor'],m:[['acechador',2.6],['umbra',2.2],['devoraluz',.7],['aranavidrio',1.6],['erizo',1.6],['prismon',.6],['polilla',1.2],['bailarin',1]],nido:['umbra','aranavidrio'],rec:[7]},
+ {id:'castillo',fijo:36,lug:'castillo',act:'Entrar al Castillo',ll:10,palancas:1,n:'El Castillo de Aldemar',jefe:'conde',sub:['verdugo','jinete'],m:[['siervo',3],['armadura',1.3],['escudero',1.4],['vampiro',1.1],['murcisangre',1.8],['fantasma',1.4],['perrohueso',1],['sincabeza',.28],['gargola',.22]],nido:['murcisangre','siervo'],rec:[8]}];
+const mazTema=d=>TEMA[(d-1)%4],BOVEDA=TEMA[4],TEMPLO=TEMA[5],GRUTA=TEMA[6],CASTILLO=TEMA[7],temaDe=id=>TEMA.find(t=>t.id===id),temaLv=(S,t)=>Math.max(t.fijo+HISN*S.his.d,S.lvl-1);
 Object.assign(BICHO,{
  enterrador:{n:'El Enterrador',hp:6.8,atk:1.2,v:2.2,r:1.1,cd:1.1,big:1,boss:1,b:[],cria:['esqueleto',2],fases:[['tajos','abanico','llama'],['sombra','cruz','lluvia','tajos'],['corral','sombra','espiral','llama','cruz']],col:['#3f5a4a','#9affc0'],t:'Levanta a sus muertos. Elimínalos antes del corral o no tendrás por dónde salir.'},
  reinacuarzo:{n:'La Reina de Cuarzo',hp:7,atk:1.2,v:2.4,r:1.5,cd:1.1,big:1,boss:1,b:[],fases:[['barrido','onda','carga'],['lluvia','espiral','onda'],['cruz','carga','espiral','barrido','lluvia']],col:['#8a6cff','#bff4ff'],t:'Cuando embiste, ponte delante de una pared: el golpe la deja mareada.'},
@@ -22,7 +23,7 @@ Object.assign(BICHO,{
 
 // ---------- Forma ----------
 // Intenta una mazmorra; devuelve null si algo no cerró y se prueba otra vez
-function mazForma(){
+function mazForma(NS=2){
  const N=CN,map=new Uint8Array(N*N),id=new Int16Array(N*N).fill(-1),R=[],E=[],DIR=[[1,0],[-1,0],[0,1],[0,-1]],en=(x,y)=>x>2&&y>2&&x<N-3&&y<N-3;
  // Una zona: círculo deformado por ondas. Devuelve sus baldosas o null si no cabe
  const mancha=(cx,cy,r)=>{const p=[2,3,5].map(k=>[k,(.05+rnd()*.1)*(k===5?.6:1),rnd()*6.28]),l=[],R2=Math.ceil(r*1.4);for(let y=-R2;y<=R2;y++)for(let x=-R2;x<=R2;x++){const a=Math.atan2(y,x),q=r*p.reduce((s,[k,w,f])=>s+w*Math.sin(k*a+f),1);if(Math.hypot(x,y)<=q){if(!en(cx+x,cy+y))return null;l.push(cidx(cx+x,cy+y))}}return l};
@@ -49,7 +50,7 @@ function mazForma(){
  if(R.length<META)return null;
  // el jefe, detrás de la puerta con llave, lo más lejos posible
  let J=null;for(const A of R.slice(1).sort((a,b)=>b.d-a.d).slice(0,9))if(J=crece(A,7.2,'llave',5,26))break;if(!J)return null;J.k='jefe';
- let sec=0;for(let i=0;i<40&&sec<2;i++){const A=pick(R.filter(r=>r.i&&r.k==='pelea'&&r!==R[E[E.length-1].a])),B=crece(A,2.9,'rajada',3,5);if(B){B.k='secreto';sec++}}if(!sec)return null;
+ let sec=0;for(let i=0;i<20*NS&&sec<NS;i++){const A=pick(R.filter(r=>r.i&&r.k==='pelea'&&r!==R[E[E.length-1].a])),B=crece(A,2.9,'rajada',3,5);if(B){B.k='secreto';sec++}}if(!sec)return null;
  // atajos: para que explorar no sea solo ir y volver
  const com=R.filter(r=>r.k==='pelea'||r.k==='inicio');let at=0;for(const[a,b]of com.flatMap((a,i)=>com.slice(i+1).map(b=>[a,b])).filter(([a,b])=>!a.nb.includes(b.i)&&Math.hypot(a.tx-b.tx,a.ty-b.ty)<a.ra+b.ra+17).sort(()=>rnd()-.5)){if(at>3)break;const t=tunel(a,b,3);if(t){une(a,b,t,'libre');at++}}
  // reparto: los dos guardianes en zonas grandes y alejadas entre sí
@@ -61,17 +62,17 @@ function mazCierra(F){const{R,E,map}=F,N=CN,llena=(i0,tapa)=>{const v=new Set([i
  for(const e of E){const t=new Set(E.filter(x=>x.a===e.b||x.b===e.b).map(x=>x.b===e.b?x.pb:x.pa).flatMap(p=>p.c)),v=llena(c(R[e.b]),t);if(R.some(r=>r.i!==e.b&&v.has(c(r))))return false}
  for(const e of E)if(e.k!=='libre'){const v=llena(c(R[0]),new Set(e.pm.c));if(v.has(c(R[e.b])))return false}
  const v=llena(c(R[0]),new Set());return R.every(r=>v.has(c(r)))}
-function mazMapa(){for(;;){const F=mazForma();if(F&&mazCierra(F))return F}}
+function mazMapa(n){for(;;){const F=mazForma(n);if(F&&mazCierra(F))return F}}
 function cuevaDist(R,from){const d=R.map(()=>99),q=[from];d[from]=0;while(q.length){const i=q.shift();for(const j of R[i].nb)if(d[j]>d[i]+1){d[j]=d[i]+1;q.push(j)}}return d}
 
 // ---------- Armado ----------
 const REJAS=['jefe','sub','embos','trampas'];
 function cuevaNueva(S,d=1,tm){
- d=clamp(Math.floor(d)||1,1,cueMax(S));const F=mazMapa(),{R,E,map}=F,N=CN,C=Object.assign(cuevaBase(S,tm?temaLv(S,tm):cueNivel(S,d),d),{R,E,map,zn:F.id,liq:new Uint8Array(N*N),tema:tm||mazTema(d),med:0});
+ d=clamp(Math.floor(d)||1,1,cueMax(S));const F=mazMapa(tm&&tm.palancas?4:2),{R,E,map}=F,N=CN,C=Object.assign(cuevaBase(S,tm?temaLv(S,tm):cueNivel(S,d),d),{R,E,map,zn:F.id,liq:new Uint8Array(N*N),tema:tm||mazTema(d),med:0});
  for(const r of R){const X=r.cel.map(i=>i%N),Y=r.cel.map(i=>Math.floor(i/N));r.x0=Math.min(...X);r.y0=Math.min(...Y);r.w=Math.max(...X)-r.x0+1;r.h=Math.max(...Y)-r.y0+1;r.x=(r.tx+.5)*CQ;r.z=(r.ty+.5)*CQ;mazAdorna(C,r)}C.agu=aguaHace(N,i=>C.liq[i]===1,()=>C.tema.id==='fragua');
  const puerta=(p,k,room)=>{const q=p.c.map(i=>[i%N,Math.floor(i/N)]);C.doors.push({k,room,cells:p.c,hor:p.hor,shut:k!=='reja',hp:3,x:(q[0][0]+q[1][0]+1)/2*CQ,z:(q[0][1]+q[1][1]+1)/2*CQ})};
  for(const e of E){if(REJAS.includes(R[e.a].k))puerta(e.pa,'reja',e.a);if(REJAS.includes(R[e.b].k))puerta(e.pb,'reja',e.b);if(e.k!=='libre')puerta(e.pm,e.k,-1)}
- if(C.tema.oscura)cristalSella(C,puerta);
+ if(C.tema.oscura)cristalSella(C,puerta);if(C.tema.palancas)malditaSella(C,puerta);
  for(const r of R)cuevaLlena(C,r);
  const s=R[0];C.h.x=s.x;C.h.z=s.z;if(C.h.pet){C.h.pet.x=s.x-1.2;C.h.pet.z=s.z}s.seen=s.done=true;C.total=R.filter(r=>r.k!=='secreto').length;C.subs=R.filter(r=>r.k==='sub').length;return C}
 // Charcos y columnas dentro de una zona, sin cortarla ni tapar el centro
@@ -93,5 +94,5 @@ function cuevaLlena(C,r){
  if(C.tema.trampas&&['pelea','embos','trampas','nido','tesoro'].includes(r.k)){const l=['dardo','piso','bola'].sort(()=>rnd()-.5);selvaTrampas(C,r,r.k==='trampas'?l:l.slice(0,r.ra>5||r.k==='embos'?2:1))}
  if(r.k==='tesoro'||r.k==='secreto')C.props.push({k:'cofre',x:r.x,z:r.z,room:r.i,r:.6,fake:r.k==='tesoro'&&rnd()<.35,rare:r.k==='secreto'});
  if(r.k==='santuario')C.props.push({k:'altar',x:r.x,z:r.z,room:r.i,r:.8});if(r.k==='fuente')C.props.push({k:'fuente',x:r.x,z:r.z,room:r.i,r:1});
- if(C.tema.oscura)cristalLlena(C,r);
+ if(C.tema.oscura)cristalLlena(C,r);if(C.tema.palancas)malditaLlena(C,r);
  if(r.k!=='jefe'&&r.k!=='inicio')for(let i=ri(2,4);i--;){const[x,z]=cuevaLugar(C,r,.6);if(!C.props.some(p=>Math.hypot(p.x-x,p.z-z)<1.9))C.props.push({k:'vasija',x,z,room:r.i,r:.4,v:ri(0,2),t:fisTipo(ri(0,2))})}}

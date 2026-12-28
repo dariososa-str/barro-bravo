@@ -44,14 +44,16 @@ const LUGAR=[
  {id:'patio',cap:8,b:[6],r:[120,290],n:'Patio del Jaguar',d:'Seis columnas y una estatua que respira.'},{id:'subanaconda',sub:'anacondareina',b:[6],r:[120,290],n:'Pozo de las Serpientes',d:'El suelo se mueve.',m:['anacondareina','ranadardo','ranadardo']},
  {id:'templo',k:'boca',n:'El Templo de las Trampas',d:'Una boca de piedra con colmillos de jade.',b:[6],r:[120,290],w:7,h:5},
  {id:'nidodragon',cap:9,b:[7],r:[200,310],n:'Nido de Aurora',d:'Un claro de cristal bajo un cielo sin luna.'},{id:'subhadas',sub:'reinahadas',b:[7],r:[200,310],n:'Corte de las Hadas',d:'Risitas, y ninguna es amable.',m:['reinahadas','hada','hada']},
- {id:'gruta',k:'boca',n:'La Gruta Sin Luz',d:'La oscuridad sale de adentro, como si respirara.',b:[7],r:[200,310],w:7,h:5}];
+ {id:'gruta',k:'boca',n:'La Gruta Sin Luz',d:'La oscuridad sale de adentro, como si respirara.',b:[7],r:[200,310],w:7,h:5},
+ {id:'tronoroto',cap:10,b:[8],r:[200,310],n:'El Trono Roto',d:'Un rey sentado entre tumbas abiertas.'},{id:'subcondesa',sub:'condesa',b:[8],r:[200,310],n:'Jardín de la Condesa',d:'Las rosas beben de noche.',m:['condesa','murcisangre','murcisangre']},
+ {id:'castillo',k:'boca',n:'El Castillo de Aldemar',d:'La puerta está abierta. Las velas también están encendidas.',b:[8],r:[200,310],w:7,h:5}];
 for(const o of LUGAR){if(o.cap)Object.assign(o,{k:'jefe',w:11,h:11,cerco:1,lo:JEFES[o.cap].lv,m:[JEFES[o.cap].k],dur:1.25});if(o.sub)Object.assign(o,{k:'pelea',w:10,h:10,dur:1})}
 const PLUG=1300,PLUGC=680,PSUEL=460,PCOF=260,PISLA=16; // topes de lugares, de lugares con nombre, de manadas sueltas y de cofres por mundo; mínimo de lugares en la isla
 const GENTE={
  greda:{n:'Abuela Greda',x:PC,y:PC-3,c:['Esta tierra tiene memoria. Las piedras altas también.','Come algo antes de salir. Las bayas rojas curan.']},
  pucho:{n:'Pucho, el cocinero',x:PC+4,y:PC,c:['Junto al fuego recuperas la vida y te lleno las calabazas de caldo.','El caldo sin sal es agua con tristeza.']},
  nina:{n:'Nina',x:PC-4,y:PC+2,c:['¡Hay doce muñequitos de barro escondidos! Yo escondí algunos. Los otros no sé quién.','Hay una pared rajada {secreto} de aquí. Suena hueca.']},
- bruno:{n:'Bruno, el cazador',x:PC-5,y:PC-3,c:['Vuelve cuando quieras: siempre hay bichos de sobra.','{isla}, pasando el mar, hay una isla llena de gallinas. No hay puente: solo se llega volando.','{patio} está la selva. Los monos roban, el agua muerde y las estatuas miran.','{nidodragon} siempre es de noche. Si algo no se deja lastimar, pégale a un cristal: la luz hace el resto.']},
+ bruno:{n:'Bruno, el cazador',x:PC-5,y:PC-3,c:['Vuelve cuando quieras: siempre hay bichos de sobra.','{isla}, pasando el mar, hay una isla llena de gallinas. No hay puente: solo se llega volando.','{patio} está la selva. Los monos roban, el agua muerde y las estatuas miran.','{nidodragon} siempre es de noche. Si algo no se deja lastimar, pégale a un cristal: la luz hace el resto.','{tronoroto} está el cementerio más grande que vi. Los soldados cuidan al Rey: sácaselos de encima primero.']},
  trueque:{n:'Trueque, el mercader',x:PC+5,y:PC+4,c:['Todo usado, nada roto. O al revés.']},
  alma:{n:'Alma, la tejedora de alas',x:PC-1,y:PC+3,c:['Una esencia de guardián, algo de cada tierra y mucha paciencia. Así nace un par de alas.','Las alas no se compran ni se encuentran. Se merecen.','Los élites guardan los materiales raros. Búscalos por el aro de color.']},
  ramona:{n:'Ramona, la exploradora',boca:1,c:['Cada vez que entro, la cueva cambia. Los mapas no sirven.']}};
@@ -139,7 +141,7 @@ function praMundo(seed){
  const abre=llena(new Set(L.filter(r=>r.cerco).flatMap(r=>pu(r).map(c=>pidx(...c))))),uso=new Set();
  const hueco=(cx,cy,r1,r2)=>{for(let t=0;t<400;t++){const a=al()*6.28,d=r1+al()*(r2-r1+t/40),x=M.round(cx+M.cos(a)*d),y=M.round(cy+M.sin(a)*d);if(!en(x,y)||uso.has(pidx(x,y)))continue;let ok=1;for(let p=-1;p<2;p++)for(let q=-1;q<2;q++)if(!abre[pidx(x+p,y+q)])ok=0;if(ok&&T[pidx(x,y)]!==TE.puente){for(let p=-1;p<2;p++)for(let q=-1;q<2;q++)uso.add(pidx(x+p,y+q));return[x,y]}}return null};
  // manadas sueltas entre los lugares: no despejan terreno ni tienen camino
- for(let t=0,n=0;t<22000&&n<PSUEL;t++){const w=ent(5,6),r={k:'pelea',suelto:1,w,h:w,x0:ent(10,PN-17),y0:ent(10,PN-17)},d=M.hypot(r.x0-PC,r.y0-PC);if(d<22||!cabe(r,1))continue;let ok=0;for(let y=0;y<w;y++)for(let x=0;x<w;x++)ok+=abre[pidx(r.x0+x,r.y0+y)];if(ok<w*w*.75||!abre[pidx(r.x0+(w>>1),r.y0+(w>>1))])continue;
+ for(let t=0,n=0;t<22000&&n<PSUEL;t++){const w=ent(5,6),r={k:'pelea',suelto:1,w,h:w,x0:ent(10,PN-17),y0:ent(10,PN-17)},d=M.hypot(r.x0-PC,r.y0-PC);if(d<22||!cabe(r,1)||B[pidx(r.x0+(w>>1),r.y0+(w>>1))]===9&&isla(r.x0+(w>>1),r.y0+(w>>1))>PISR)continue;let ok=0;for(let y=0;y<w;y++)for(let x=0;x<w;x++)ok+=abre[pidx(r.x0+x,r.y0+y)];if(ok<w*w*.75||!abre[pidx(r.x0+(w>>1),r.y0+(w>>1))])continue;
   r.b=B[pidx(r.x0+(w>>1),r.y0+(w>>1))];r.n='Manada suelta';r.d='';r.m=criaDeBioma(BIOMA[r.b],d<34?2:ent(3,4));r.dur=.75;suma(r);ubica(r);n++}
  // cosas: lo que no encuentra lugar cae cerca de la aldea
  const O=[],pone=(k,c,o={})=>{O.push({k,c:c||hueco(PC,PC,12,40)||[PC,PC+4],...o})},id=n=>L.find(r=>r.id===n),lej=mez(L.filter(r=>r.k==='pelea'&&!r.suelto||r.k==='refugio').filter(r=>r.b!==9&&M.hypot(r.cx-PC,r.cy-PC)<170));

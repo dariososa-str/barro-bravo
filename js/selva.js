@@ -48,8 +48,8 @@ Object.assign(ATAQ,{
  brasas:{d:10,f:(C,m,e)=>{const q=e.q||1;for(let i=-1;i<2;i++)zona(C,{k:'linea',x:m.x,z:m.z,a:e.a+i*.55,l:9,w:1.7,T:(.8+Math.abs(i)*.3)*q,n:m.atk*.9,m,fuego:1});for(let i=0;i<3;i++)selvaCharco(C,m,m.x+Math.sin(e.a+(i-1)*.55)*(3.5+i),m.z+Math.cos(e.a+(i-1)*.55)*(3.5+i),1.3,1.15*q,3,.45,{fuego:1});m.dir=e.a;m.fijo=true;e.prepara(1.1*q,()=>{m.gol=.3})}}});
 // Charco que queda en el suelo: se llena como cualquier zona y después daña mientras lo pises
 const selvaCharco=(C,m,x,z,r,T,dura,q,o={})=>circ(C,m,x,z,r,T,q,{dura,...o});
-function selvaCharca(C,z){const h=C.h;if(!z.hecho){z.hecho=1;z.ut=0;emit(C,'charca',{x:z.x,z:z.z,r:z.r,fuego:z.fuego})}
- if(z.t>z.T+z.dura){z.fin=true;return}if(C.t<z.ut)return;z.ut=C.t+.6;if(enZona(z,h,h.r)&&!(h.y>.5)&&!h.vuela)cuevaDuele(C,z.n,z.x,z.z,{suelo:1,frena:z.fuego?0:.7});for(const s of C.siervos)if(!s.vuela&&enZona(z,s,s.r))cuevaDanoAliado(C,s,z.n*.5)}
+function selvaCharca(C,z){const h=C.h;if(!z.hecho){z.hecho=1;z.ut=0;emit(C,'charca',{x:z.x,z:z.z,r:z.r,fuego:z.fuego,san:z.san})}
+ if(z.t>z.T+z.dura){z.fin=true;return}if(C.t<z.ut)return;z.ut=C.t+.6;if(z.san&&z.m&&vivo(z.m)&&enZona(z,z.m,z.m.r))z.m.hp=Math.min(z.m.max,z.m.hp+z.m.max*.004);if(enZona(z,h,h.r)&&!(h.y>.5)&&!h.vuela)cuevaDuele(C,z.n,z.x,z.z,{suelo:1,frena:z.fuego?0:.7});for(const s of C.siervos)if(!s.vuela&&enZona(z,s,s.r))cuevaDanoAliado(C,s,z.n*.5)}
 // El lazo arrastra al luchador hasta quien lo tiró
 function selvaTira(C,m){const h=C.h;if(!m)return;const d=near(h,m),v=Math.min(38,Math.max(0,d-m.r-h.r-.5)*9),a=Math.atan2(m.x-h.x,m.z-h.z);h.vx=Math.sin(a)*v;h.vz=Math.cos(a)*v;emit(C,'lazo',{x:h.x,z:h.z,x2:m.x,z2:m.z})}
 // El mono se lleva parte de lo que juntaste (o de tu bolsa) y huye
@@ -76,7 +76,7 @@ function selvaEstado(C,m,h){
  m.fa=2;m.t=m.T=.24}
 // A media vida la piedra se parte: onda alrededor y sale el jaguar de fuego
 function selvaMuda(C,m){m.forma=BICHO[m.k].muda;m.st='mareo';m.t=.9;m.y=0;m.up=false;m.vel=1.18;C.zon=C.zon.filter(z=>z.m!==m);if(!cuevaLibre(C,m.x,m.z,.85)){const r=C.R[m.room];m.x=r.x;m.z=r.z}
- circ(C,m,m.x,m.z,4.6,1,1,{fuego:0,roca:m.k==='jaguarpiedra'?1:0,luz:m.k==='dragoncristal'?1:0});emit(C,'muda',{x:m.x,z:m.z,i:m.i,k:m.k})}
+ circ(C,m,m.x,m.z,4.6,1,1,{fuego:0,roca:m.k==='jaguarpiedra'?1:0,luz:m.k==='dragoncristal'?1:0,alma:m.k==='reymuerto'?1:0});emit(C,'muda',{x:m.x,z:m.z,i:m.i,k:m.k})}
 
 // ---------- Veneno de la serpiente: se acumula, se contagia y pasa a otros al morir ----------
 const PONMAX=6,PONM=.045,PONR=2.4;

@@ -50,6 +50,7 @@ Prueban las reglas y el guardado, y un bot juega cuevas y viajes completos con c
 | `js/isla.js`, `isla3d.js` | La Isla de las Gallinas: criaturas, Juanchala, armas únicas y sus figuras |
 | `js/selva.js`, `selva3d.js` | La Selva con Ruinas: criaturas, Guerrero Jaguar, templo, trampas, veneno y sus figuras |
 | `js/cristal.js`, `cristal3d.js` | El Bosque de Cristal: criaturas, Aurora, gruta a oscuras, cristales que se encienden, luz que rebota y sus figuras |
+| `js/maldita.js`, `maldita3d.js` | Las Tierras Malditas: criaturas, el Rey Muerto, el Castillo de las palancas, sangrado y sus figuras |
 | `js/historia.js`, `alas.js` | Cadena de jefes y libro de recetas |
 | `js/pradera.js`, `pradera3d.js`, `ui/pradera.js` | La Pradera: mapa y encargos, escena 3D, charlas y mapa |
 | `js/ui/calidad.js` | Calidad gráfica y prueba de rendimiento |
