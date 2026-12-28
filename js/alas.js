@@ -19,5 +19,5 @@ function alaFalta(S,k){const p=alaPide(k),B=BIOMA[p.z].n;return[
 const alaLista=(S,k)=>!S.ala[k]&&alaFalta(S,k).every(x=>x[2]>=x[3]),alasListas=S=>Object.keys(RECETA).filter(k=>alaLista(S,k));
 const alaCerca=C=>{const r=C&&C.campo&&C.R.find(r=>r.k==='aldea');return!!r&&near(C.h,r)<14*CQ};
 // La fuerza de las alas crece con tu nivel (heroeClase le pone el nivel)
-function alaPone(S,k){if(k&&!S.ala[k])return false;if(k)S.gear.alas={i:uid++,f:0,o:0,s:'alas',k,r:3,l:S.lvl,c:0,a:[],e:null,p:null};else delete S.gear.alas;return true}
+function alaPone(S,k){if(k&&!S.ala[k])return false;if(k)S.gear.alas={i:idNuevo(),f:0,o:0,s:'alas',k,r:3,l:S.lvl,c:0,a:[],e:null,p:null};else delete S.gear.alas;return true}
 function alaFabrica(S,k){if(!RECETA[k]||!alaLista(S,k))return false;const p=alaPide(k);S.his.e[p.j]--;S.rec['c'+p.z]-=p.c;S.rec['r'+p.z]-=p.r;S.gold-=p.oro;S.ala[k]=1;return alaPone(S,k)}

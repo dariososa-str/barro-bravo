@@ -6,6 +6,10 @@
 - La arena por turnos y todo lo que dependía de ella: pisos, clanes, talentos, reliquias, brebajes, expediciones, retos, ascenso y modo 2D. Las partidas con clase cargan igual.
 
 ### Agregado
+- El juego pasa a llamarse Valdraz: The Keybearers.
+- Los personajes de Barro Bravo se pueden traer a Valdraz al empezar o desde Campamento, Partida. Antes de traer cada uno se guarda una copia, y las partidas originales no cambian.
+- El juego funciona sin internet: Three.js y las tipografías vienen incluidos.
+- El guardado tiene versiones que se convierten solas, con copia de la partida original, y cada objeto conserva siempre el mismo identificador.
 - Guardado en una carpeta: la eliges una vez y el juego mantiene ahí un archivo con todos tus personajes. Si otra PC lo cambió, compara y pregunta; lo reemplazado se puede recuperar. También se puede descargar y cargar una copia.
 - Cada personaje conserva su mapa: lo explorado, los tótems, la hora y el lugar donde quedaste. Los cofres se llenan de nuevo tras una hora de juego, y desde el Campamento puedes empezar un mapa nuevo.
 - Las Tierras Malditas tienen vida propia: vampiros y murciélagos que se curan al morder, sirvientes hipnotizados, caballeros sin cabeza que te la tiran, armaduras que se rearman, muertos que salen de la tierra, sepultureros, sabuesos de hueso, damas en pena que atraviesan todo, brujas con calderos, gárgolas que se vuelven de piedra, espantapájaros con cuervos y árboles con sogas.

@@ -34,7 +34,7 @@ const cristalApaga=(C,p,r)=>{let n=0;for(const l of C.lum)if(l.on>0&&near(l,p)<r
 // Una puerta sellada con luz abre cuando todos los cristales de una de sus dos zonas están encendidos. Ya no vuelve a cerrar
 function cristalAbre(C){for(const d of C.doors)if(d.k==='luz'&&d.shut&&d.entre.some(i=>{const l=C.lum.filter(l=>l.room===i);return l.length&&l.every(l=>l.on>0)})){d.shut=false;emit(C,'sello',{x:d.x,z:d.z})}}
 function cristalPaso(C,dt){for(const l of C.lum)if(l.on>0){l.on-=dt;if(!(l.on>0)){l.on=0;emit(C,'apagon',{x:l.x,z:l.z,solo:1})}}
- for(const d of C.doors)if(d.k==='luz'&&d.shut&&near(C.h,d)<2.4&&!(d.msg>C.t)){d.msg=C.t+5;emit(C,'sellada',{x:d.x,z:d.z})}}
+ for(const d of C.doors)if(d.k==='luz'&&d.shut&&jugDist(C,d)<2.4&&!(d.msg>C.t)){d.msg=C.t+5;emit(C,'sellada',{x:d.x,z:d.z})}}
 // Reparte los cristales de una zona de la gruta, separados entre sí
 function cristalLlena(C,r){if(r.k==='secreto')return;const n=r.k==='jefe'?5:r.k==='tesoro'||r.k==='santuario'?1:r.ra>5?3:2,l=[];
  for(let t=0;t<90&&l.length<n;t++){const[x,z]=cuevaLugar(C,r,.8);if(Math.hypot(x-r.x,z-r.z)<2.2||t<60&&l.some(p=>Math.hypot(p.x-x,p.z-z)<4.5)||C.props.some(p=>Math.hypot(p.x-x,p.z-z)<1.5))continue;l.push(cristalPone(C,x,z,r.i,r.k!=='jefe'))}

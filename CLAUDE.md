@@ -1,4 +1,4 @@
-# Barro Bravo: guía para trabajar sin releer todo
+# Valdraz (antes Barro Bravo): guía para trabajar sin releer todo
 
 JavaScript sin compilar: scripts clásicos con `'use strict'` que comparten ámbito global (no repetir nombres). Three.js r128. Nombres, comentarios y textos en español neutro ("tú"). Reglas sin DOM, azar siempre por `rnd`.
 
@@ -6,6 +6,7 @@ JavaScript sin compilar: scripts clásicos con `'use strict'` que comparten ámb
 
 ## Dónde está cada cosa
 - `js/cueva.js`: simulación en tiempo real. `cuevaBase` (estado), `cuevaPaso(C, entrada, dt)`, `cuevaIA`, `cuevaPega`, `cuevaDuele`. Tablas `BICHO`, `DONES`. Deja sucesos en `C.ev`.
+- `js/jugadores.js`: varios jugadores en una simulación. `C.J` es la lista; `C.h`, `C.loot`, `C.mios` y los demás de `JUGC` son atajos al jugador activo `C.ja` (0 = el de esta PC y dueño del mundo). `jugCon(C,j,f)` actúa en nombre de otro, `jugCada` recorre a los que están en pie, `jugCobran` dice quién recibe experiencia y botín. Los sucesos llevan `e.j` y los objetos del piso `d.j` solo si hay más de uno. Un dato nuevo de cada jugador va en `JUGC` y `jugDatos`. En código que afecta a todos no usar `C.h` directo. También el paso fijo (`PASO`, `pasoFijo`) y el suavizado del dibujo (`pasoFoto`, `pasoMezcla`).
 - `js/fisica.js`: peso (`fisPeso`, según `r`, `big` y `boss`), empujones y vuelo, choques que dañan, cuerpos que caen, inercia del luchador y objetos (`k:'vasija'`; `t:'barril'` o `'caja'` se pueden lanzar).
 - `js/isla.js`: la Isla de las Gallinas (bioma 9): criaturas, Juanchala, sus ataques, `islaSorpresa` (lo que sale de los huevos), `UNICOS`/`islaBotin` (armas y conjunto que solo caen ahí; marcados en `UNI`, `mkItem` nunca los da) e `islaArma` (el tercer golpe de cada arma única). Lo arrojado lleva `ob` (huevo, botella, fajo, grano, pluma). Juanchala es `JEFES[JEFN]`: queda fuera de la cadena de siete y su llave abre `BOVEDA`, el único tema con `fijo` (nivel propio, no sube `S.cue`).
 - `js/isla3d.js`: figuras de la isla; `islaBichos` e `islaFigura` se suman a los moldes de `bichos3d.js` y `figura3d.js`, `islaCosas` son los objetos arrojados.
@@ -34,14 +35,16 @@ JavaScript sin compilar: scripts clásicos con `'use strict'` que comparten ámb
 - `js/clases.js`: reglas de clase. Tablas `CLASE`, `HECH` (hechizos), `PASIVA`, `ARMAC`, `CONJ`, `ALA`. `claseNueva`, `heroeClase`, `claseGolpe`, `claseHabil`, `clasePaso`. Lo propio vive en `C.mios` (tiros), `C.areas` y `C.siervos`. `S.cl` solo es null antes de elegir personaje.
 - `js/clases3d.js`: el luchador, efectos de hechizos, iconos de objetos y retratos.
 - `js/ui/clases.js`: elegir clase, campamento (paneles sobre el juego, tecla C), avisos de hechizos y **arranque**.
-- `js/ui/calidad.js`: niveles de calidad (`CALQ`), ajuste automático (`calCuadro`) y prueba de rendimiento. `CV3.calidad(nivel)` reparte los valores a `pradera3d.js` y `clases3d.js`. `S.cal`: 0 automática. `S.cam` (60 a 130) es la distancia de cámara; llega como `kit.zum` y escala cuánto mundo se arma y dibuja. Para no dar tirones, las figuras se arman al entrar (`prepara` en `cueva3d.js`) y el paso de la simulación dura justo lo que el cuadro.
+- `js/ui/calidad.js`: niveles de calidad (`CALQ`), ajuste automático (`calCuadro`) y prueba de rendimiento. `CV3.calidad(nivel)` reparte los valores a `pradera3d.js` y `clases3d.js`. `S.cal`: 0 automática. `S.cam` (60 a 130) es la distancia de cámara; llega como `kit.zum` y escala cuánto mundo se arma y dibuja. Para no dar tirones, las figuras se arman al entrar (`prepara` en `cueva3d.js`) y la simulación va a paso fijo de 1/60 con el dibujo suavizado.
 - `js/ui/cueva.js`: controles, marcador, `CUEV` (reacción a sucesos), `cuevaCuadro`. `js/ui/pradera.js`: charlas, tienda, mapa.
-- `js/persistencia.js`: un personaje por clase en `KEY-clase` y `KEYCUAL` con el activo (`loadSave`, `writeSave`, `personajes`, `borraSave`; se cambia con `clCambia` en `js/ui/clases.js`, que recarga la página). `clean()` es la lista blanca del guardado: todo campo nuevo va ahí y en `newState`. Las pruebas comprueban que carga una partida de cuando había arena.
-- `js/archivo.js` (reglas, con pruebas) y `js/ui/archivo.js`: el archivo `barro-bravo.json` con todos los personajes, que se guarda solo en una carpeta elegida (File System Access; `CAR` es el estado) o se descarga. `archBase` recuerda en qué fecha coincidieron la PC y el archivo, para preguntar solo si la otra PC cambió algo; nunca se escribe si el archivo cambió sin leerlo o no se entiende. Lo reemplazado queda en `KEY-antes-clase`. Para recargar la página usar `recarga()`, nunca `location.reload()`: si no, el guardado al salir pisa lo recién escrito.
+- `js/persistencia.js`: un personaje por clase en `KEY-clase` y `KEYCUAL` con el activo (`loadSave`, `writeSave`, `personajes`, `borraSave`; se cambia con `clCambia` en `js/ui/clases.js`, que recarga la página). `clean()` es la lista blanca del guardado: todo campo nuevo va ahí y en `newState`. Los objetos llevan un identificador permanente (`idNuevo` en `js/objetos.js`, texto: nunca convertirlo a número). Si cambia la forma de un campo: subir `SAVEV`, agregar el paso en `MIGRA` y una partida en `tests/partidas`; la original queda en `KEY-previa-clase`. Las claves `barro-bravo-*` nunca se escriben: `viejas` las lee y `viejaTrae` las copia a Valdraz.
+- `js/archivo.js` (reglas, con pruebas) y `js/ui/archivo.js`: el archivo `valdraz.json` con todos los personajes, que se guarda solo en una carpeta elegida (File System Access; `CAR` es el estado) o se descarga. `archBase` recuerda en qué fecha coincidieron la PC y el archivo, para preguntar solo si la otra PC cambió algo; nunca se escribe si el archivo cambió sin leerlo o no se entiende. Lo reemplazado queda en `KEY-antes-clase`. Para recargar la página usar `recarga()`, nunca `location.reload()`: si no, el guardado al salir pisa lo recién escrito.
 - El mapa es fijo por personaje: `praderaNueva(S)` sigue donde quedó (`praSitua`, `praVuelta`), `praRenueva` estrena otro. Si se cambia cómo se arma el mundo hay que subir `PGEN`.
 - `js/combate.js`: `fighter` (números del luchador; lo llama `heroeClase`), `mit` (defensa), `petF` y `REFN`, la vida, el ataque y la defensa de referencia por nivel: ahí se ajusta la dificultad general.
 - `js/progresion.js`: `newState`, niveles, equipo recomendado, `MIS` (misiones) y `ACH` (logros). Las cuentas van en `S.st` con `track`, desde `CUEV`.
 - `js/ui/paneles.js`: pestañas (`TABS`, `GRP`, `V`) y tarjeta de objeto. `js/ui/ventanas.js`: `box`, `ask`, `toast`, subir de nivel. `js/ui/inicio.js`: acciones de los botones (`DATA` por `data-*`, `IDS` por id). `js/ui/cuadro.js`: lienzo y `frame`.
+
+- `lib/`: Three.js r128 y tipografías incluidas, con licencias. Nada se carga de internet (hay prueba).
 
 ## Comandos
 `node --test tests/*.test.js 2>&1 | grep -E "^# (pass|fail)|^not ok"` y `npm start` (puerto 8124). `tests/explorador.js` es el bot.
@@ -49,3 +52,13 @@ JavaScript sin compilar: scripts clásicos con `'use strict'` que comparten ámb
 Capturas (opcionales, necesitan Playwright con Chromium y `npm start` en marcha): `node tests/fotos.js 1 clases alas criaturas` guarda `foto_*.png` en `capturas/`, que git ignora.
 
 El plan en curso está en `PLAN.md`: empezar por la primera etapa sin tachar. Rama de trabajo: `mazmorra-accion`. El usuario pide pocos mensajes y cierres cortos.
+
+## Valdraz · Contexto compacto
+- El proyecto es Valdraz: The Keybearers, anteriormente Barro Bravo. Diseño vigente en docs/valdraz/INDICE.md.
+- RPG de acción isométrico individual y cooperativo; objetivo hasta 10 jugadores. Campaña de lanzamiento PvE, humano, nivel máximo 200 y mejoras de equipo hasta +5.
+- Antes de cada tarea leé INDICE.md y ESTADO.md; después únicamente los módulos pertinentes y los archivos de código necesarios.
+- Los documentos diferencian decisiones aprobadas, propuestas numéricas y futuras expansiones. No conviertas una propuesta en definitiva ni reescribas el juego entero.
+- Inventariá con búsquedas selectivas, excluí assets binarios y dependencias de lecturas de código. No cargues todas las referencias visuales salvo necesidad.
+- Conservá el progreso y la arquitectura actual cuando sea viable. Detectá discrepancias entre el código y el diseño. No simules haber comprobado datos que no estén disponibles.
+- Trabajá por etapas pequeñas, con pruebas reproducibles y cambios revisables. Al terminar, actualizá ESTADO.md con archivos, decisiones, pruebas, riesgos y próximo paso. No incluyas secretos.
+- Qué existe hoy en el código y qué falta: docs/valdraz/auditoria/INVENTARIO.md. Si `PLAN.md` (etapa Barro Bravo) contradice a docs/valdraz, vale docs/valdraz.

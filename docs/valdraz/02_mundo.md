@@ -1,0 +1,18 @@
+# Mundo, zonas y exploración
+
+## Acordado
+- Mundo abierto continuo, cámara isométrica, límites y niveles fijos por región y por criatura/jefe. Nivel recomendado de enemigos, jefes y zonas, acceso libre bajo riesgo (salvo requisitos narrativos/entrada). Sin autoescalado al nivel del personaje.
+- Objetivo de superficie 20–30 veces la actual (~25x equivalente a ~5x ancho y largo si ambas direcciones crecen igual). Medir mapa existente, densidad y rendimiento antes de expandir. Aumentar población, campamentos, élites, monstruos, fauna, vegetación, ruinas, recursos, asentamientos y contenido; evitar terreno vacío repetitivo. Nueve biomas como referencia del juego actual; contrastar lista real.
+- Brisavalle refugio permanente y todos los servicios. Pueblos regionales con comerciantes/reparación/misiones; campamentos, puestos avanzados, refugios y NPC secretos. Ciclo día/noche, clima regional, criaturas exclusivas por horario, rutinas NPC, patrullas y caravanas como objetivos de contenido. Focalizar rendimiento.
+- Portales gratuitos, solo desde otro portal al acercarse físicamente; descubrir destino presencialmente antes de viajar; prohibido en combate. Sin teletransporte desde el mapa ni pergaminos de teletransporte libre que lo contradigan. Portales/santuarios sirven de descanso/reaparición. Salida de mazmorra mediante su portal.
+- Pantallas de carga solo en mazmorras, interiores especiales e islas de futuras expansiones. Organizar carga progresiva por proximidad a jugadores y límites de simulación.
+- Eventos opcionales en mundo: defender asentamientos regionales, caravana, rescate, bestia errante, brote de Merma, ruinas temporales. Escalan con participantes, recompensa aleatoria. Brisavalle sin invasiones recurrentes.
+- Misiones principales, secundarias, repetibles y secretas. Marcar habituales con indicadores. Secretas se encuentran explorando sin marcador explícito.
+
+## Mazmorras
+Mapas fijos hechos a mano, con caminos de distinta dirección, cruces, posibles retornos y habitaciones opcionales. El objetivo final y las salidas se alcanzan sin laberintos tediosos. Algunas bifurcaciones pueden ser irreversibles, pero no imponerlo a todas. Cofres, santuarios, élites, minijefes, atajos y secretos según arquitectura. Algunas mazmorras exigen grupo; otras son viables solo. Repetición ilimitada, sin cooldown ni cupos diarios. Al perder todo el grupo se reinicia el encuentro actual, no toda la mazmorra.
+
+Dificultades elegibles de mazmorra: Normal, Heroica, Legendaria y Mítica. Mundo abierto con dificultad universal y escalado por cantidad de participantes, no selector de dificultad global. Escalar patrones, nuevas habilidades, fases y coordinación junto a vida/daño. Grupo recomendado y mínimo real dependen de la mazmorra; no exigir grupos en todo el contenido. Botín común a todas las dificultades con probabilidad superior en las altas; algunas piezas/efectos, materiales, títulos y monturas exclusivas de dificultades altas. Jugador solo puede alcanzar calidad comparable por fabricación/otras rutas. Sin monedas de canje ni garantías por número de partidas.
+
+## Respawn y comportamiento
+Proteger zonas seguras. Monstruos con radio de persecución y retorno, reinicio de encuentro coherente, evitar arrastres hasta el pueblo. Respawn orientativo común 20–40 s, fuerte 45–90 s, élite 2–5 min, minijefe 5–10 min, jefe 10–15 min; ajustar a densidad, jugadores, mapa e ingresos de XP. Los jefes narrativos ya vencidos se refarmean como Ecos Ancestrales. No repetir recompensas únicas de historia. Medir población efectiva por jugador y zonas activas, no multiplicar el número de entidades activas de forma indiscriminada.

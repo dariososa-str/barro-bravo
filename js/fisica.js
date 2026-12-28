@@ -33,11 +33,11 @@ function fisAnda(C,h,vx,vz,mov,dt){const k=1-Math.exp(-dt*(h.vuela?5:mov?16:13))
 
 // ---------- Objetos: vasijas (se rompen al tocarlas), barriles y cajas (salen despedidos y se rompen al chocar o al segundo golpe) ----------
 const fisTipo=v=>['','barril','caja'][v%3];
-function fisObjeto(C,p,a,v){if(p.rota)return;if(!p.t||p.gol){cuevaVasija(C,p);return}v=Math.min(12,v)*(p.t==='caja'?.8:1);p.kx=Math.sin(a)*v;p.kz=Math.cos(a)*v;p.vy=1.5+v*.25;p.gol=p.lanz=1;p.mv=1;emit(C,'patea',{x:p.x,z:p.z})}
-function fisProps(C,dt){const h=C.h;for(const p of C.props){if(p.k!=='vasija'||p.rota)continue;const dx=p.x-h.x,dz=p.z-h.z,cerca=Math.abs(dx)<1&&Math.abs(dz)<1;if(!cerca&&!p.mv)continue;
+function fisObjeto(C,p,a,v){if(p.rota)return;p.por=C.ja;if(!p.t||p.gol){cuevaVasija(C,p);return}v=Math.min(12,v)*(p.t==='caja'?.8:1);p.kx=Math.sin(a)*v;p.kz=Math.cos(a)*v;p.vy=1.5+v*.25;p.gol=p.lanz=1;p.mv=1;emit(C,'patea',{x:p.x,z:p.z})}
+function fisProps(C,dt){const uno=!jugVarios(C);for(const p of C.props){if(p.k!=='vasija'||p.rota)continue;if(!uno)C.ja=jugCerca(C,p);const h=C.h,dx=p.x-h.x,dz=p.z-h.z,cerca=Math.abs(dx)<1&&Math.abs(dz)<1;if(!cerca&&!p.mv)continue;
   // caminar contra un objeto lo corre
   if(cerca&&!p.lanz&&!(h.y>.6)&&!h.vuela){const d=Math.hypot(dx,dz),w=p.r+h.r*.8;if(d<w){const q=d>.02?1/d:0,ux=q?dx*q:Math.sin(h.dir),uz=q?dz*q:Math.cos(h.dir);cuevaMueve(C,p,ux*(w-d),uz*(w-d),.3);p.mv=1;if(p.t==='barril'){p.kx=ux*2.5;p.kz=uz*2.5}}}
-  if(!p.mv)continue;fisCae(p,dt,.3);const v=Math.hypot(p.kx||0,p.kz||0);if(v<.2&&!(p.ay>0)&&!p.vy){p.kx=p.kz=0;p.lanz=0;p.mv=cerca?1:0;continue}
+  if(!p.mv)continue;if(!uno)C.ja=p.por||0;fisCae(p,dt,.3);const v=Math.hypot(p.kx||0,p.kz||0);if(v<.2&&!(p.ay>0)&&!p.vy){p.kx=p.kz=0;p.lanz=0;p.mv=cerca?1:0;continue}
   p.kx=p.kx||0;p.kz=p.kz||0;const q=fisDesliza(C,p,dt,p.ay>0?.4:p.t==='barril'?1.6:5,.3);if(!p.lanz)continue;
   if(q==='muro'&&v>3.5){cuevaVasija(C,p);continue}
-  if(v>3.5)for(const m of C.mon)if(alcanza(m)&&near(m,p)<m.r+.4){cuevaVasija(C,p);cuevaPega(C,m,.7,{emp:5,eco:1,ox:p.x-p.kx*.1,oz:p.z-p.kz*.1});break}}}
+  if(v>3.5)for(const m of C.mon)if(alcanza(m)&&near(m,p)<m.r+.4){cuevaVasija(C,p);cuevaPega(C,m,.7,{emp:5,eco:1,ox:p.x-p.kx*.1,oz:p.z-p.kz*.1});break}}C.ja=0}

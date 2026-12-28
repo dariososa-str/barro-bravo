@@ -1,4 +1,4 @@
-// Música original de Barro Bravo. Cada pieza se compone aquí, se calcula entera una sola vez y se repite
+// Música original de Valdraz. Cada pieza se compone aquí, se calcula entera una sola vez y se repite
 // en un bucle sin costura: como no depende de los cuadros del juego, no se corta aunque el equipo esté ocupado.
 // makeMusic() -> { start(ac, salida), boss(sí/no), ready }
 function makeMusic() {

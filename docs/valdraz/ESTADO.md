@@ -1,0 +1,70 @@
+# Estado del proyecto
+
+- Fecha base: 2026-12-28.
+- Diseño v1.0 consolidado. No implica que las mecánicas estén programadas.
+- Nombre, logo y concepto de menú aprobados. El menú de referencia es un mockup independiente, no una pantalla integrada.
+- Repo indicado por Darío: dariososa-str/barro-bravo. Inventario técnico hecho sobre `e6a9540`: ver auditoria/INVENTARIO.md. El código del juego no se modificó.
+- Auditoría completa: INVENTARIO.md, DIAGNOSTICO.md, BALANCE.md (propuesta vigente), ARQUITECTURA.md y MUNDO.md, en auditoria/. Siguiente paso: que Darío autorice la etapa A (guardado nuevo, Three.js local, nombre Valdraz).
+- Pendientes de medición: escalado grupal (requiere varios jugadores en la simulación) y rendimiento en una PC real.
+- Propuestas aún abiertas: nombres finales de subclases/biomas/NPC, cifras exactas de balance, tarifas, capacidades, tiempos de respawn y detalles de sincronización; alcance por etapa se determina por auditoría.
+
+## Registro para futuras sesiones
+Agregar entradas breves con fecha, tarea, decisiones aprobadas, archivos modificados, pruebas, hallazgos, bloqueos y próximo paso. No duplicar documentos completos.
+
+### 2026-12-28 · Inventario técnico
+- **Hecho:** inventario de sistemas y contenido, contrastado con los módulos 01 a 08. Sin cambios en el código.
+- **Archivos:** auditoria/INVENTARIO.md (nuevo), ESTADO.md, y sección Valdraz en CLAUDE.md.
+- **Copia local:** estaba 35 commits detrás de GitHub, con el juego viejo por turnos. Se actualizó con avance directo a `e6a9540`.
+- **Pruebas:** 127 de 127.
+- **Hallazgos:** los enemigos siguen el nivel del jugador; el mundo termina en nivel 50; el botín solo cae para la clase propia y el guardado borra lo ajeno; no hay +1 a +5, oficios, especializaciones ni red; la simulación supone un solo jugador (`C.h`).
+- **Riesgos:** no hay migración de partidas; escribir mecánicas nuevas para un solo jugador encarece el cooperativo.
+- **Decisiones pendientes:** resueltas en la entrada siguiente.
+- **Sin verificar:** rendimiento en placa real y sensación de juego.
+- **Reanudar en:** ver la entrada siguiente.
+
+### 2026-12-28 · Decisiones y diagnóstico numérico
+- **Aprobado por Darío:** medir antes de fijar el tamaño del mundo (25x como techo); reemplazar selva y cristal; empezar de cero con guardado nuevo, sin borrar las partidas viejas; mapa fijo con semilla única.
+- **Archivos:** auditoria/DIAGNOSTICO.md y auditoria/scripts/ (nuevos), INVENTARIO.md y ESTADO.md. Sin cambios en el código del juego.
+- **Pruebas:** 2520 peleas, 25 recorridos y 40 mazmorras simuladas.
+- **Hallazgos:** nivel 200 en unas 10 h simuladas; la dificultad se rompe después del 50; +40 de Fuerza pasa de 29% a 3%; los conjuntos aportan 6 a 7% de daño; las mejoras se agotan cerca del nivel 125.
+- **Por aprobar:** botín 60% de la clase propia, Joya del Guardián al 15–25%.
+- **Riesgo:** los ritmos salen de un jugador simulado; falta contrastarlos con una persona.
+- **Reanudar en:** ver la entrada siguiente.
+
+### 2026-12-28 · Arquitectura y mundo
+- **Aprobado por Darío:** 100 horas hasta el nivel 200 (reemplazado: ver la entrada siguiente).
+- **Archivos:** auditoria/ARQUITECTURA.md, auditoria/MUNDO.md, scripts/escala.js y scripts/costo.js (nuevos). Sin cambios en el código del juego.
+- **Hallazgos:** a ×25 el paso sin pelear consume 29 ms (límite: 16,7), 82% por recorrer todos los objetos; el resultado de una pelea depende de los cuadros por segundo, así que debe decidir el anfitrión; el tráfico estimado es bajo (13 a 31 KB/s por invitado).
+- **Propuestas:** no cambiar de motor; adaptar a varios jugadores antes de rehacer progresión y equipo; crecer primero a ×4.
+- **Por aprobar:** orden de etapas A a G, crecer a ×4, correspondencia de regiones, jefes y NPC, y lo pendiente de DIAGNOSTICO.md.
+- **Sin verificar:** red real, rendimiento gráfico en una PC, licencias, ritmo de una persona.
+- **Reanudar en:** etapa A de ARQUITECTURA.md sección 6, solo con autorización.
+
+### 2026-12-28 · Balance para 60 horas
+- **Decidido por Darío:** 60 horas de farmeo efectivo hasta el nivel 200, en solitario y con equipo acorde al nivel. Misiones, mazmorras y jefes dan experiencia significativa. El tiempo real se evalúa aparte.
+- **Archivos:** auditoria/BALANCE.md, scripts/farmeo.js y scripts/balance60.js (nuevos); DIAGNOSTICO.md, ARQUITECTURA.md y 04_progresion_botin.md. Sin cambios en el código del juego.
+- **Hallazgos:** unas 107 h reales si solo se farmea (88 a 131) y unas 100 h combinando fuentes; de 48 a 72 h según la clase; cada caída costaría unos 6 min de farmeo.
+- **Supuesto clave:** una persona rinde la mitad que el simulador. Si no, la meta se corre a 43 u 86 h.
+- **Por aprobar:** reparto de fuentes, margen de ±10% entre clases, bonos de grupo (+3% de dos a +30% de diez) y dificultad corregida.
+- **Sin resolver:** en campo abierto el simulador cae 18 a 32 veces por hora desde el nivel 50; los grupos son un modelo, no una medición.
+- **Reanudar en:** medir el ritmo de una persona, o etapa A de ARQUITECTURA.md con autorización.
+
+### 2026-12-28 · Etapa A: base
+- **Rama:** valdraz/etapa-a, sin commit ni publicación.
+- **Hecho:** guardado versión 3 con conversión entre versiones y copia de la original; identificadores permanentes de objetos y personajes; Three.js r128 y tipografías en lib/ con licencias; nombre Valdraz en el juego y en el archivo de guardado.
+- **Partidas de Barro Bravo (decidido por Darío):** se conserva la compatibilidad. Se ofrecen al empezar y en Campamento, Partida; se elige cada personaje, se copia el original antes y las claves barro-bravo-* nunca se escriben. También sirven sus archivos y códigos.
+- **Revisión de la auditoría:** solo agregó documentación y 11 scripts aislados en docs/valdraz/auditoria, más 10 líneas en CLAUDE.md. El código real no tenía cambios locales antes de esta etapa: coincidía con e6a9540, lo publicado en GitHub. Lo único previo fue actualizar main local, que estaba 35 commits atrás.
+- **Pendientes de balance, sin implementar:** desplazamiento (sin quitar el viaje entre portales), muertes (antes de la penalización) y tiempos entre clases. Ver auditoria/BALANCE.md, sección 11.
+- **No incluido:** separar Cuenta y Mundo en el guardado, y personajes protegidos. Llegan con el banco y el cooperativo, usando la conversión entre versiones.
+- **Pruebas:** 141 de 141 pasan (14 nuevas). En el navegador: traer un personaje de ejemplo hecho con el código de Barro Bravo, jugar, equipar, proteger, vender, comprar y elegir para forjar; al recargar se conservan los identificadores; ningún pedido a internet. Sin probar: abrir index.html con doble clic y sin conexión, la carpeta sincronizada y una partida real.
+- **Decidido por Darío:** su partida actual no le importa, así que no se prueba con ella. **Riesgos:** La dirección web sigue siendo la de barro-bravo; cambiarla dejaría las partidas del navegador en la dirección vieja.
+- **Reanudar en:** etapa B (varios jugadores en la simulación), con autorización.
+
+### 2026-12-28 · Etapa B: varios jugadores en la simulación
+- **Rama:** valdraz/etapa-a, con commit local y sin publicar. Sin red y sin cambios visibles: en pantalla se sigue jugando solo.
+- **Hecho:** js/jugadores.js con hasta 10 jugadores, cada uno con su entrada, luchador, hechizos, aliados, dones y morral. Los monstruos eligen blanco por distancia y daño recibido. Experiencia, objetos, bestiario, encargos e historia son personales para quien participó hace menos de 12 s y está cerca. Los objetos del piso solo los junta su dueño. El mapa, los cofres y los tótems quedan en la partida del anfitrión.
+- **Caídas en grupo (valores propuestos):** 60 s para recibir ayuda, 3 s con un compañero quieto al lado, vuelve con 40% de vida. Si nadie llega, despierta en un tótem; en la mazmorra, al despejar la zona. Termina solo si caen todos.
+- **Paso fijo:** la simulación avanza de a 1/60 s y da lo mismo a 30, 60 o 144 cuadros por segundo. El dibujo se suaviza entre pasos.
+- **Pruebas:** 158 pruebas, 17 nuevas; todas pasan en una corrida completa. Con un jugador, 35 partidas simuladas (5 clases; 6 mazmorras y mundo abierto) dieron el mismo resultado exacto que antes del cambio.
+- **No incluido:** red, dibujar a los compañeros, vida de enemigos según el grupo, bono de experiencia por grupo ni modo sincronizado. Las trampas del templo reaccionan al jugador más cercano. Sigue pendiente comparar criaturas solo con sus vecinas para bajar el costo con muchas activas.
+- **Reanudar en:** etapa C de ARQUITECTURA.md, con autorización.

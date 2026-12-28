@@ -172,8 +172,13 @@ function praPuebla(S,C,r){const g=[C.ref,C.f];r.pob=true;r.done=!r.m;r.live=fals
 // Los monstruos acompañan tu nivel, pero cada lugar tiene un mínimo y un máximo
 const praNivel=(S,r)=>clamp(S.lvl,r.lo,r.lo+8);
 // Solo existen los monstruos de los lugares cercanos. También descubre la niebla del mapa
-function praCerca(S,C){const h=C.h;let viva=null;for(const r of C.R){if(r.live)viva=r;const d=Math.hypot(h.x-r.x,h.z-r.z);if(!r.pob&&d<46)praPuebla(S,C,r);else if(r.pob&&r.m&&!r.live&&d>66){C.mon=C.mon.filter(m=>m.room!==r.i);if(!r.done)r.pob=false}}
- C.f=viva?viva.niv:S.lvl;if(viva)C.ref=viva.ref;const a=Math.floor(h.x/CQ/PZ),b=Math.floor(h.z/CQ/PZ),N=PN/PZ,k=b*N+a;if(C.zv!==k){C.zv=k;for(let y=-2;y<3;y++)for(let x=-2;x<3;x++)if(Math.abs(x)+Math.abs(y)<4&&a+x>=0&&b+y>=0&&a+x<N&&b+y<N)S.pra.v[(b+y)*N+a+x]=1}
+function praCerca(S,C){for(const r of C.R){const d=jugDist(C,r);if(!r.pob&&d<46)praPuebla(S,C,r);else if(r.pob&&r.m&&!r.live&&d>66){C.mon=C.mon.filter(m=>m.room!==r.i);if(!r.done)r.pob=false}}
+ jugCada(C,j=>praMira(praDueno(S,C,j),C),true)}
+// La partida de cada jugador. La del 0 es la del mundo
+const praDueno=(S,C,j)=>j?C.J[j].dueno:S;
+// Lo que ve cada uno: el nivel de su pelea, el mapa que destapa (solo el del anfitrión, que es el del mundo) y las puertas cerradas
+function praMira(S,C){const h=C.h;let viva=null;for(const r of C.R)if(r.live&&(!viva||!jugVarios(C)||near(h,r)<near(h,viva)))viva=r;if(viva&&jugVarios(C)&&near(h,viva)>60)viva=null;
+ C.f=viva?viva.niv:S.lvl;if(viva)C.ref=viva.ref;const a=Math.floor(h.x/CQ/PZ),b=Math.floor(h.z/CQ/PZ),N=PN/PZ,k=b*N+a;if(!C.ja&&C.zv!==k){C.zv=k;for(let y=-2;y<3;y++)for(let x=-2;x<3;x++)if(Math.abs(x)+Math.abs(y)<4&&a+x>=0&&b+y>=0&&a+x<N&&b+y<N)S.pra.v[(b+y)*N+a+x]=1}
  for(const d of C.doors)if(d.cap&&d.shut&&near(h,d)<3.4&&!(d.msg>C.t)){d.msg=C.t+6;emit(C,'cerrojo',{i:d.cap})}
  for(const d of C.doors)if(d.k==='sello'&&d.shut&&near(h,d)<3.4&&!(d.msg>C.t)){d.msg=C.t+6;emit(C,'sellado',{n:praCuenta(S.pra.t)})}}
 // Sin donde, sigue en el lugar guardado (o en la aldea si el mundo es nuevo); 'aldea', en la aldea; 'cueva', junto a la boca; 'boveda' o 'templo', junto a la puerta de esa mazmorra
@@ -210,33 +215,38 @@ function praderaUsa(S,C){const p=C.cerca;if(!p||C.over)return null;
  if(p.k==='olla'||p.k==='cachorro'){p.rota=true;emit(C,p.k,{x:p.x,z:p.z});praSuma(S,C,p.k)}return null}
 
 // ---------- Paso ----------
-const praLejos=(C,r)=>Math.hypot(C.h.x-r.x,C.h.z-r.z);
-function praCalma(C,r){r.live=false;for(const m of C.mon)if(m.room===r.i&&m.hp>0){m.st='vuelve';m.t=12;m.y=0;m.up=false}C.zon=[];C.shots=[];emit(C,'calma',{room:r.i,jefe:r.k==='jefe'})}
+const praLejos=(C,r)=>jugDist(C,r);
+function praCalma(C,r){r.live=false;for(const m of C.mon)if(m.room===r.i&&m.hp>0){m.st='vuelve';m.t=12;m.y=0;m.up=false;m.odio=null}cuevaLimpia(C,r.i);emit(C,'calma',{room:r.i,jefe:r.k==='jefe'})}
 function praderaPaso(S,C,I,dt){
- if(C.over)return;const n=C.ev.length,h=C.h;praCerca(S,C);cuevaPaso(C,I,dt);selvaAgua(S,C,dt);C.dia=(C.dia+dt/480)%1;S.pra.r+=dt;if((C.tm+=dt)>5){C.tm=0;praCofres(S,C)}
+ if(C.over)return;const n=C.ev.length;praCerca(S,C);cuevaPaso(C,I,dt);jugCada(C,j=>selvaAgua(praDueno(S,C,j),C,dt));C.dia=(C.dia+dt/480)%1;S.pra.r+=dt;if((C.tm+=dt)>5){C.tm=0;praCofres(S,C)}
  for(const e of C.ev.slice(n)){
-  if(e.t==='muere'){for(const k of praLista(S)){const q=ENCARGO[k],l=k==='caza'?[praPresa(S)[0]]:q.kill;if(l&&l.includes(e.k))praSuma(S,C,k)}
+  // encargos, botín del lugar e historia son de cada uno que cobra
+  if(e.t==='muere')for(const w of e.cob||[e.j||0])jugCon(C,w,()=>{const H=S;{const S=praDueno(H,C,w);for(const k of praLista(S)){const q=ENCARGO[k],l=k==='caza'?[praPresa(S)[0]]:q.kill;if(l&&l.includes(e.k))praSuma(S,C,k)}
    if((BICHO[e.k].big||e.eli)&&!BICHO[e.k].boss&&(BICHO[e.k].sub||e.eli||rnd()<.45))cuevaDrop(C,e.x,e.z,'objeto',botin(C,Math.max(BICHO[e.k].sub?2:1,Math.min(3,rollRar(.08+C.luck)))));
-   const j=hisJefe(e.k);if(j>=0)hisVence(S,C,j,e.x,e.z);if(j===0){S.pra.n.mamut=(S.pra.n.mamut||0)+1;praSuma(S,C,'piedras')}}
+   const j=hisJefe(e.k);if(j>=0)hisVence(S,C,j,e.x,e.z);if(j===0){S.pra.n.mamut=(S.pra.n.mamut||0)+1;praSuma(S,C,'piedras')}}});
   if(e.t==='sala')S.pra.m[e.room]=1;
   if(e.t==='cofre'&&e.id!==undefined){S.pra.u[e.id]=Math.floor(S.pra.r)+1;S.pra.n.cofres=(S.pra.n.cofres||0)+1}
-  if(e.t==='limpia'){const r=C.R[e.room];r.tz=C.t;if(r.suelto)continue;for(let i=0;i<5;i++)cuevaDrop(C,h.x,h.z-1,'moneda',winGold(C.f)*.08);if(rnd()<.18)cuevaDrop(C,h.x,h.z-1,'objeto',botin(C,Math.min(3,rollRar(.04+C.luck))))}}
+  if(e.t==='limpia'){const r=C.R[e.room];r.tz=C.t;if(r.suelto)continue;for(const w of jugCobran(C,r))jugCon(C,w,()=>{const h=C.h;for(let i=0;i<5;i++)cuevaDrop(C,h.x,h.z-1,'moneda',winGold(C.f)*.08);if(rnd()<.18)cuevaDrop(C,h.x,h.z-1,'objeto',botin(C,Math.min(3,rollRar(.04+C.luck))))})}}
  if(C.over)return;
- const casa=C.R[0],enCasa=h.x>casa.x0*CQ&&h.x<(casa.x0+casa.w)*CQ&&h.z>casa.y0*CQ&&h.z<(casa.y0+casa.h)*CQ;
- for(const r of C.R){if(r.live&&(enCasa||praLejos(C,r)>Math.max(r.w,r.h)+13))praCalma(C,r);
+ const casa=C.R[0],enCasa=h=>h.x>casa.x0*CQ&&h.x<(casa.x0+casa.w)*CQ&&h.z>casa.y0*CQ&&h.z<(casa.y0+casa.h)*CQ,ahi=jugLista(C).map(j=>C.J[j].h);
+ for(const r of C.R){if(r.live&&ahi.every(h=>enCasa(h)||near(h,r)>Math.max(r.w,r.h)+13))praCalma(C,r);
   else if(r.done&&r.tz&&C.t-r.tz>240&&praLejos(C,r)>34&&r.k==='pelea'){r.tz=0;r.done=r.pob=false}}
- C.pelea=C.R.some(r=>r.live);
+ C.pelea=C.R.some(r=>r.live);jugCada(C,j=>praAhi(S,C,dt,praDueno(S,C,j)))}
+// Lo que cada uno tiene a mano: fuegos, cosas para usar, tótems, figuras y bayas. S es la partida del mundo; D, la del jugador
+function praAhi(S,C,dt,D){const h=C.h;
  // el fuego de la aldea y el de los refugios cura y llena las calabazas
  if(!C.pelea){if(C.fuegos.some(f=>near(h,f)<4.5)){if(h.hp<h.max)h.hp=Math.min(h.max,h.hp+h.max*.16*dt);if(h.caldo<C.caldos){h.caldo=C.caldos;emit(C,'caldo')}}}
  C.cerca=null;let bd=2.3;for(const p of C.props){if(p.rota||Math.abs(p.x-h.x)>6||Math.abs(p.z-h.z)>6)continue;const d=near(h,p)-(p.k==='boca'?2:0);
   if(p.act&&!p.on&&d<bd){bd=d;C.cerca=p}
   if(p.k==='totem'&&!p.vivo&&d<5&&!C.pelea){p.vivo=true;S.pra.w[p.room]=1;emit(C,'totem',{x:p.x,z:p.z,n:C.R[p.room].n})}
-  if(p.k==='figura'&&d<1.1){p.rota=true;S.pra.f[p.id]=1;const n=praCuenta(S.pra.f),o={x:p.x,z:p.z,n,g:coins(S,winGold(C.f)*2)};if(n===4){S.bones+=2;o.p='2 huesos de jefe'}if(n===8){S.eggs++;o.p='1 huevo'}if(n===12){S.bones+=5;o.p='5 huesos de jefe';cuevaDrop(C,p.x,p.z,'objeto',botin(C,3))}emit(C,'figura',o)}
+  if(p.k==='figura'&&d<1.1){p.rota=true;S.pra.f[p.id]=1;const n=praCuenta(S.pra.f),o={x:p.x,z:p.z,n,g:coins(D,winGold(C.f)*2)};if(n===4){D.bones+=2;o.p='2 huesos de jefe'}if(n===8){D.eggs++;o.p='1 huevo'}if(n===12){D.bones+=5;o.p='5 huesos de jefe';cuevaDrop(C,p.x,p.z,'objeto',botin(C,3))}emit(C,'figura',o)}
   if(p.k==='baya'){if(!p.hay&&C.t>p.vuelve)p.hay=true;if(p.hay&&d<1.3&&h.hp<h.max*.95){p.hay=false;p.vuelve=C.t+75;cuevaCura(C,h.max*.18);emit(C,'baya',{x:p.x,z:p.z})}}}}
 // Pasa el morral a la partida. En el mundo abierto no se pierde nada al caer.
 function praderaCobra(S,C){const L=C.loot;if(!L.gold&&!L.xp&&!L.items.length)return null;const o={gold:coins(S,L.gold*goldM(S)),items:[],sold:0},x=gainXp(S,L.xp);o.xp=x.n;o.ups=x.ups;guarda(S,L.items,o);C.loot={gold:0,xp:0,bones:0,items:[]};if(o.gold)track(S,'coin',o.gold);noteLeg(S);return o}
-function praderaRevive(S,C){const h=C.h;C.over=null;C.R.forEach(r=>{if(r.live)praCalma(C,r)});const p=C.props.filter(p=>p.k==='totem'&&p.vivo).sort((a,b)=>near(h,a)-near(h,b))[0];Object.assign(h,{x:p.x,z:p.z+2.4,hp:h.max,sh:0,st:'libre',t:0,inv:2,vx:0,vz:0,air:h.airM,caldo:C.caldos,saved:false,chain:0,dir:0});if(h.pet){h.pet.x=h.x-1;h.pet.z=h.z}C.room=p.room;return C.R[p.room].n}
+function praderaRevive(S,C){C.over=null;C.R.forEach(r=>{if(r.live)praCalma(C,r)});let n;jugCada(C,j=>{const q=praLevanta(C);if(!j)n=q},true);return n}
+// El activo despierta entero en el tótem encendido más cercano. Devuelve dónde
+function praLevanta(C){const h=C.h,p=C.props.filter(p=>p.k==='totem'&&p.vivo).sort((a,b)=>near(h,a)-near(h,b))[0];Object.assign(h,{x:p.x,z:p.z+2.4,hp:h.max,sh:0,st:'libre',t:0,inv:2,vx:0,vz:0,air:h.airM,caldo:C.caldos,saved:false,chain:0,dir:0});if(h.pet){h.pet.x=h.x-1;h.pet.z=h.z}C.room=p.room;return C.R[p.room].n}
 // Viaje rápido a un tótem despierto
-function praderaViaja(S,C,i){const h=C.h,p=C.props.find(p=>p.k==='totem'&&p.room===i);if(!p||!S.pra.w[i]||C.pelea||C.over||h.st!=='libre')return false;Object.assign(h,{x:p.x,z:p.z+2.4,vx:0,vz:0,dir:0});if(h.pet){h.pet.x=h.x-1;h.pet.z=h.z}for(const s of C.siervos){s.x=h.x;s.z=h.z}C.shots=[];C.mios=[];C.areas=[];C.room=i;return true}
+function praderaViaja(S,C,i){const h=C.h,p=C.props.find(p=>p.k==='totem'&&p.room===i);if(!p||!S.pra.w[i]||C.pelea||C.over||h.st!=='libre')return false;Object.assign(h,{x:p.x,z:p.z+2.4,vx:0,vz:0,dir:0});if(h.pet){h.pet.x=h.x-1;h.pet.z=h.z}for(const s of C.siervos){s.x=h.x;s.z=h.z}if(!jugVarios(C))C.shots=[];C.mios=[];C.areas=[];C.room=i;return true}
 // Vuelve a calcular al luchador (nivel o equipo nuevos) sin perder la posición ni la proporción de vida
 function praderaHeroe(S,C){const h=C.h,q=h.hp/h.max,f=hero(S);h.f=f;h.max=f.max;h.hp=Math.max(1,Math.round(f.max*q));for(const k in h.cd)if(!f.eq.includes(k))delete h.cd[k];C.rehace=true}

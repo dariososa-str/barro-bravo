@@ -38,10 +38,7 @@ const botin=(C,r)=>mkItem(C.f,r,undefined,C.h.f.cl);
 // Estado común a la cueva y al mundo abierto: luchador, referencias de monstruos y listas vacías.
 const cuevaRef=(S,f)=>{const[max,atk,def]=refNivel(f);return{max:max*(1.45+.004*Math.min(f,50)),atk:atk*1.45,def:def*.7}};
 function cuevaBase(S,f,d){
- const ref=cuevaRef(S,f),h=hero(S);
- return{d,f,luck:luckOf(S),R:[],E:[],map:null,doors:[],mon:[],shots:[],zon:[],drops:[],props:[],traps:[],ev:[],t:0,key:false,over:null,room:0,uid:1,kills:0,dones:[],pick:null,bes:S.bes||(S.bes={}),rec:S.rec||(S.rec={}),dueno:S,mios:[],areas:[],siervos:[],tumbas:[],lum:[],
-  ref,n:CN,loot:{gold:0,xp:0,bones:0,items:[]},total:0,
-  h:{f:h,x:0,z:0,dir:Math.PI,hp:h.max,max:h.max,sh:0,air:3,airM:3,rage:0,caldo:2,st:'libre',t:0,n:0,chain:0,inv:0,hits:0,buff:0,buffM:1,red:0,redM:0,cd:{},r:.42,vx:0,vz:0,y:0,slow:0,saved:false,pet:h.pet?{k:h.pet.k,x:0,z:0,t:2}:null}}}
+ return jugArma({d,R:[],E:[],map:null,doors:[],mon:[],shots:[],zon:[],drops:[],props:[],traps:[],ev:[],t:0,key:false,over:null,uid:1,kills:0,lum:[],n:CN,total:0},S,f)}
 // Agua y lava. C.agu por baldosa: 1 agua clara, 2 agua honda, 3 lava clara, 4 lava honda. Lo claro se pisa; lo hondo solo se cruza con alas.
 // Honda es la que tiene líquido en los cuatro costados, igual que el color oscuro del dibujo.
 function aguaHace(n,moja,lava){const A=new Uint8Array(n*n);for(let y=4;y<n-4;y++)for(let x=4;x<n-4;x++){const i=y*n+x;if(moja(i))A[i]=(moja(i+1)&&moja(i-1)&&moja(i+n)&&moja(i-n)?2:1)+(lava(i)?2:0)}return A}
@@ -54,22 +51,23 @@ function cuevaLugar(C,r,m=1,lejos=0){for(let i=0;i<60;i++){const x=(r.x0+m+rnd()
 function cuevaMon(C,k,x,z,room,asleep=true){const B=BICHO[k],s=1+.05*(C.d-1),hp=Math.max(1,Math.round(C.ref.max*B.hp*s)),m={i:C.uid++,k,x,z,hx:x,hz:z,room,hp,max:hp,atk:C.ref.atk*B.atk*s,def:C.ref.def,lvl:C.f,r:B.r,dir:rnd()*6.28,st:asleep?'duerme':'nace',t:asleep?0:.7,cd:.5+rnd()*B.cd,y:0,kx:0,kz:0,burn:0,burnN:0,cold:0,a:rnd()*6.28,side:rnd()<.5?1:-1,pat:0};C.mon.push(m);return m}
 
 // ---------- Simulación ----------
-const near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),emit=(C,t,o={})=>C.ev.push({t,...o}),don=(C,k)=>C.dones.includes(k);
+const near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),emit=(C,t,o={})=>C.ev.push(C.J.length>1?{t,j:C.ja,...o}:{t,...o}),don=(C,k)=>C.dones.includes(k);
 const giro=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 // Mueve resbalando contra las paredes. Devuelve true si algo lo frenó.
 function cuevaMueve(C,o,dx,dz,r=o.r){const R=Math.min(r,.85),n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.4));let hit=false;for(let i=0;i<n;i++){if(cuevaLibre(C,o.x+dx/n,o.z,R,o.al))o.x+=dx/n;else hit=true;if(cuevaLibre(C,o.x,o.z+dz/n,R,o.al))o.z+=dz/n;else hit=true}return hit}
 const vivo=m=>m.hp>0,alcanza=m=>vivo(m)&&m.st!=='nace'&&!m.up;
-function cuevaDrop(C,x,z,k,n){const a=rnd()*6.28;C.drops.push({i:C.uid++,k,x,z,vx:Math.cos(a)*2.4,vz:Math.sin(a)*2.4,n,t:0})}
-function cuevaCura(C,n){const h=C.h,v=Math.round(Math.min(h.max-h.hp,n));if(v>0){h.hp+=v;emit(C,'cura',{x:h.x,z:h.z,n:v})}return v}
+// Con varios jugadores, cada objeto del piso es de uno (d.j) y solo él lo junta
+function cuevaDrop(C,x,z,k,n){const a=rnd()*6.28;C.drops.push({i:C.uid++,k,x,z,vx:Math.cos(a)*2.4,vz:Math.sin(a)*2.4,n,t:0,...C.J.length>1&&k!=='llave'?{j:C.ja}:null})}
+function cuevaCura(C,n){const h=C.h,v=Math.round(Math.min(h.max-h.hp,n));if(v>0){h.hp+=v;jugActua(C);emit(C,'cura',{x:h.x,z:h.z,n:v})}return v}
 // Daño del jugador a un monstruo. mult: proporción del ataque; o: {emp, stun, burn, frost, pesado, fijo}
 function cuevaPega(C,m,mult,o={}){
- const h=C.h,F=h.f;if(!alcanza(m))return 0;
+ const h=C.h,F=h.f;if(!alcanza(m))return 0;m.por=C.ja;jugActua(C);
  const cr=o.crit||!o.fijo&&rnd()<F.crit+(don(C,'filo')?.2:0);
  let n=F.atk*mult*mit(F,m)*(cr?F.critM:1)*(.92+rnd()*.16)*(h.buff>0&&!o.aliado?h.buffM:1)*claseFuerza(C,m,o)*(1+BESM*besRango(C.bes&&C.bes[m.k])),block=false;
  if(m.st==='duerme'||m.st==='vuelve')cuevaDespierta(C,C.R[m.room]);
  // El caparazón frena de frente: hay que rodearlo, aturdirlo o usar un golpe pesado.
  if((m.k==='escarabajo'||BICHO[m.k].esc)&&m.st!=='mareo'&&!o.pesado&&!o.fijo&&Math.abs(giro(m.dir,Math.atan2(h.x-m.x,h.z-m.z)))<1){n*=.2;block=true}
- if(eliTiene(m,'petreo'))n*=.67;if(BICHO[m.k].muda&&!m.forma)n*=.8;if(BICHO[m.k].guardia&&malditaGuardia(C,m)||m.duro>C.t){n*=m.duro>C.t?.25:.5;if(!o.zona)block=true}if(BICHO[m.k].sombra){const q=cristalSombra(C,m);n*=q;if(q<1&&!o.zona)block=true}n=Math.max(1,Math.round(safe(n)));m.uh=C.t;m.hp-=n;m.hurt=.16;emit(C,'golpe',{x:m.x,z:m.z,n,cr,block,i:m.i,h:BICHO[m.k].big?2.4:1.2,fijo:o.fijo});
+ if(eliTiene(m,'petreo'))n*=.67;if(BICHO[m.k].muda&&!m.forma)n*=.8;if(BICHO[m.k].guardia&&malditaGuardia(C,m)||m.duro>C.t){n*=m.duro>C.t?.25:.5;if(!o.zona)block=true}if(BICHO[m.k].sombra){const q=cristalSombra(C,m);n*=q;if(q<1&&!o.zona)block=true}n=Math.max(1,Math.round(safe(n)));m.uh=C.t;m.hp-=n;m.hurt=.16;if(C.J.length>1){m.odio=m.odio||{};m.odio[C.ja]=(m.odio[C.ja]||0)+n}emit(C,'golpe',{x:m.x,z:m.z,n,cr,block,i:m.i,h:BICHO[m.k].big?2.4:1.2,fijo:o.fijo});
  if(!o.fijo){const e=o.ox!==undefined&&Math.hypot(m.x-o.ox,m.z-o.oz)>.3,a=e?Math.atan2(m.x-o.ox,m.z-o.oz):Math.atan2(m.x-h.x,m.z-h.z);fisEmpuja(m,a,o.emp||3);if(!o.zona)m.imp=Math.min(3,mult);
   {const l=F.leech+(h.liche>0?h.licheL:0);if(l)cuevaCura(C,n*l*(o.zona?.25:.5))}
   if(!o.zona){if(h.filo>0){m.burn=3;m.burnN=Math.max(m.burnN,F.atk*mit(F,m)*h.filoN);m.ven=1}if(F.el&&!o.eco&&vivo(m)&&rnd()<.22){o={...o,...ELQ[F.el]};if(F.el==='rayo'){emit(C,'rayo',{x:h.x,z:h.z,x2:m.x,z2:m.z});cuevaPega(C,m,.5,{fijo:1})}}}if(!C.fur)h.rage=Math.min(100,h.rage+3.2*F.rageM*(don(C,'ira')?1.7:1));
@@ -79,27 +77,35 @@ function cuevaPega(C,m,mult,o={}){
  if(m.hp<=0)cuevaMuere(C,m);return n}
 // Cuánto vale cada criatura común: en el mundo hay muchas más, así que cada una deja menos. Jefes y subjefes no cambian
 const comun=(C,B)=>B.boss||B.sub?1:C.campo?1/3:.5;
+// Lo que deja un monstruo a cada uno que cobra
+function cuevaPremio(C,m,w){const B=BICHO[m.k];C.loot.xp=safe(C.loot.xp+winXp(C.f)*.16*w*comun(C,B));for(let i=0;i<(B.boss?14:B.sub?9:B.big?C.campo?4:6:m.eli?C.campo?3:5:m.cria?0:m.k==='babosita'?C.campo?0:1:C.campo?+(rnd()<.7):2);i++)cuevaDrop(C,m.x,m.z,'moneda',winGold(C.f)*.07*(B.boss?2:1));
+ if(don(C,'sed'))cuevaCura(C,C.h.max*.05);if(C.h.f.cl){if(C.h.f.M.kheal)cuevaCura(C,C.h.max*C.h.f.M.kheal);if(C.h.f.cl==='nigromante')C.tumbas.push({x:m.x,z:m.z,t:12})}if(rnd()<(B.big?1:C.campo?.08:.13))cuevaDrop(C,m.x,m.z,'carne',.16)}
+const cuevaCuenta=(C,m)=>{if(C.bes)C.bes[m.k]=(C.bes[m.k]||0)+1;criaBotin(C,m)},cuevaMimo=(C,m)=>{if(m.k==='mimo')for(const r of[2,1])cuevaDrop(C,m.x,m.z,'objeto',botin(C,r))};
 function cuevaMuere(C,m){
  {const B=BICHO[m.k];if(B.rev&&!m.rev&&(B.rev>1||rnd()<.6)){m.rev=1;m.hp=Math.ceil(m.max*.4);m.st='nace';m.t=.7;m.burn=0;C.zon=C.zon.filter(z=>z.m!==m);emit(C,'revive',{x:m.x,z:m.z});return}}
- m.hp=0;m.st='muerto';fisMuere(C,m);C.kills++;C.zon=C.zon.filter(z=>z.m!==m||z.estalla);if(C.bes)C.bes[m.k]=(C.bes[m.k]||0)+1;criaBotin(C,m);islaSorpresa(C,m);selvaMuere(C,m);const B=BICHO[m.k],w=B.boss?12:B.sub?7:B.big?4:m.eli?3.5:m.cria?.3:m.k==='babosita'?.3:1;emit(C,'muere',{x:m.x,z:m.z,k:m.k,i:m.i,big:B.big,eli:m.eli});if(eliTiene(m,'volatil'))circ(C,m,m.x,m.z,2.5,1,1,{estalla:1});
- C.loot.xp=safe(C.loot.xp+winXp(C.f)*.16*w*comun(C,B));for(let i=0;i<(B.boss?14:B.sub?9:B.big?C.campo?4:6:m.eli?C.campo?3:5:m.cria?0:m.k==='babosita'?C.campo?0:1:C.campo?+(rnd()<.7):2);i++)cuevaDrop(C,m.x,m.z,'moneda',winGold(C.f)*.07*(B.boss?2:1));
- if(don(C,'sed'))cuevaCura(C,C.h.max*.05);if(C.h.f.cl){if(C.h.f.M.kheal)cuevaCura(C,C.h.max*C.h.f.M.kheal);if(C.h.f.cl==='nigromante')C.tumbas.push({x:m.x,z:m.z,t:12})}if(rnd()<(B.big?1:C.campo?.08:.13))cuevaDrop(C,m.x,m.z,'carne',.16);
+ m.hp=0;m.st='muerto';fisMuere(C,m);C.kills++;C.zon=C.zon.filter(z=>z.m!==m||z.estalla);const cob=jugCobran(C,m),otros=f=>{for(const j of cob)if(j!==C.ja)jugCon(C,j,f)};cuevaCuenta(C,m);islaSorpresa(C,m);selvaMuere(C,m);const B=BICHO[m.k],w=B.boss?12:B.sub?7:B.big?4:m.eli?3.5:m.cria?.3:m.k==='babosita'?.3:1;emit(C,'muere',{x:m.x,z:m.z,k:m.k,i:m.i,big:B.big,eli:m.eli,...C.J.length>1?{cob}:null});if(eliTiene(m,'volatil'))circ(C,m,m.x,m.z,2.5,1,1,{estalla:1});
+ cuevaPremio(C,m,w);otros(()=>{cuevaCuenta(C,m);cuevaPremio(C,m,w);cuevaMimo(C,m)});
  if(m.k==='babosa')for(const s of[-1,1]){const b=cuevaMon(C,'babosita',m.x,m.z,m.room,false);b.t=.25;b.kx=s*5;b.kz=(rnd()-.5)*5}
  if(B.parte)for(let i=0;i<B.parte[1];i++){const b=cuevaMon(C,B.parte[0],m.x,m.z,m.room,false);b.t=.25;b.kx=i%2?-5:5}
- if(m.k==='mimo')for(const r of[2,1])cuevaDrop(C,m.x,m.z,'objeto',botin(C,r));
- if(B.boss){for(const o of C.mon)if(vivo(o)&&o.room===m.room){o.hp=0;o.st='muerto';fisMuere(C,o);emit(C,'muere',{x:o.x,z:o.z,k:o.k,i:o.i})}C.zon=[];C.shots=[];if(!C.campo)C.props.push({k:'cofre',x:C.R[m.room].x,z:C.R[m.room].z,room:m.room,r:.7,final:true});emit(C,'jefeCae',{x:m.x,z:m.z})}
+ cuevaMimo(C,m);
+ if(B.boss){for(const o of C.mon)if(vivo(o)&&o.room===m.room){o.hp=0;o.st='muerto';fisMuere(C,o);emit(C,'muere',{x:o.x,z:o.z,k:o.k,i:o.i})}cuevaLimpia(C,m.room);if(!C.campo)C.props.push({k:'cofre',x:C.R[m.room].x,z:C.R[m.room].z,room:m.room,r:.7,final:true});emit(C,'jefeCae',{x:m.x,z:m.z})}
  const r=C.R[m.room];if(r.live&&!C.mon.some(o=>o.room===m.room&&vivo(o))){
   if(r.wave){const w2=r.wave;r.wave=null;emit(C,'oleada');w2.forEach(k=>cuevaMon(C,k,...cuevaLugar(C,r,1,3),r.i,false))}
-  else{r.live=false;r.done=true;C.doors.forEach(d=>{if(d.k==='reja'&&d.room===r.i)d.shut=false});C.zon=C.zon.filter(z=>z.mio);C.shots=[];emit(C,'limpia',{room:r.i});cuevaCura(C,C.h.max*.06);
+  else{r.live=false;r.done=true;C.doors.forEach(d=>{if(d.k==='reja'&&d.room===r.i)d.shut=false});cuevaLimpia(C,r.i);emit(C,'limpia',{room:r.i});if(!C.campo)C.J.forEach((J,j)=>{if(J.h.st==='caido'&&!J.fuera&&jugVarios(C))jugCon(C,j,()=>jugLevanta(C))});jugCada(C,()=>{if(!C.campo||near(C.h,m)<JUGCERCA)cuevaCura(C,C.h.max*.06)});
    if(r.k==='sub'){C.med++;C.pend=3;if(C.med>=C.subs)cuevaDrop(C,m.x,m.z,'llave',1);else emit(C,'media',{n:C.med,de:C.subs})}
    if(r.k==='trampas')C.props.push({k:'cofre',x:r.x,z:r.z,room:r.i,r:.6})}}}
+// Borra las zonas y los tiros de una pelea que terminó. Con varios jugadores puede haber otra en curso en otro lado
+function cuevaLimpia(C,room){if(!jugVarios(C)){C.zon=[];C.shots=[];return}const de=o=>o.m&&o.m.room!==room;C.zon=C.zon.filter(de);C.shots=C.shots.filter(de)}
 function cuevaDespierta(C,r){if(r.live||r.done)return;const l=C.mon.filter(m=>m.room===r.i&&vivo(m));if(!l.length){r.done=true;return}
  r.live=true;l.forEach(m=>{if(m.st==='duerme'||m.st==='vuelve'){m.st='va';m.cd=.5+rnd()*1.2}});C.doors.forEach(d=>{if(d.k==='reja'&&d.room===r.i)d.shut=true});
  // nadie queda aplastado por la reja: si el luchador está en el umbral, entra
  const h=C.h;for(let i=0;i<20&&!cuevaLibre(C,h.x,h.z,h.r,h.al);i++){const a=Math.atan2(r.x-h.x,r.z-h.z);h.x+=Math.sin(a)*.3;h.z+=Math.cos(a)*.3}
- if(h.pet){h.pet.x=h.x;h.pet.z=h.z}emit(C,r.k==='jefe'?'jefe':C.campo?'alerta':'cierra',{room:r.i})}
+ if(h.pet){h.pet.x=h.x;h.pet.z=h.z}
+ // en la mazmorra se cierran las rejas: el grupo entra junto
+ if(!C.campo&&jugVarios(C))C.J.forEach((J,j)=>{if(j!==C.ja&&!J.fuera&&!(C.zn&&C.zn[ctile(J.h.z)*C.n+ctile(J.h.x)]===r.i)){jugJunto(C,j,h);J.room=r.i}});
+ emit(C,r.k==='jefe'?'jefe':C.campo?'alerta':'cierra',{room:r.i})}
 function cuevaDuele(C,n,x,z,o={}){
- const h=C.h,F=h.f;if(h.inv>0||C.over)return false;
+ const h=C.h,F=h.f;if(h.inv>0||C.over||h.st==='caido')return false;jugActua(C);
  if(!o.suelo&&rnd()<Math.min(.35,(F.dodge||0)*.6)){emit(C,'esquiva',{x:h.x,z:h.z});h.inv=.3;return false}
  n=n*mit({lvl:C.f},F)*(1-(F.red||0))*(don(C,'piel')?.75:1)*(h.red>0?1-h.redM:1)*(.92+rnd()*.16);if(!o.suelo&&rnd()<F.block)n*=.4;
  n=Math.max(1,Math.round(safe(n)));const s=Math.min(h.sh,n);h.sh-=s;h.hp-=n-s;h.inv=.55;h.hurt=.25;h.rage=Math.min(100,h.rage+5);
@@ -107,7 +113,7 @@ function cuevaDuele(C,n,x,z,o={}){
  const V=o.de||o.m;if(V&&BICHO[V.k]&&(BICHO[V.k].ven||eliTiene(V,'helado')))h.slow=Math.max(h.slow||0,1.1);if(V&&eliTiene(V,'vampiro')){const q=C.mon.find(m=>m.i===V.i);if(q&&vivo(q))q.hp=Math.min(q.max,q.hp+q.max*.08)}if(o.frena)h.slow=Math.max(h.slow||0,o.frena);if(o.m&&BICHO[o.m.k]&&BICHO[o.m.k].da)BICHO[o.m.k].da(C,o.m);
  const pu=(F.thorn||0)+(h.espejo>0?h.espejoM:0);if(o.m&&pu&&vivo(o.m))cuevaPega(C,o.m,pu,{fijo:1});
  if(h.hp<=0&&F.save&&!h.saved){h.saved=true;h.hp=Math.round(h.max*F.save);h.inv=1.5;emit(C,'chispa',{x:h.x,z:h.z})}
- if(h.hp<=0){h.hp=0;h.st='caido';C.over='caida';emit(C,'fin',{why:'caida'})}return true}
+ if(h.hp<=0){h.hp=0;jugCae(C)}return true}
 // Los aliados reciben los golpes en proporción a la defensa del luchador
 function cuevaDanoAliado(C,s,n){n=Math.max(1,Math.round(n*mit({lvl:C.f},C.h.f)));s.hp-=n;s.hurt=.2;emit(C,'aliadoDuele',{x:s.x,z:s.z,n});return true}
 const zona=(C,o)=>{C.zon.push({i:C.uid++,k:'circ',t:0,T:.8,...o})};
@@ -135,8 +141,13 @@ function aguaPaso(C,dt){const h=C.h;if(!C.agu)return;
  const v=h.paz>=VUELAT;if(v!==!!h.vuela){h.vuela=v;emit(C,v?'vuela':'aterriza',{x:h.x,z:h.z})}h.al=v||!cuevaLibre(C,h.x,h.z,h.r);h.en=h.al||h.y>.1?0:aguaEn(C,h.x,h.z);if(!h.en){h.lat=0;return}
  h.lat=(h.lat||0)+dt;if(h.lat<.4)return;h.lat=0;if(h.en>2&&h.st!=='caido'){const n=Math.min(h.hp-1,Math.max(1,Math.round(h.max*.018)));if(n>0){h.hp-=n;emit(C,'lava',{x:h.x,z:h.z,n})}}else if(h.mov||h.st==='rueda')emit(C,'chapoteo',{x:h.x,z:h.z})}
 // in: {x,z: dirección de movimiento, aim: ángulo o null, golpe, rueda, caldo, furia, hab: clave}
+// Con un jugador, I es su entrada. Con varios, una lista: I[j] es la del jugador j. En grupo elegir un don no detiene a nadie
 function cuevaPaso(C,I,dt){
- if(C.over||C.pick)return;C.t+=dt;const h=C.h,F=h.f;
+ const uno=!jugVarios(C);if(C.over||uno&&C.pick)return;C.t+=dt;
+ if(uno)cuevaJugador(C,I,dt);else{const N={x:0,z:0};jugCada(C,j=>C.h.st==='caido'?clasePaso(C,dt):cuevaJugador(C,I&&I[j]||N,dt),true);jugCaidos(C,dt)}
+ cuevaMundo(C,dt)}
+function cuevaJugador(C,I,dt){
+ const h=C.h,F=h.f;
  for(const k of['inv','hurt','buff','red','slow','lio'])h[k]=Math.max(0,(h[k]||0)-dt);for(const k in h.cd)h.cd[k]=Math.max(0,h.cd[k]-dt);
  aguaPaso(C,dt);h.air=Math.min(h.airM,h.air+dt*(don(C,'viento')?.95:.65)*(1+F.M.air));h.rage=Math.min(100,h.rage);
  let mx=I.x||0,mz=I.z||0;const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}if(h.lio>0){mx=-mx;mz=-mz}const mov=ml>.15;
@@ -161,35 +172,41 @@ function cuevaPaso(C,I,dt){
  h.mov=mov&&h.st==='libre';if(h.vx||h.vz){cuevaMueve(C,h,h.vx*dt,h.vz*dt);const k=Math.exp(-dt*9);h.vx*=k;h.vz*=k;if(Math.abs(h.vx)+Math.abs(h.vz)<.05)h.vx=h.vz=0}
  // sala actual
  if(C.zn){const i=C.zn[ctile(h.z)*C.n+ctile(h.x)];if(i>=0){const r=C.R[i];C.room=i;if(!r.seen){r.seen=true;emit(C,'sala',{room:i})}if(!r.done&&!r.live)cuevaDespierta(C,r)}}
- else for(const r of C.R){const x=h.x/CQ-r.x0,z=h.z/CQ-r.y0;if(x>.25&&z>.25&&x<r.w-.25&&z<r.h-.25){C.room=r.i;if(!r.seen){r.seen=true;emit(C,'sala',{room:r.i})}if(!r.done&&!r.live&&x>.7&&z>.7&&x<r.w-.7&&z<r.h-.7)cuevaDespierta(C,r);break}}
- for(const d of C.doors)if(d.k==='llave'&&d.shut&&near(h,d)<2.6){if(C.key){d.shut=false;emit(C,'abre',{x:d.x,z:d.z})}else if(!(d.msg>C.t)){d.msg=C.t+4;emit(C,'cerrada')}}
- for(const m of[...C.mon])if(vivo(m))cuevaIA(C,m,dt);else fisCuerpo(C,m,dt);fisProps(C,dt);
+ else for(const r of C.R){const x=h.x/CQ-r.x0,z=h.z/CQ-r.y0;if(x>.25&&z>.25&&x<r.w-.25&&z<r.h-.25){C.room=r.i;if(!r.seen){r.seen=true;emit(C,'sala',{room:r.i})}if(!r.done&&!r.live&&x>.7&&z>.7&&x<r.w-.7&&z<r.h-.7)cuevaDespierta(C,r);break}}}
+// Lo que es de todos: puertas, monstruos, objetos, zonas y tiros
+function cuevaMundo(C,dt){
+ for(const d of C.doors)if(d.k==='llave'&&d.shut&&jugDist(C,d)<2.6){if(C.key){d.shut=false;emit(C,'abre',{x:d.x,z:d.z})}else if(!(d.msg>C.t)){d.msg=C.t+4;emit(C,'cerrada')}}
+ for(const m of[...C.mon])if(vivo(m))cuevaIA(C,m,dt);else fisCuerpo(C,m,dt);C.ja=0;fisProps(C,dt);
  C.mon=C.mon.filter(m=>vivo(m)||(m.fade=(m.fade||0)+dt)<FISF);
  // objetos del piso
- for(const p of C.props){if(p.rota||p.used||near(h,p)>p.r+1)continue;
+ jugCada(C,()=>{const h=C.h;for(const p of C.props){if(p.rota||p.used||near(h,p)>p.r+1)continue;
   if(p.k==='cofre'){p.used=true;if(p.fake){p.rota=true;const m=cuevaMon(C,'mimo',p.x,p.z,p.room,false);m.t=.35;const r=C.R[p.room];r.done=false;r.live=false;m.st='duerme';cuevaDespierta(C,r);m.st='nace';emit(C,'mimo',{x:p.x,z:p.z})}
-   else{emit(C,'cofre',{x:p.x,z:p.z,final:p.final,id:p.id});const lot=p.final?[Math.min(4,rollRar(.1+C.luck+.01*C.d)),2]:[p.rare?2:Math.min(3,rollRar(.08+C.luck))];lot.forEach((r,i)=>cuevaDrop(C,p.x,p.z,'objeto',botin(C,p.final&&!i?Math.max(3,r):p.rare?Math.max(2,r):Math.max(1,r))));for(let i=0;i<(p.final?16:7);i++)cuevaDrop(C,p.x,p.z,'moneda',winGold(C.f)*.1);if(p.final){C.loot.bones+=1+Math.floor(C.d/3);C.exit={x:p.x,z:p.z+4,t:0}}}}
+   else{emit(C,'cofre',{x:p.x,z:p.z,final:p.final,id:p.id});const lot=p.final?[Math.min(4,rollRar(.1+C.luck+.01*C.d)),2]:[p.rare?2:Math.min(3,rollRar(.08+C.luck))];const da=()=>{lot.forEach((r,i)=>cuevaDrop(C,p.x,p.z,'objeto',botin(C,p.final&&!i?Math.max(3,r):p.rare?Math.max(2,r):Math.max(1,r))));for(let i=0;i<(p.final?16:7);i++)cuevaDrop(C,p.x,p.z,'moneda',winGold(C.f)*.1);if(p.final)C.loot.bones+=1+Math.floor(C.d/3)};da();
+    // el cofre es de todos los que están cerca: cada uno recibe lo suyo
+    if(jugVarios(C)){const yo=C.ja;C.J.forEach((J,j)=>{if(j!==yo&&!J.fuera&&(!C.campo||near(J.h,p)<JUGCERCA))jugCon(C,j,da)})}if(p.final)C.exit={x:p.x,z:p.z+4,t:0}}}
   else if(p.k==='fuente'&&!C.R[p.room].live&&(h.hp<h.max*.9||h.caldo<2)){p.used=true;cuevaCura(C,h.max*.6);h.caldo=Math.max(h.caldo,2);emit(C,'fuente',{x:p.x,z:p.z})}
-  else if(p.k==='altar'&&!C.R[p.room].live){p.used=true;cuevaDones(C)}}
- if(C.pend){C.pend=0;cuevaDones(C)}
- for(const d of C.drops){d.t+=dt;const k=Math.exp(-dt*5);if(Math.abs(d.vx)+Math.abs(d.vz)>.1)cuevaMueve(C,d,d.vx*dt,d.vz*dt,.2);d.vx*=k;d.vz*=k;const l=near(h,d);if(d.t>.45){if(l<(d.k==='carne'&&h.hp>=h.max?0:2.6)){const s=(9+d.t*2)*dt/Math.max(l,.1);d.x+=(h.x-d.x)*Math.min(1,s);d.z+=(h.z-d.z)*Math.min(1,s)}
+  else if(p.k==='altar'&&!C.R[p.room].live){p.used=true;jugCada(C,()=>cuevaDones(C),true)}}});
+ if(C.pend){C.pend=0;jugCada(C,()=>cuevaDones(C),true)}
+ for(const d of C.drops){d.t+=dt;if(jugVarios(C)){C.ja=d.j===undefined?jugCerca(C,d):d.j;if(C.h.st==='caido'&&d.t>.45)continue}const h=C.h;const k=Math.exp(-dt*5);if(Math.abs(d.vx)+Math.abs(d.vz)>.1)cuevaMueve(C,d,d.vx*dt,d.vz*dt,.2);d.vx*=k;d.vz*=k;const l=near(h,d);if(d.t>.45){if(l<(d.k==='carne'&&h.hp>=h.max?0:2.6)){const s=(9+d.t*2)*dt/Math.max(l,.1);d.x+=(h.x-d.x)*Math.min(1,s);d.z+=(h.z-d.z)*Math.min(1,s)}
    if(l<.65&&!(d.k==='carne'&&h.hp>=h.max)){d.fin=true;if(d.k==='recurso'&&C.rec)C.rec[d.n]=Math.min(9999,(C.rec[d.n]||0)+1);if(d.k==='moneda')C.loot.gold=safe(C.loot.gold+d.n);if(d.k==='carne')cuevaCura(C,h.max*d.n);if(d.k==='llave')C.key=true;if(d.k==='objeto')C.loot.items.push(d.n);emit(C,'toma',{k:d.k,n:d.n,x:d.x,z:d.z})}}}
- C.drops=C.drops.filter(d=>!d.fin);
- for(const z of C.zon){z.t+=dt;if(z.t>=z.T&&z.dura)selvaCharca(C,z);else if(z.t>=z.T){z.fin=true;emit(C,'revienta',{x:z.x,z:z.z,r:z.r||1,k:z.k,a:z.a,l:z.l,roca:z.roca,fuego:z.fuego,rayo:z.rayo,luz:z.luz,hada:z.hada,alma:z.alma,vuelve:z.vuelve,soga:z.soga,tumba:z.tumba,r0:z.r0,ob:z.ob});if(z.n){if(enZona(z,h,h.r)&&!(h.y>.5)&&cuevaDuele(C,z.n,z.x,z.z,{m:z.m,frena:z.frena,zona:1})&&z.tira)selvaTira(C,z.m);for(const s of C.siervos)if(!s.vuela&&enZona(z,s,s.r))cuevaDanoAliado(C,s,z.n)}}}C.zon=C.zon.filter(z=>!z.fin);
- for(const s of C.shots){s.l-=dt;s.x+=s.vx*dt;s.z+=s.vz*dt;const al=C.siervos.find(a=>!a.vuela&&near(a,s)<s.r+a.r);if(cuevaMuro(C,s.x,s.z))s.l=0;else if(al){s.l=0;cuevaDanoAliado(C,al,s.n)}else if(s.tr&&(s.q=C.mon.find(m=>alcanza(m)&&near(m,s)<s.r+m.r))){s.l=0;trampaMon(C,s.q,'dardo')}else if(Math.hypot(s.x-h.x,s.z-h.z)<s.r+h.r&&h.inv<=0){s.l=0;cuevaDuele(C,s.n,s.x,s.z,{de:s.m})}if(s.l<=0)emit(C,'plaf',{x:s.x,z:s.z,ob:s.ob})}C.shots=C.shots.filter(s=>s.l>0);
- for(const t of C.traps){if(t.k){trampaPaso(C,t,dt);continue}const q=(C.t*.55+t.ph)%2;t.up=q>1.35;t.warn=q>1&&!t.up;if(t.up&&Math.abs(h.x-t.x)<.85&&Math.abs(h.z-t.z)<.85)cuevaDuele(C,C.ref.atk*.7,t.x,t.z,{suelo:1});if(t.up&&C.tema&&C.tema.trampas)for(const m of C.mon)if(alcanza(m)&&!BICHO[m.k].fly&&Math.abs(m.x-t.x)<.85&&Math.abs(m.z-t.z)<.85)trampaMon(C,m,'puas')}
- if(h.pet){const p=h.pet;p.t-=dt;const tgt=C.mon.filter(m=>alcanza(m)&&m.st!=='duerme'&&near(m,h)<7).sort((a,b)=>near(a,p)-near(b,p))[0],go=p.t<=0&&tgt?tgt:null,ox=go?go.x:h.x-Math.sin(h.dir)*1.2+Math.cos(h.dir)*.7,oz=go?go.z:h.z-Math.cos(h.dir)*1.2-Math.sin(h.dir)*.7,l=Math.hypot(ox-p.x,oz-p.z);
-  if(go&&l<go.r+.6){cuevaPega(C,go,.55*petF(F.pet),{emp:2,eco:1});p.t=1.8;emit(C,'mascota')}else if(l>.25){const v=Math.min(l/dt,go?8.5:Math.min(9,l*4));p.x+=(ox-p.x)/l*v*dt;p.z+=(oz-p.z)/l*v*dt;p.dir=Math.atan2(ox-p.x,oz-p.z)}p.mov=l>.4}
- if(C.lum.length){cristalPaso(C,dt);if(!C.campo)malditaPaso(C,dt)}if(h.murci>0)malditaBandada(C,dt);
- if(C.exit&&!C.over){C.exit.t+=dt;if(C.exit.t>1.5&&near(h,C.exit)<1.2){C.over='fin';emit(C,'fin',{why:'fin'})}}}
+ C.ja=0;C.drops=C.drops.filter(d=>!d.fin);
+ for(const z of C.zon){z.t+=dt;if(z.t>=z.T&&z.dura)selvaCharca(C,z);else if(z.t>=z.T){z.fin=true;emit(C,'revienta',{x:z.x,z:z.z,r:z.r||1,k:z.k,a:z.a,l:z.l,roca:z.roca,fuego:z.fuego,rayo:z.rayo,luz:z.luz,hada:z.hada,alma:z.alma,vuelve:z.vuelve,soga:z.soga,tumba:z.tumba,r0:z.r0,ob:z.ob});if(z.n)jugCada(C,()=>{const h=C.h;if(enZona(z,h,h.r)&&!(h.y>.5)&&cuevaDuele(C,z.n,z.x,z.z,{m:z.m,frena:z.frena,zona:1})&&z.tira)selvaTira(C,z.m);for(const s of C.siervos)if(!s.vuela&&enZona(z,s,s.r))cuevaDanoAliado(C,s,z.n)})}}C.zon=C.zon.filter(z=>!z.fin);
+ for(const s of C.shots){s.l-=dt;s.x+=s.vx*dt;s.z+=s.vz*dt;let al;for(const j of jugLista(C)){C.ja=j;al=C.siervos.find(a=>!a.vuela&&near(a,s)<s.r+a.r);if(al)break}if(cuevaMuro(C,s.x,s.z))s.l=0;else if(al){s.l=0;cuevaDanoAliado(C,al,s.n)}else if(s.tr&&(s.q=C.mon.find(m=>alcanza(m)&&near(m,s)<s.r+m.r))){s.l=0;trampaMon(C,s.q,'dardo')}else jugCada(C,()=>{const h=C.h;if(s.l&&Math.hypot(s.x-h.x,s.z-h.z)<s.r+h.r&&h.inv<=0){s.l=0;cuevaDuele(C,s.n,s.x,s.z,{de:s.m})}});C.ja=0;if(s.l<=0)emit(C,'plaf',{x:s.x,z:s.z,ob:s.ob})}C.shots=C.shots.filter(s=>s.l>0);
+ for(const t of C.traps){if(t.k){jugCon(C,jugCerca(C,t.s===2&&t.bx!==undefined?{x:t.bx,z:t.bz}:t),()=>trampaPaso(C,t,dt));continue}const q=(C.t*.55+t.ph)%2;t.up=q>1.35;t.warn=q>1&&!t.up;if(t.up)jugCada(C,()=>{if(Math.abs(C.h.x-t.x)<.85&&Math.abs(C.h.z-t.z)<.85)cuevaDuele(C,C.ref.atk*.7,t.x,t.z,{suelo:1})});if(t.up&&C.tema&&C.tema.trampas)for(const m of C.mon)if(alcanza(m)&&!BICHO[m.k].fly&&Math.abs(m.x-t.x)<.85&&Math.abs(m.z-t.z)<.85)trampaMon(C,m,'puas')}
+ jugCada(C,()=>{const h=C.h,F=h.f;if(h.pet){const p=h.pet;p.t-=dt;const tgt=C.mon.filter(m=>alcanza(m)&&m.st!=='duerme'&&near(m,h)<7).sort((a,b)=>near(a,p)-near(b,p))[0],go=p.t<=0&&tgt?tgt:null,ox=go?go.x:h.x-Math.sin(h.dir)*1.2+Math.cos(h.dir)*.7,oz=go?go.z:h.z-Math.cos(h.dir)*1.2-Math.sin(h.dir)*.7,l=Math.hypot(ox-p.x,oz-p.z);
+  if(go&&l<go.r+.6){cuevaPega(C,go,.55*petF(F.pet),{emp:2,eco:1});p.t=1.8;emit(C,'mascota')}else if(l>.25){const v=Math.min(l/dt,go?8.5:Math.min(9,l*4));p.x+=(ox-p.x)/l*v*dt;p.z+=(oz-p.z)/l*v*dt;p.dir=Math.atan2(ox-p.x,oz-p.z)}p.mov=l>.4}});
+ if(C.lum.length){cristalPaso(C,dt);if(!C.campo)jugCon(C,jugCerca(C,C.h),()=>malditaPaso(C,dt))}jugCada(C,()=>{if(C.h.murci>0)malditaBandada(C,dt)});
+ if(C.exit&&!C.over){C.exit.t+=dt;if(C.exit.t>1.5&&jugDist(C,C.exit)<1.2&&(!jugVarios(C)||jugLista(C).every(j=>near(C.J[j].h,C.exit)<4))){C.over='fin';emit(C,'fin',{why:'fin'})}}}
 
 // ---------- Cerebro de los monstruos ----------
 function cuevaIA(C,m,dt){
- const h=C.h.f.cl?claseBlanco(C,m):C.h,B=BICHO[m.k];m.hurt=Math.max(0,(m.hurt||0)-dt);
+ if(jugVarios(C))C.ja=m.por||0;let h=C.h.f.cl?claseBlanco(C,m):C.h;const B=BICHO[m.k];m.hurt=Math.max(0,(m.hurt||0)-dt);
  if(m.burn>0){m.burn-=dt;m.bt=(m.bt||0)+dt;if(m.bt>.5){m.bt=0;m.hp-=Math.max(1,Math.round(m.burnN/2));emit(C,'quema',{x:m.x,z:m.z,n:Math.max(1,Math.round(m.burnN/2))});if(m.hp<=0)return cuevaMuere(C,m)}}
  if(m.pon>0&&selvaVeneno(C,m,dt)||m.san>0&&malditaSangrado(C,m,dt))return;C.dtm=dt;
  m.cold=Math.max(0,m.cold-dt);const sl=(m.cold>0?.55:1)*(B.sombra&&enLuz(C,m)?.7:1);
  if((m.kx||m.kz||m.vy||m.ay)&&fisMon(C,m,dt))return;
+ // lo que ya tenía encima corre por cuenta de quien se lo puso; desde aquí actúa contra su blanco
+ if(jugVarios(C))h=jugBlanco(C,m);
  if(m.st==='duerme')return;
  if(m.st==='vuelve'){m.up=false;m.y=0;m.t-=dt;m.hp=Math.min(m.max,m.hp+m.max*.25*dt);const b=Math.atan2(m.hx-m.x,m.hz-m.z);m.dir=b;m.mov=true;cuevaMueve(C,m,Math.sin(b)*4*dt,Math.cos(b)*4*dt);if(Math.hypot(m.hx-m.x,m.hz-m.z)<.7||m.t<=0){m.x=m.hx;m.z=m.hz;m.hp=m.max;m.st='duerme';m.mov=false}return}
  const d=near(m,h),a=Math.atan2(h.x-m.x,h.z-m.z),v=B.v*sl*(m.vel||1)*((m.en=aguaEn(C,m.x,m.z))&&!BICHV.has(m.k)?AGUAV:1),ir=(ang,s=v)=>!(m.ay>0)&&cuevaMueve(C,m,Math.sin(ang)*s*dt,Math.cos(ang)*s*dt),mira=(k=7)=>{m.dir+=giro(m.dir,a)*Math.min(1,dt*k)};m.mov=false;

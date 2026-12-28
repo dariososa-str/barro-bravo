@@ -1,9 +1,10 @@
 'use strict';
 // Progresión: estado de la partida, niveles, equipo recomendado, misiones y logros.
-const SAVEV=2;
+// Versión del guardado. La 3 es la primera de Valdraz (la 2 era Barro Bravo). Al subirla, agrega el paso en MIGRA y una partida de ejemplo en tests/partidas
+const SAVEV=3;
 const need=l=>18+l*15;
 // Partida sin personaje: claseNueva (clases.js) la completa.
-function newState(){return{v:SAVEV,cl:null,name:'',lvl:1,xp:0,gold:60,pend:0,str:6,agi:6,vit:6,spd:6,hz:{},ord:[],pas:{},
+function newState(){return{v:SAVEV,id:idNuevo(),cl:null,name:'',lvl:1,xp:0,gold:60,pend:0,str:6,agi:6,vit:6,spd:6,hz:{},ord:[],pas:{},
   gear:{},bag:[],shop:[],cap:24,asell:-1,leg:[],pets:{},pet:null,eggs:0,bones:0,tot:{},cue:0,pra:praNueva(),his:hisNueva(),ala:{},bes:{},rec:{},
   mis:[],ach:[],st:{},tip:{},at:0,mute:false,music:true,vm:55,vs:80,cal:0,cam:100}}
 const hero=S=>heroeClase(S);

@@ -8,7 +8,7 @@ const mazTxt=d=>`<p><b>${mazTema(d).n}.</b> Aquí manda ${BICHO[mazTema(d).jefe]
 function cuevaAbre(){
  if(CU)return;if(S.pend)return levelUp();if(!clase3D())return;if(!CV3)CV3=makeCueva3D(D3.kit);save();cuEntra(cuBov?cuevaNueva(S,Math.min(6,cueMax(S)),cuBov):cuevaNueva(S,cuProf||cueMax(S)));cuAviso(CU.tema.n,`${cuBov?'':`Profundidad ${CU.d}. `}Vence a los dos guardianes para juntar la llave.`,4200)}
 // Pasa la pantalla al modo acción, para la cueva o la Pradera
-function cuEntra(C){CU=C;cuK={};cuTap={};cuTxt=[];cuPause=false;cuHit=0;cuM.down=false;cuM.used=false;cuT=null;hideBox();music();
+function cuEntra(C){CU=C;cuPas={};cuFoto=[];cuK={};cuTap={};cuTxt=[];cuPause=false;cuHit=0;cuM.down=false;cuM.used=false;cuT=null;hideBox();music();
  $('cue').hidden=false;CV3.calidad(CALQ[calNivel]);CV3.lejania(S.cam/100);size();CV3.build(CU);cuBotones();cuHud(true);cuMapa();if(document.activeElement)document.activeElement.blur()}
 let cuBov=null; // mazmorra con llave propia a la que se está por entrar (Bóveda, Templo)
 function cuevaSale(why){
@@ -118,20 +118,24 @@ const CUEV={
 // ---------- Cuadro ----------
 function cuEntrada(){const k=cuK,I={x:(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0),z:(k.s||k.arrowdown?1:0)-(k.w||k.arrowup?1:0),golpe:!!(k.j||cuM.down||cuTap.gol),rueda:!!cuTap.rueda,furia:!!cuTap.furia,caldo:!!cuTap.caldo,hab:cuTap.hab||null,aim:null};
  if(cuT){I.x=cuT.x;I.z=cuT.z}if(cuM.mv){const[x,z]=CV3.ground(cuM.x,cuM.y);I.pun={x,z}}if(cuM.used&&cuM.down){const[x,z]=CV3.ground(cuM.x,cuM.y);I.aim=Math.atan2(x-CU.h.x,z-CU.h.z)}return I}
+let cuPas={},cuFoto=[],cuMez=1;
 function cuevaCuadro(now,raw){
  const C=CU,quiet=cuPause||!!C.pick||document.hidden||C.campo&&!$('modal').hidden;let dt=0;if(!quiet){let k=1;if(cuHit>0){cuHit-=raw;k=C.R[C.room].k==='jefe'&&cuHit>120?.25:.12}dt=raw/1000*k;if(calm)dt=raw/1000;
-  // el paso cubre justo lo que duró el cuadro: con pasos fijos sobraban restos y el movimiento iba a saltitos
-  const n=Math.ceil(dt*60-.1)||1,s=dt/n;for(let i=0;i<n&&dt>0&&!C.over&&!C.pick;i++){C.campo?praderaPaso(S,C,cuEntrada(),s):cuevaPaso(C,cuEntrada(),s);for(const q in cuTap)if(q!=='gol')delete cuTap[q]}}
+  // la simulación va a paso fijo, igual en todas las PC; el dibujo suaviza entre el paso anterior y el último, para que no se note a ninguna velocidad de pantalla
+  cuMez=pasoFijo(cuPas,dt,()=>{if(C.over||C.pick)return false;cuFoto=pasoFoto(C);C.campo?praderaPaso(S,C,cuEntrada(),PASO):cuevaPaso(C,cuEntrada(),PASO);for(const q in cuTap)if(q!=='gol')delete cuTap[q]})}
  const ev=C.ev;C.ev=[];for(const e of ev)if(CUEV[e.t])CUEV[e.t](e);ambiente(C,raw);if(C.campo)praderaCuadro(raw,quiet);if(CU!==C)return;
  const room=C.room;if(room!==C.vr||!C.campo&&(C.tmap=(C.tmap||0)+1)>18){C.vr=room;C.tmap=0;cuMapa()}
+ const deja=C.over||C.pick?()=>{}:pasoMezcla(cuFoto,cuMez);try{cuPinta(C,{raw,dt,now},quiet)}finally{deja()}
+ calCuadro()}
+// Dibuja el cuadro con las posiciones ya suavizadas
+function cuPinta(C,{raw,dt,now},quiet){
  CV3.frame(C,{raw,dt,now,calm});cuHud();
  const w=cv.width,h=cv.height,z=h/760*Math.max(1,Math.min(1.35,w/h));cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,w,h);cx.textAlign='center';cx.lineJoin='round';
  if(!quiet)cuTxt=cuTxt.filter(t=>(t.l-=raw/850)>0);for(const t of cuTxt){const[a,b]=CV3.project(t.x,t.y+(1-t.l)*1.1,t.z),s=t.s*z*(1+Math.max(0,t.l-.85)*3);cx.globalAlpha=Math.min(1,t.l*2.6);cx.font=`${s}px "Lilita One",sans-serif`;cx.lineWidth=5*z;cx.strokeStyle='#1a0f1c';cx.strokeText(t.t,a*w,b*h);cx.fillStyle=t.col;cx.fillText(t.t,a*w,b*h)}cx.globalAlpha=1;
  // barritas de vida de los heridos
  for(const m of C.mon)if(m.hp>0&&m.hp<m.max&&!BICHO[m.k].big&&!m.eli&&m.st!=='bajo'){const[a,b]=CV3.project(m.x,CV3.alto(m.k)+.25+(m.y||0),m.z),l=44*z;cx.fillStyle='#1a0f1c';cx.fillRect(a*w-l/2-2,b*h-2,l+4,8*z);cx.fillStyle='#ff5a7a';cx.fillRect(a*w-l/2,b*h,l*m.hp/m.max,8*z-4)}
  // los élites llevan su nombre, sus poderes y una barra más larga
- for(const m of C.mon)if(m.hp>0&&m.eli&&!['bajo','duerme'].includes(m.st)&&near(m,C.h)<21*D3.kit.zum){const[a,b]=CV3.project(m.x,CV3.alto(m.k)*(m.tam||1)+.35+(m.y||0),m.z),l=84*z,x=a*w,y=b*h;cx.fillStyle='#1a0f1c';cx.fillRect(x-l/2-2,y-2,l+4,10*z);cx.fillStyle='#ffb02e';cx.fillRect(x-l/2,y,l*m.hp/m.max,10*z-4);cx.lineWidth=4*z;cx.strokeStyle='#1a0f1c';cx.font=`${14*z}px "Lilita One",sans-serif`;const t=m.eli.map(k=>ELITE[k].n),an=t.map(q=>cx.measureText(q).width),se=7*z;let u=x-(an.reduce((p,q)=>p+q,0)+se*(t.length-1))/2;cx.textAlign='left';t.forEach((q,i)=>{cx.strokeText(q,u,y-7*z);cx.fillStyle=ELITE[m.eli[i]].c;cx.fillText(q,u,y-7*z);u+=an[i]+se});cx.textAlign='center'}
- calCuadro()}
+ for(const m of C.mon)if(m.hp>0&&m.eli&&!['bajo','duerme'].includes(m.st)&&near(m,C.h)<21*D3.kit.zum){const[a,b]=CV3.project(m.x,CV3.alto(m.k)*(m.tam||1)+.35+(m.y||0),m.z),l=84*z,x=a*w,y=b*h;cx.fillStyle='#1a0f1c';cx.fillRect(x-l/2-2,y-2,l+4,10*z);cx.fillStyle='#ffb02e';cx.fillRect(x-l/2,y,l*m.hp/m.max,10*z-4);cx.lineWidth=4*z;cx.strokeStyle='#1a0f1c';cx.font=`${14*z}px "Lilita One",sans-serif`;const t=m.eli.map(k=>ELITE[k].n),an=t.map(q=>cx.measureText(q).width),se=7*z;let u=x-(an.reduce((p,q)=>p+q,0)+se*(t.length-1))/2;cx.textAlign='left';t.forEach((q,i)=>{cx.strokeText(q,u,y-7*z);cx.fillStyle=ELITE[m.eli[i]].c;cx.fillText(q,u,y-7*z);u+=an[i]+se});cx.textAlign='center'}}
 
 // ---------- Entradas ----------
 const cuPulsa=k=>{if(k==='usar')praderaToca();else if(k.startsWith('h:'))cuTap.hab=k.slice(2);else if(k==='golpe')cuTap.gol=true;else cuTap[k]=true};

@@ -1,15 +1,25 @@
 'use strict';
 // Guardado y saneamiento. Una partida nunca se borra por no entenderla: queda una copia en KEYBAD.
 // Lo que ya no existe (la arena por turnos: pisos, clanes, reliquias, expediciones) se ignora al cargar.
-const KEY='barro-bravo-3',KEYBAD='barro-bravo-rota';
+// Las partidas de Barro Bravo (claves barro-bravo-*, versión 2) nunca se escriben ni se borran: se traen con viejaTrae, si la persona quiere.
+const KEY='valdraz',KEYBAD=KEY+'-rota',KEYBB='barro-bravo-3',SAVEV0=2;
+// MIGRA[n] recibe una partida de la versión n y devuelve la misma en la n+1. Nunca se borra un paso: así cualquier partida llega a la versión actual
+const MIGRA={
+ 2:o=>o // de Barro Bravo a Valdraz: mismos datos; clean() pone los identificadores permanentes
+};
+function saveSube(o,a=SAVEV,pasos=MIGRA){
+ if(!o||typeof o!=='object'||!Number.isInteger(o.v)||o.v<SAVEV0||o.v>a)return null;
+ if(o.v===a)return o;o=JSON.parse(JSON.stringify(o));
+ while(o.v<a){const v=o.v;if(!pasos[v])return null;o=pasos[v](o);if(!o)return null;o.v=v+1}return o}
 function clean(o){
- if(!o||typeof o!=='object'||o.v!==SAVEV)return null;
+ try{o=saveSube(o)}catch(e){o=null}if(!o)return null;
  const b=newState(),n=(x,d,lo=0,hi=NUMMAX)=>Number.isFinite(+x)&&x!==null&&x!==''?clamp(Math.floor(+x),lo,hi):d,arr=x=>Array.isArray(x)?x:[],has=(t,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(t,k);
  const num=(src,keys,hi)=>{const r={};for(const k of keys){const v=src&&n(src[k],0,0,hi);if(v)r[k]=v}return r};
- // Los identificadores se renuevan siempre: aunque la partida traiga repetidos, aquí salen únicos.
+ // Los identificadores se conservan. Solo se renueva el que falta, no vale o está repetido en la partida.
+ const ids=new Set(),idDe=i=>{if(!idVale(i)||ids.has(i))i=idNuevo();ids.add(i);return i};
  const it=t=>{if(!t||!has(KINDS,t.s)||!has(kinds(t.s),t.k))return null;const r=n(t.r,0,0,4),c=KCL[t.k];
-  return{i:uid++,f:t.f?1:0,o:t.o?1:0,s:t.s,k:t.k,r,l:n(t.l,1,1,FLOORMAX),c:n(t.c,0,0,COLS.length-1),a:arr(t.a).filter(a=>Array.isArray(a)&&has(STAT,a[0])).slice(0,4).map(a=>[a[0],n(a[1],1,1,1e6)]),e:t.s==='arma'&&has(ELEM,t.e)?t.e:null,p:r!==4||t.s==='alas'?null:has(LEG,t.p)&&HECH[LEG[t.p].h].cl===c?t.p:'h_'+hechDe(c)[0]}};
- const s={...b,cl:has(CLASE,o.cl)?o.cl:null,name:String(o.name||'').slice(0,16)},mia=t=>t&&(t.s==='alas'||KCL[t.k]===s.cl),list=(a,m)=>arr(a).map(it).filter(mia).slice(0,m);
+  return{i:idDe(t.i),f:t.f?1:0,o:t.o?1:0,s:t.s,k:t.k,r,l:n(t.l,1,1,FLOORMAX),c:n(t.c,0,0,COLS.length-1),a:arr(t.a).filter(a=>Array.isArray(a)&&has(STAT,a[0])).slice(0,4).map(a=>[a[0],n(a[1],1,1,1e6)]),e:t.s==='arma'&&has(ELEM,t.e)?t.e:null,p:r!==4||t.s==='alas'?null:has(LEG,t.p)&&HECH[LEG[t.p].h].cl===c?t.p:'h_'+hechDe(c)[0]}};
+ const s={...b,id:idVale(o.id)?o.id:b.id,cl:has(CLASE,o.cl)?o.cl:null,name:String(o.name||'').slice(0,16)},mia=t=>t&&(t.s==='alas'||KCL[t.k]===s.cl),list=(a,m)=>arr(a).map(it).filter(mia).slice(0,m);
  s.lvl=n(o.lvl,1,1,FLOORMAX);for(const k of['str','agi','vit','spd'])s[k]=n(o[k],b[k],1,1e7);for(const k of['xp','gold','pend','bones','eggs','at'])s[k]=n(o[k],b[k]);
  s.pend=Math.min(s.pend,9999);s.xp=Math.min(s.xp,need(s.lvl)*50);s.cap=24+6*Math.floor((n(o.cap,24,24,CAPMAX)-24)/6);s.asell=n(o.asell,-1,-1,2);
  for(const k of['mute','music'])s[k]=o[k]===undefined?b[k]:!!o[k];s.vm=n(o.vm,55,0,100);s.vs=n(o.vs,80,0,100);s.cal=n(o.cal,0,0,3);s.cam=n(o.cam,100,60,130);
@@ -25,14 +35,20 @@ function clean(o){
  noteLeg(s);return s}
 const encode=S=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 function decode(t){try{return clean(JSON.parse(decodeURIComponent(escape(atob(String(t).trim())))))}catch(e){return null}}
-// Un personaje por clase, cada uno en KEY-clase. KEYCUAL dice con cuál se juega ('nada' si se borró). KEY a secas es la partida única de antes: se lee y no se toca.
-const KEYCUAL=KEY+'-cual',PREF=['mute','music','vm','vs','cal','cam'],keyDe=cl=>KEY+'-'+cl;
-const leeSave=(store,k,mala)=>{let t=null;try{t=store.getItem(k)}catch(e){}if(!t)return{S:null};let s=null;try{s=clean(JSON.parse(t))}catch(e){}if(s)return{S:s};try{store.setItem(mala,t)}catch(e){}return{S:null,bad:true}};
+// Un personaje por clase, cada uno en KEY-clase. KEYCUAL dice con cuál se juega ('nada' si se borró).
+const KEYCUAL=KEY+'-cual',PREF=['mute','music','vm','vs','cal','cam'],keyDe=cl=>KEY+'-'+cl,keyPrevia=cl=>KEY+'-previa-'+cl;
+// Antes de convertir una partida de otra versión queda una copia tal cual en keyPrevia. futura: la hizo un juego más nuevo que este
+const leeSave=(store,cl)=>{const k=keyDe(cl),mala=KEYBAD+'-'+cl;let t=null;try{t=store.getItem(k)}catch(e){}if(!t)return{S:null};let s=null,o=null;try{o=JSON.parse(t);s=clean(o)}catch(e){}if(s){if(o.v!==SAVEV)try{store.setItem(keyPrevia(cl),t)}catch(e){}return{S:s}}try{store.setItem(mala,t)}catch(e){}return{S:null,bad:true,futura:!!o&&o.v>SAVEV}};
 function loadSave(store){
  let c=null;try{c=store.getItem(KEYCUAL)}catch(e){}
- if(!c)return leeSave(store,KEY,KEYBAD);
- return Object.prototype.hasOwnProperty.call(CLASE,c)?leeSave(store,keyDe(c),KEYBAD+'-'+c):{S:null}}
+ return c&&Object.prototype.hasOwnProperty.call(CLASE,c)?leeSave(store,c):{S:null}}
 const writeSave=(store,S)=>{if(!S.cl)return true;try{store.setItem(keyDe(S.cl),JSON.stringify(S));store.setItem(KEYCUAL,S.cl);return true}catch(e){return false}};
 // Personajes guardados, por clase
-const personajes=store=>{const r={};for(const k in CLASE){const s=leeSave(store,keyDe(k),KEYBAD+'-'+k).S;if(s&&s.cl===k)r[k]=s}return r};
+const personajes=store=>{const r={};for(const k in CLASE){const s=leeSave(store,k).S;if(s&&s.cl===k)r[k]=s}return r};
 const borraSave=(store,cl)=>{try{if(store.getItem(KEYCUAL)===cl)store.setItem(KEYCUAL,'nada');store.removeItem(keyDe(cl));return true}catch(e){return false}};
+// ---------- Partidas de Barro Bravo ----------
+// {clase:{S,t,at}} con lo que se entiende. Primero un personaje por clase; después, la partida única de antes si su clase está libre
+const viejas=store=>{const r={},lee=k=>{try{const t=store.getItem(k),S=t?clean(JSON.parse(t)):null;return S&&S.cl?{S,t,at:S.at}:null}catch(e){return null}};
+ for(const k in CLASE){const p=lee(KEYBB+'-'+k);if(p&&p.S.cl===k)r[k]=p}const u=lee(KEYBB);if(u&&!r[u.S.cl])r[u.S.cl]=u;return r};
+// Copia de la original en keyPrevia, comprobada. Sin esa copia no se trae nada
+const viejaCopia=(store,cl,t)=>{try{store.setItem(keyPrevia(cl),t);return store.getItem(keyPrevia(cl))===t}catch(e){return false}};

@@ -12,7 +12,7 @@ function clase3D(){if(!D3)return false;if(!F3){F3=makeFigura3D(THREE);D3.kit.F3=
 // ---------- Elegir personaje ----------
 // Hay un lugar por clase: elegir una con personaje sigue con él; una libre crea otro sin tocar los demás
 let clPjs={};
-function claseElegir(){if(!clase3D())return box('<h2>Barro Bravo necesita 3D</h2><p>Este navegador no pudo iniciar WebGL. Prueba con otro navegador o activa la aceleración por hardware.</p>');
+function claseElegir(){if(!clase3D())return box('<h2>Valdraz necesita 3D</h2><p>Este navegador no pudo iniciar WebGL. Prueba con otro navegador o activa la aceleración por hardware.</p>');
  clPjs=personajes(localStorage);if(S.cl)clPjs[S.cl]=S;clSel=clSel||S.cl||Object.keys(clPjs)[0]||'guerrero';const c=CLASE[clSel],l=hechDe(clSel),p=clPjs[clSel],hay=Object.keys(clPjs).length,yo=clSel===S.cl;
  box(`<h2>${hay?'Tus personajes':'Elige tu clase'}</h2>${hay?'<p>Puedes tener uno de cada clase. Cada uno guarda su propio nivel, equipo, monedas y mundo.</p>':''}<div class="cls" role="group" aria-label="Clases">${Object.keys(CLASE).map(k=>{const q=clPjs[k];return`<button data-clsel="${k}" aria-pressed="${k===clSel}" style="--c:${CLASE[k].c}"><canvas data-clret="${k}"></canvas><b>${CLASE[k].n}</b>${hay?`<small>${q?`${esc(q.name)}, nivel ${q.lvl}`:'Libre'}</small>`:''}</button>`}).join('')}</div>
 <div class="clinfo" style="--c:${c.c}"><h3>${p?`${esc(p.name)}, ${c.n.toLowerCase()} de nivel ${p.lvl}`:c.n}</h3><p><b>${c.rol}.</b> ${c.d}</p><ul class="hechs">${l.map((k,i)=>`<li>${ico(k)}<span><b>${HECH[k].n}</b> <small>nivel ${HNIV[i]}</small><br>${HECH[k].d(HECH[k].v(1))}</span></li>`).join('')}</ul></div>
@@ -59,7 +59,7 @@ V.alas=()=>{const K=Object.keys(RECETA),puesta=S.gear.alas&&S.gear.alas.k;alVe=a
 Object.assign(DATA,{pjs:()=>{if(clMenu)menuCierra();cuPause=true;clSel=null;claseElegir()},clsel:k=>{const n=$('clnm')?$('clnm').value:'';clSel=k;claseElegir();if($('clnm'))$('clnm').value=n;$('mbox').querySelector(`[data-clsel=${k}]`).focus({preventScroll:true})}});
 Object.assign(IDS,{clempieza:claseEmpieza,clvuelve:clVuelve,menucierra:menuCierra,menuabre:()=>menuAbre(),guide:()=>{if(clMenu)menuCierra();claseGuia()},
  clsigue:()=>clSel===S.cl?clVuelve():clCambia(clPjs[clSel]),clborra:clBorra,
- load:()=>{const n=decode($('code').value);if(!n||!n.cl)return note(n?'Ese código es de una versión anterior, sin clases. No se puede usar.':'Ese código no es válido. Revisa que esté completo.');const c=CLASE[n.cl].n.toLowerCase(),v=n.cl===S.cl?S:personajes(localStorage)[n.cl];ask('¿Cargar este personaje?',`${esc(n.name)}, ${c} de nivel ${n.lvl}. ${v?`Reemplaza a ${esc(v.name)}, tu ${c} de nivel ${v.lvl}.`:'Se suma a los que ya tienes.'}`,v?'Reemplazar':'Cargar',()=>clCambia(n))}});
+ load:()=>{const n=decode($('code').value);if(!n||!n.cl)return note(n?'Ese código no tiene un personaje.':'Ese código no es válido o es de otra versión. Revisa que esté completo.');const c=CLASE[n.cl].n.toLowerCase(),v=n.cl===S.cl?S:personajes(localStorage)[n.cl];ask('¿Cargar este personaje?',`${esc(n.name)}, ${c} de nivel ${n.lvl}. ${v?`Reemplaza a ${esc(v.name)}, tu ${c} de nivel ${v.lvl}.`:'Se suma a los que ya tienes.'}`,v?'Reemplazar':'Cargar',()=>clCambia(n))}});
 addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!$('modal').hidden)return;const k=e.key.toLowerCase();if(clMenu&&(k==='escape'||k==='c')){e.preventDefault();e.stopImmediatePropagation();menuCierra()}else if(!clMenu&&k==='c'&&CU&&CU.campo&&!cuPause){e.preventDefault();e.stopImmediatePropagation();menuAbre()}},true);
 // ---------- Sonidos y avisos de los hechizos ----------
 const HCOLOR={hielo:['#bfeaff','#ffffff'],agujero:['#b48cff','#07030f'],arcano:['#b48cff','#8fdcff'],bola:['#ff7a1f','#ffd447'],meteoro:['#ff5a1f','#ffd447','#5a2a1f'],orbe:['#b48cff','#ffffff'],tierra:['#c9a27a','#8a6f58'],fisura:['#c9a27a','#8a6f58'],hueso:['#efe6cd','#5bff9a'],trampa:['#d6dee2','#e8503a'],sombra:['#5a5470','#d13a5c'],golpe:['#ffffff']};
@@ -70,5 +70,5 @@ Object.assign(CUEV,{
  sombra:e=>{CV3.burst(e.x,e.z,e.k==='arcano'?['#b48cff','#ffffff']:e.k==='esqueleto'?'#efe6cd':['#3a3650','#6a5f86'],10,2.6,.8,.14)},aliado:e=>{son(e.k==='halcon'?'q_ave':'q_hueso',e.x===undefined?undefined:e.x,e.z,.7)},aliadoDuele:e=>cuSay(e.x,e.z,fmt(e.n),'#c9b8d8',16),nada:e=>cuSay(e.x,e.z,'Nadie cerca','#d5eee8',20,2.2)});
 // ---------- Arranque ----------
 calPon(S.cal||1);requestAnimationFrame(frame);
-if(loaded.bad)toast('No pudimos leer tu partida. Guardamos una copia de lo que había.');
+if(loaded.bad)toast(loaded.futura?'Tu partida la guardó una versión más nueva del juego. Recarga con Ctrl+F5 para actualizar. Guardamos una copia.':'No pudimos leer tu partida. Guardamos una copia de lo que había.');
 carArranca(()=>S.cl?claseEntra():claseElegir());

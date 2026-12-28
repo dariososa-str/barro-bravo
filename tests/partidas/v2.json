@@ -1,0 +1,167 @@
+{
+ "v": 2,
+ "cl": "mago",
+ "name": "Ejemplo",
+ "lvl": 24,
+ "xp": 0,
+ "gold": 3210,
+ "pend": 0,
+ "str": 8,
+ "agi": 5,
+ "vit": 5,
+ "spd": 6,
+ "hz": {
+  "bola": 1,
+  "nova": 1,
+  "parpadeo": 1,
+  "cadena": 1,
+  "ventisca": 1,
+  "meteoro": 1
+ },
+ "ord": [],
+ "pas": {},
+ "gear": {
+  "arma": {
+   "i": 8,
+   "f": 0,
+   "o": 0,
+   "s": "arma",
+   "k": "mago_cetro",
+   "r": 3,
+   "l": 24,
+   "c": 4,
+   "a": [
+    [
+     "vit",
+     6
+    ],
+    [
+     "spd",
+     7
+    ],
+    [
+     "str",
+     6
+    ]
+   ],
+   "e": "veneno",
+   "p": null
+  },
+  "torso": {
+   "i": 9,
+   "f": 0,
+   "o": 0,
+   "s": "torso",
+   "k": "c_arcano",
+   "r": 0,
+   "l": 1,
+   "c": 5,
+   "a": [],
+   "e": null,
+   "p": null
+  }
+ },
+ "bag": [
+  {
+   "i": 6,
+   "f": 0,
+   "o": 0,
+   "s": "arma",
+   "k": "mago_luna",
+   "r": 2,
+   "l": 20,
+   "c": 0,
+   "a": [
+    [
+     "vit",
+     5
+    ],
+    [
+     "spd",
+     5
+    ]
+   ],
+   "e": null,
+   "p": null
+  },
+  {
+   "i": 7,
+   "f": 0,
+   "o": 0,
+   "s": "torso",
+   "k": "c_arcano",
+   "r": 4,
+   "l": 22,
+   "c": 1,
+   "a": [
+    [
+     "str",
+     6
+    ],
+    [
+     "str",
+     5
+    ],
+    [
+     "spd",
+     7
+    ]
+   ],
+   "e": null,
+   "p": "h_bola"
+  }
+ ],
+ "shop": [],
+ "cap": 24,
+ "asell": -1,
+ "leg": [
+  "h_bola"
+ ],
+ "pets": {},
+ "pet": null,
+ "eggs": 0,
+ "bones": 0,
+ "tot": {},
+ "cue": 0,
+ "pra": {
+  "g": 1,
+  "s": 77,
+  "q": {},
+  "n": {},
+  "t": {},
+  "f": {},
+  "m": {},
+  "u": {},
+  "w": {},
+  "v": {
+   "5": 1
+  },
+  "r": 0,
+  "x": 0,
+  "y": 0,
+  "d": 0
+ },
+ "his": {
+  "k": 2,
+  "v": {},
+  "e": {},
+  "f": {},
+  "d": 2
+ },
+ "ala": {
+  "fenix": 1
+ },
+ "bes": {},
+ "rec": {},
+ "mis": [],
+ "ach": [],
+ "st": {},
+ "tip": {},
+ "at": 1766900000000,
+ "mute": false,
+ "music": true,
+ "vm": 55,
+ "vs": 80,
+ "cal": 0,
+ "cam": 100
+}

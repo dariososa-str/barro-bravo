@@ -1,4 +1,6 @@
-# Barro Bravo
+# Valdraz: The Keybearers
+
+Antes Barro Bravo.
 
 RPG de acción en 3D para un jugador. Eliges clase (guerrero, maga, arquero, nigromante o asesina), cada una con 6 hechizos, armas y conjuntos propios, y exploras un mundo abierto y una cueva que cambia en cada entrada.
 
@@ -11,13 +13,15 @@ No hay nada que instalar ni compilar.
 1. Descarga el repositorio (**Code**, **Download ZIP**) o clónalo.
 2. Abre `index.html` en el navegador.
 
-Hace falta internet para el 3D (Three.js) y las tipografías, y un navegador con WebGL.
+Funciona sin internet: Three.js y las tipografías están en `lib/`, con sus licencias. Hace falta un navegador con WebGL.
 
 Con Node.js 21 o posterior también puedes levantarlo en http://localhost:8124 con `npm start`.
 
 Las figuras se ven en http://localhost:8124/tests/galeria.html?v=clases (también `alas` y `criaturas`).
 
-La partida se guarda en el navegador. Para tenerla en varias PC, con Chrome o Edge: **Campamento**, **Partida**, **Elegir carpeta**, y elige una de OneDrive, Drive o Dropbox en cada una. El juego guarda ahí `barro-bravo.json` con todos tus personajes y, si algo no coincide, te pregunta con cuál te quedas. En otros navegadores, usa **Descargar una copia** y **Cargar un archivo**.
+La partida se guarda en el navegador. Para tenerla en varias PC, con Chrome o Edge: **Campamento**, **Partida**, **Elegir carpeta**, y elige una de OneDrive, Drive o Dropbox en cada una. El juego guarda ahí `valdraz.json` con todos tus personajes y, si algo no coincide, te pregunta con cuál te quedas. En otros navegadores, usa **Descargar una copia** y **Cargar un archivo**.
+
+Si tenías partidas de Barro Bravo en este navegador, el juego ofrece traerlas al empezar y en **Campamento**, **Partida**. Las originales no se modifican.
 
 ## Características
 
@@ -56,8 +60,9 @@ Prueban las reglas y el guardado, y un bot juega cuevas y viajes completos con c
 | `js/ui/calidad.js` | Calidad gráfica y prueba de rendimiento |
 | `js/mazmorra.js`, `mazmorra3d.js` | Mazmorras: forma, temas, jefes y su aspecto |
 | `js/cueva.js`, `cueva3d.js`, `ui/cueva.js` | Cueva Honda: reglas y mapas, escena 3D, controles y marcador |
+| `js/jugadores.js` | Varios jugadores en una misma simulación y paso fijo (sin red todavía) |
 | `js/persistencia.js` | Guardado y códigos |
 | `js/taller3d.js`, `musica.js`, `sonidos.js`, `js/ui/` | Piezas 3D, música, pantallas y botones |
 | `tests/` | Pruebas, bot y galería de figuras |
 
-Las reglas no tocan la pantalla, así que se prueban sin navegador. Para guardar un dato nuevo, agrégalo en `newState` y en `clean`.
+Las reglas no tocan la pantalla, así que se prueban sin navegador. Para guardar un dato nuevo, agrégalo en `newState` y en `clean`. Si cambia la forma de uno existente, sube `SAVEV`, agrega el paso en `MIGRA` y una partida en `tests/partidas`.

@@ -1,6 +1,6 @@
 'use strict';
 // Acciones de los botones. El arranque está en clases.js. Cada acción valida antes de cambiar la partida.
-const bagOf=i=>S.bag.find(t=>t.i===+i),goTab=k=>{tab=k;try{history.replaceState(null,'','#'+k)}catch(e){}view()};
+const bagOf=i=>S.bag.find(t=>t.i===i),goTab=k=>{tab=k;try{history.replaceState(null,'','#'+k)}catch(e){}view()};
 const DATA={
  pick:i=>{if(!opts||!opts[i])return;take(S,opts[i]);opts=null;rolled=false;save();topUI();if(S.pend)levelUp();else subeFin()},
  grp:g=>{const l=GRP[g][1];goTab(l.find(badge)||l[0]);document.querySelector(`[data-grp=${g}]`).focus({preventScroll:true})},
@@ -14,8 +14,8 @@ const DATA={
  off:s=>{if(s==='alas'){alaPone(S,null);return refresh()}if(S.bag.length>=S.cap)return toast('La mochila está llena.');if(S.gear[s]){S.bag.push(S.gear[s]);delete S.gear[s];refresh()}},
  up:s=>{const t=S.gear[s];if(t&&canUp(S,t)){S.gold-=upCost(t);t.l++;snd(300,.15,'square',.08,900);refresh()}},
  sell:i=>{const t=bagOf(i);if(!t||t.f)return;const go=()=>{coins(S,isell(t));S.bag.splice(S.bag.indexOf(t),1);snd(900,.08);refresh()};t.r>3?ask(`¿Vender ${iname(t)}?`,`Es legendario. Recibes ${fmt(isell(t))} monedas.`,'Vender',go):go()},
- lock:i=>{const t=bagOf(i);if(t){t.f=t.f?0:1;refresh()}},buy:i=>{const t=S.shop.find(t=>t.i===+i);if(t&&S.bag.length<S.cap&&spend(S,bprice(t))){t.o=0;S.shop.splice(S.shop.indexOf(t),1);S.bag.push(t);snd(900,.1);toast(`Compraste: ${iname(t)}. Está en la mochila.`);refresh()}},
- fs:i=>{i=+i;const j=fsel.indexOf(i);if(j>=0)fsel.splice(j,1);else if(fsel.length<3)fsel.push(i);view()},
+ lock:i=>{const t=bagOf(i);if(t){t.f=t.f?0:1;refresh()}},buy:i=>{const t=S.shop.find(t=>t.i===i);if(t&&S.bag.length<S.cap&&spend(S,bprice(t))){t.o=0;S.shop.splice(S.shop.indexOf(t),1);S.bag.push(t);snd(900,.1);toast(`Compraste: ${iname(t)}. Está en la mochila.`);refresh()}},
+ fs:i=>{const j=fsel.indexOf(i);if(j>=0)fsel.splice(j,1);else if(fsel.length<3)fsel.push(i);view()},
  inf:k=>{if(S.gear.arma&&spend(S,3,'bones')){S.gear.arma.e=k;snd(300,.4,'sine',.1,1100);toast(`Tu arma ahora es de ${ELEM[k][0]}.`);refresh()}},
  temper:s=>{const t=S.gear[s];if(t&&spend(S,rerollCost(t))){rollA(t);noise(3000,.3,.25,'highpass');refresh()}},
  tot:k=>{const n=S.tot[k]||0;if(n<TOTMAX&&spend(S,totCost(n),'bones')){S.tot[k]=n+1;snd(140,.3,'triangle',.16,90);refresh()}},
