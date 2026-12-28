@@ -1,6 +1,6 @@
 'use strict';
 // Mundo abierto. Usa la misma simulación de la cueva (cuevaPaso) sobre un mapa de 637x637 baldosas que sale de una semilla:
-// aldea fija en el centro, diez biomas en anillos (el décimo es una isla a la que solo se llega volando), lugares, caminos y secretos. Cada entrada estrena semilla. Sin DOM. Todo queda en S.pra.
+// aldea fija en el centro, diez biomas en anillos (el décimo es una isla a la que solo se llega volando), lugares, caminos y secretos. Cada personaje conserva su mundo hasta que pide otro. Sin DOM. Todo queda en S.pra.
 // Terrenos. Se camina por los que están en PISA.
 const TE={pasto:0,camino:1,agua:2,arbol:3,roca:4,choza:5,puente:6,huerta:7,arena:8,ruina:9,cerco:10,lava:11},PISA=[0,1,6,7,8];
 const PN=637,PC=318,PZ=13,PVX=PC-29,PVY=PC-45,PISR=62,PMAR=96,pidx=(x,y)=>y*PN+x; // lado del mapa, centro, lado de una zona de dibujo y de niebla, corrimiento de la aldea, radio de la isla y del mar que la rodea
@@ -71,9 +71,20 @@ const PIEDRA=['orilla','ruinas','bosque'],FIGURA=12; // dónde está cada piedra
 const CHOZA=[[24,40],[33,40],[22,44],[35,46],[26,50],[31,51]].map(([x,y])=>[x+PVX,y+PVY]);
 
 // s semilla, q encargos, n cuentas, t piedras, f muñecos. De este mundo: m lugares vistos, u cofres abiertos, w tótems despiertos, v zonas exploradas
-const praNueva=()=>({s:0,q:{},n:{},t:{},f:{},m:{},u:{},w:{},v:{}}),praLista0=n=>[...Array(n).keys()];
-function praLimpia(o,num){const p=praNueva();if(!o||typeof o!=='object')return p;const E=Object.keys(ENCARGO);p.s=Number.isInteger(o.s)&&o.s>0&&o.s<=1e9?o.s:0;p.q=num(o.q,E,2);p.n=num(o.n,[...E,'cazas','mamut','cofres'],1e6);p.t=num(o.t,praLista0(PIEDRA.length),1);p.f=num(o.f,praLista0(FIGURA),1);p.m=num(o.m,praLista0(PLUG),1);p.u=num(o.u,praLista0(PCOF),1);p.w=num(o.w,praLista0(PLUG),1);p.v=num(o.v,praLista0((PN/PZ)**2),1);return p}
-function praRenueva(S){Object.assign(S.pra,{s:1+Math.floor(rnd()*1e9),m:{},u:{},w:{0:1},v:{}})}
+// Si cambia la forma de armar el mundo (tamaño, lugares), subir PGEN: el mapa guardado ya no serviría y se estrena otro, sin tocar encargos, piedras ni muñecos
+const PGEN=1,PREFILL=3600; // segundos de juego en el mundo hasta que un cofre se llena otra vez
+// s semilla, m lugares vistos, u cofres abiertos (segundo en que se abrió), w tótems, v niebla, r segundos jugados aquí, x e y baldosa donde quedaste, d hora del día en milésimas
+const praNueva=()=>({g:PGEN,s:0,q:{},n:{},t:{},f:{},m:{},u:{},w:{},v:{},r:0,x:0,y:0,d:0}),praLista0=n=>[...Array(n).keys()];
+function praLimpia(o,num){const p=praNueva();if(!o||typeof o!=='object')return p;const E=Object.keys(ENCARGO);p.s=Number.isInteger(o.s)&&o.s>0&&o.s<=1e9?o.s:0;p.q=num(o.q,E,2);p.n=num(o.n,[...E,'cazas','mamut','cofres'],1e6);p.t=num(o.t,praLista0(PIEDRA.length),1);p.f=num(o.f,praLista0(FIGURA),1);if((o.g===undefined?1:o.g)!==PGEN){p.s=0;return p}p.m=num(o.m,praLista0(PLUG),1);p.u=num(o.u,praLista0(PCOF),1e9);for(const[k,t]of[['r',1e9],['x',PN-1],['y',PN-1],['d',999]])p[k]=Number.isFinite(o[k])?clamp(Math.floor(o[k]),0,t):0;p.w=num(o.w,praLista0(PLUG),1);p.v=num(o.v,praLista0((PN/PZ)**2),1);return p}
+function praRenueva(S){Object.assign(S.pra,{s:1+Math.floor(rnd()*1e9),m:{},u:{},w:{0:1},v:{},x:0,y:0,d:0})}
+// Anota dónde está el luchador y qué hora es, para seguir desde ahí
+function praSitua(S,C){if(!C.campo||C.over)return;S.pra.x=Math.floor(C.h.x/CQ);S.pra.y=Math.floor(C.h.z/CQ);S.pra.d=Math.floor(C.dia*1000)}
+// Dónde aparecer al volver: en el mismo lugar, o en el tótem encendido más cercano si es agua, pared o tierra de monstruos
+function praVuelta(S,C){const p={x:(S.pra.x+.5)*CQ,z:(S.pra.y+.5)*CQ},i=S.pra.y*PN+S.pra.x;
+ if(C.map[i]&&!C.agu[i]&&cuevaLibre(C,p.x,p.z,.45)&&!C.R.some(r=>r.m&&Math.abs(p.x-r.x)<(r.w/2+1)*CQ&&Math.abs(p.z-r.z)<(r.h/2+1)*CQ))return p;
+ const t=C.props.filter(q=>q.k==='totem'&&q.vivo).sort((a,b)=>near(p,a)-near(p,b))[0];return t?{x:t.x,z:t.z+2.4,totem:t.room}:null}
+// Los cofres abiertos hace mucho se llenan de nuevo, si no los tienes a la vista
+function praCofres(S,C){for(const p of C.props)if(p.k==='cofre'&&p.used&&S.pra.r-(S.pra.u[p.id]||0)>=PREFILL&&near(C.h,p)>40){p.used=false;delete S.pra.u[p.id]}}
 const praHash=(x,y,s=0)=>{const v=Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453;return v-Math.floor(v)};
 const praCuenta=o=>Object.keys(o).length,praMeta=id=>ENCARGO[id].g,praHecho=(S,id)=>id==='cueva'?Math.min(1,S.cue||0):Math.min(praMeta(id),S.pra.n[id]||0);
 const praPresa=S=>PRESA[(S.pra.n.cazas||0)%PRESA.length];
@@ -165,19 +176,19 @@ function praCerca(S,C){const h=C.h;let viva=null;for(const r of C.R){if(r.live)v
  C.f=viva?viva.niv:S.lvl;if(viva)C.ref=viva.ref;const a=Math.floor(h.x/CQ/PZ),b=Math.floor(h.z/CQ/PZ),N=PN/PZ,k=b*N+a;if(C.zv!==k){C.zv=k;for(let y=-2;y<3;y++)for(let x=-2;x<3;x++)if(Math.abs(x)+Math.abs(y)<4&&a+x>=0&&b+y>=0&&a+x<N&&b+y<N)S.pra.v[(b+y)*N+a+x]=1}
  for(const d of C.doors)if(d.cap&&d.shut&&near(h,d)<3.4&&!(d.msg>C.t)){d.msg=C.t+6;emit(C,'cerrojo',{i:d.cap})}
  for(const d of C.doors)if(d.k==='sello'&&d.shut&&near(h,d)<3.4&&!(d.msg>C.t)){d.msg=C.t+6;emit(C,'sellado',{n:praCuenta(S.pra.t)})}}
-// donde: 'aldea' estrena un mundo; 'cueva' vuelve al mismo, junto a la boca; 'boveda' o 'templo', junto a la puerta de esa mazmorra
-function praderaNueva(S,donde='aldea'){
- const fij=TEMA.find(t=>t.lug===donde);if(fij)donde='cueva';if(donde!=='cueva'||!S.pra.s)praRenueva(S);const W=praMundo(S.pra.s),C=cuevaBase(S,S.lvl,1);Object.assign(C,{campo:true,n:PN,terr:W.T,bio:W.B,mundo:W,map:W.T.map(k=>PISA.includes(k)?1:0),agu:W.A,dia:.12,cerca:null,marca:{},tm:0});
+// Sin donde, sigue en el lugar guardado (o en la aldea si el mundo es nuevo); 'aldea', en la aldea; 'cueva', junto a la boca; 'boveda' o 'templo', junto a la puerta de esa mazmorra
+function praderaNueva(S,donde){
+ const fij=donde&&TEMA.find(t=>t.lug===donde);if(fij)donde='cueva';if(!S.pra.s)praRenueva(S);const W=praMundo(S.pra.s),C=cuevaBase(S,S.lvl,1);Object.assign(C,{campo:true,n:PN,terr:W.T,bio:W.B,mundo:W,map:W.T.map(k=>PISA.includes(k)?1:0),agu:W.A,dia:.12,cerca:null,marca:{},tm:0});
  for(const L of W.L)C.R.push({...L,d:0,lo:L.lo+HISN*S.his.d,txt:L.d,nb:[],tx:L.cx,ty:L.cy,seen:!!S.pra.m[L.i],x:(L.x0+L.w/2)*CQ,z:(L.y0+L.h/2)*CQ,done:!L.m,live:false,pob:false});
  const lug=k=>C.R.find(r=>r.id===k),puerta=(k,r,shut)=>C.doors.push({k,room:-1,cells:[pidx(r.gx,r.cy-1),pidx(r.gx,r.cy)],hor:true,shut,hp:3,x:(r.gx+.5)*CQ,z:r.cy*CQ});
  puerta('sello',lug('cementerio'),praCuenta(S.pra.t)<3);puerta('rajada',lug('secreto'),!S.pra.u[0]);for(const r of C.R)if(r.cap){puerta('guarida',r,!hisAbierta(S,r.cap));C.doors[C.doors.length-1].cap=r.cap}
  const P=(k,p,o={})=>{const q={k,x:(p[0]+.5)*CQ,z:(p[1]+.5)*CQ,r:.5,room:-1,...o};C.props.push(q);return q},boca=(fij&&W.L.find(r=>r.id===fij.lug))||lug('boca');
- for(const{k,c,...o}of W.O){if(k==='cofre'){if(!S.pra.u[o.id])P(k,c,o)}else if(k==='figura'){if(!S.pra.f[o.id])P(k,c,o)}else if(k==='baya')P(k,c,{hay:true});
+ for(const{k,c,...o}of W.O){if(k==='cofre'){if(S.pra.r-S.pra.u[o.id]>=PREFILL)delete S.pra.u[o.id];P(k,c,{...o,used:!!S.pra.u[o.id]})}else if(k==='figura'){if(!S.pra.f[o.id])P(k,c,o)}else if(k==='baya')P(k,c,{hay:true});
   else if(k==='piedra')P(k,c,{...o,on:!!S.pra.t[o.id],act:'Despertar la piedra'});else if(k==='olla'){if(!S.pra.n.olla)P(k,c,{...o,act:'Recoger la olla'})}else if(k==='cachorro'){if(!S.pra.n.cachorro)P(k,c,{...o,act:'Llamar a Tita'})}
   else if(k==='totem')P(k,c,{...o,act:'Viajar',vivo:!!S.pra.w[o.room]});else if(k==='ramona')P('gente',c,{id:'ramona',act:'Hablar'});else P(k,c,o)}
  for(const id in GENTE)if(!GENTE[id].boca)P('gente',[GENTE[id].x,GENTE[id].y],{id,act:'Hablar'});
  P('fogata',[PC,PC+1]);P('boca',[boca.x0+3,boca.y0],{act:'Entrar a la cueva',r:1.4});for(const t of TEMA)if(t.lug){const b=lug(t.lug);P('boca',[b.x0+3,b.y0],{act:t.act,r:1.4,bov:t.id})}C.fuegos=C.props.filter(p=>p.k==='fogata');
- const at=donde==='cueva'?[boca.x0+3.5,boca.y0+3]:[PC,PC+3];C.h.x=at[0]*CQ;C.h.z=at[1]*CQ;C.h.dir=donde==='cueva'?0:Math.PI;if(C.h.pet){C.h.pet.x=C.h.x-1.2;C.h.pet.z=C.h.z}C.room=donde==='cueva'?boca.i:0;C.h.caldo=C.caldos=S.pra.q.olla===2?3:2;
+ const at=donde==='cueva'?[boca.x0+3.5,boca.y0+3]:[PC,PC+3];C.h.x=at[0]*CQ;C.h.z=at[1]*CQ;C.h.dir=donde==='cueva'?0:Math.PI;if(C.h.pet){C.h.pet.x=C.h.x-1.2;C.h.pet.z=C.h.z}C.room=donde==='cueva'?boca.i:0;if(S.pra.x)C.dia=S.pra.d/1000;const v=!donde&&S.pra.x?praVuelta(S,C):null;if(v){C.h.x=v.x;C.h.z=v.z;C.h.dir=0;C.sigue=true;if(v.totem!==undefined)C.room=v.totem;if(C.h.pet){C.h.pet.x=v.x-1.2;C.h.pet.z=v.z}}C.h.caldo=C.caldos=S.pra.q.olla===2?3:2;
  cristalCampo(C);praCerca(S,C);C.ev=[];praMarcas(S,C);return C}
 
 // ---------- Encargos ----------
@@ -202,13 +213,13 @@ function praderaUsa(S,C){const p=C.cerca;if(!p||C.over)return null;
 const praLejos=(C,r)=>Math.hypot(C.h.x-r.x,C.h.z-r.z);
 function praCalma(C,r){r.live=false;for(const m of C.mon)if(m.room===r.i&&m.hp>0){m.st='vuelve';m.t=12;m.y=0;m.up=false}C.zon=[];C.shots=[];emit(C,'calma',{room:r.i,jefe:r.k==='jefe'})}
 function praderaPaso(S,C,I,dt){
- if(C.over)return;const n=C.ev.length,h=C.h;praCerca(S,C);cuevaPaso(C,I,dt);selvaAgua(S,C,dt);C.dia=(C.dia+dt/480)%1;
+ if(C.over)return;const n=C.ev.length,h=C.h;praCerca(S,C);cuevaPaso(C,I,dt);selvaAgua(S,C,dt);C.dia=(C.dia+dt/480)%1;S.pra.r+=dt;if((C.tm+=dt)>5){C.tm=0;praCofres(S,C)}
  for(const e of C.ev.slice(n)){
   if(e.t==='muere'){for(const k of praLista(S)){const q=ENCARGO[k],l=k==='caza'?[praPresa(S)[0]]:q.kill;if(l&&l.includes(e.k))praSuma(S,C,k)}
    if((BICHO[e.k].big||e.eli)&&!BICHO[e.k].boss&&(BICHO[e.k].sub||e.eli||rnd()<.45))cuevaDrop(C,e.x,e.z,'objeto',botin(C,Math.max(BICHO[e.k].sub?2:1,Math.min(3,rollRar(.08+C.luck)))));
    const j=hisJefe(e.k);if(j>=0)hisVence(S,C,j,e.x,e.z);if(j===0){S.pra.n.mamut=(S.pra.n.mamut||0)+1;praSuma(S,C,'piedras')}}
   if(e.t==='sala')S.pra.m[e.room]=1;
-  if(e.t==='cofre'&&e.id!==undefined){S.pra.u[e.id]=1;S.pra.n.cofres=(S.pra.n.cofres||0)+1}
+  if(e.t==='cofre'&&e.id!==undefined){S.pra.u[e.id]=Math.floor(S.pra.r)+1;S.pra.n.cofres=(S.pra.n.cofres||0)+1}
   if(e.t==='limpia'){const r=C.R[e.room];r.tz=C.t;if(r.suelto)continue;for(let i=0;i<5;i++)cuevaDrop(C,h.x,h.z-1,'moneda',winGold(C.f)*.08);if(rnd()<.18)cuevaDrop(C,h.x,h.z-1,'objeto',botin(C,Math.min(3,rollRar(.04+C.luck))))}}
  if(C.over)return;
  const casa=C.R[0],enCasa=h.x>casa.x0*CQ&&h.x<(casa.x0+casa.w)*CQ&&h.z>casa.y0*CQ&&h.z<(casa.y0+casa.h)*CQ;

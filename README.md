@@ -17,7 +17,7 @@ Con Node.js 21 o posterior también puedes levantarlo en http://localhost:8124 c
 
 Las figuras se ven en http://localhost:8124/tests/galeria.html?v=clases (también `alas` y `criaturas`).
 
-La partida se guarda en el navegador. Para llevarla a otra PC: **Partida**, **Copiar mi código**, y en la otra PC **Cargar código**. Los códigos de antes de las clases ya no sirven.
+La partida se guarda en el navegador. Para tenerla en varias PC, con Chrome o Edge: **Campamento**, **Partida**, **Elegir carpeta**, y elige una de OneDrive, Drive o Dropbox en cada una. El juego guarda ahí `barro-bravo.json` con todos tus personajes y, si algo no coincide, te pregunta con cuál te quedas. En otros navegadores, usa **Descargar una copia** y **Cargar un archivo**.
 
 ## Características
 

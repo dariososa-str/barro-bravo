@@ -6,6 +6,8 @@
 - La arena por turnos y todo lo que dependía de ella: pisos, clanes, talentos, reliquias, brebajes, expediciones, retos, ascenso y modo 2D. Las partidas con clase cargan igual.
 
 ### Agregado
+- Guardado en una carpeta: la eliges una vez y el juego mantiene ahí un archivo con todos tus personajes. Si otra PC lo cambió, compara y pregunta; lo reemplazado se puede recuperar. También se puede descargar y cargar una copia.
+- Cada personaje conserva su mapa: lo explorado, los tótems, la hora y el lugar donde quedaste. Los cofres se llenan de nuevo tras una hora de juego, y desde el Campamento puedes empezar un mapa nuevo.
 - Las Tierras Malditas tienen vida propia: vampiros y murciélagos que se curan al morder, sirvientes hipnotizados, caballeros sin cabeza que te la tiran, armaduras que se rearman, muertos que salen de la tierra, sepultureros, sabuesos de hueso, damas en pena que atraviesan todo, brujas con calderos, gárgolas que se vuelven de piedra, espantapájaros con cuervos y árboles con sogas.
 - Aldemar, el Rey Muerto: levanta soldados de las tumbas y, mientras quede uno en pie, recibe la mitad del daño. A media vida pierde la armadura y sigue como un espectro más rápido. Nivel 34, deja la Llave de la Corona.
 - El Castillo de Aldemar: palancas de cuatro colores que abren sus rejas y puentes, bibliotecas falsas que esconden pasadizos, cuadros que te siguen con la mirada, dos guardianes y el Conde Vólkar.
