@@ -23,5 +23,5 @@ Acción RPG individual/cooperativo, no MMO. Humanos jugables, 5 clases principal
 - [Etapa C: balance anterior y nuevo](auditoria/COMPARACION_C.md): niveles, curva, dificultad y clases vigentes.
 - [Etapa D: equipo, botín y forja](auditoria/COMPARACION_D.md): conjuntos, reparto por clase, mejora +1 a +5, Naira y límites vigentes (sección D.2).
 - [Etapa D.3: encuentros, conjuntos y durabilidad](auditoria/COMPARACION_D3.md): duración de jefes, escalado cooperativo, especializaciones, Vigía Ancestral y reparación. Es lo vigente donde contradiga a D.2.
-- [Etapa G.1: gráficos](auditoria/GRAFICOS_G1.md): auditoría del dibujo, técnicas, calidades, rendimiento y comparaciones.
+- [Etapa G.1: gráficos](auditoria/GRAFICOS_G1.md): auditoría del dibujo, técnicas, calidades, rendimiento, comparaciones y prioridades de G.2. Implementada, pendiente de la [prueba manual](auditoria/PRUEBA_MANUAL_G1.md).
 - [Isla de las Gallinas](auditoria/ISLA.md): dependencias y condiciones para sustituirla.

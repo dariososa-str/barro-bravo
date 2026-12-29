@@ -9,13 +9,14 @@
 - Propuestas aún abiertas: nombres finales de biomas/NPC, cifras exactas de balance, tarifas, capacidades, tiempos de respawn y detalles de sincronización; alcance por etapa se determina por auditoría.
 
 ## Continuar desde otra computadora
-- **Rama:** `valdraz/etapa-a` (contiene las etapas A, B y C; `main` sigue en la versión anterior, Barro Bravo).
-- **Traerla:** `git clone -b valdraz/etapa-a https://github.com/dariososa-str/barro-bravo.git`, o en una copia existente `git fetch` y `git switch valdraz/etapa-a`.
+- **Rama más avanzada:** `valdraz/prueba-grafica-brisavalle` (etapas A a D.3 y G.1, sin aprobar todavía). `valdraz/etapa-a` llega hasta D.3 y `main` sigue en la versión anterior, Barro Bravo.
+- **Traerla:** `git clone -b valdraz/prueba-grafica-brisavalle https://github.com/dariososa-str/barro-bravo.git`, o en una copia existente `git fetch` y `git switch valdraz/prueba-grafica-brisavalle`.
 - **Usarla:** necesita Node.js, sin instalar paquetes. `npm start` abre el juego en http://localhost:8124 y `node --test tests/*.test.js` corre las pruebas (unos 3 minutos).
 - **Partidas:** no viajan con el repositorio. Para llevar un personaje, usar en el juego Campamento, Partida, que guarda y trae el archivo `valdraz.json`. No agregar ese archivo a git.
 - **Hecho:** A (guardado, sin internet, nombre), B (varios jugadores en la simulación, sin red) y C (nivel 200, regiones fijas, dificultad y clases).
 - **Hechas además:** D y D.2 (equipo, conjuntos, botín y forja) y D.3 (encuentros, especializaciones, durabilidad), ver la última entrada.
-- **Sigue:** etapa G.1 (auditoría y evolución gráfica). Después, etapa E (tramo jugable) de auditoria/ARQUITECTURA.md, cuando Darío la autorice. Antes conviene jugar un rato para comprobar el ritmo y la dificultad de los jefes.
+- **G.1 (gráficos):** implementada, **pendiente de validación manual**.
+- **Sigue:** la prueba de 20 minutos de auditoria/PRUEBA_MANUAL_G1.md. Con su resultado, Darío decide si aprueba G.1 y si continúa con G.2 (prioridades en auditoria/GRAFICOS_G1.md, sección 10) o con la etapa E (tramo jugable) de auditoria/ARQUITECTURA.md. Ninguna de las dos está empezada.
 
 ## Registro para futuras sesiones
 Agregar entradas breves con fecha, tarea, decisiones aprobadas, archivos modificados, pruebas, hallazgos, bloqueos y próximo paso. No duplicar documentos completos.
@@ -124,12 +125,15 @@ Agregar entradas breves con fecha, tarea, decisiones aprobadas, archivos modific
 - **Reanudar en:** etapa G.1, auditoría y evolución gráfica (decidido por Darío el 2026-12-29), antes de continuar con la etapa E.
 
 ### 2026-12-29 · Etapa G.1: auditoría gráfica y evolución del renderizado
-- **Rama:** valdraz/prueba-grafica-brisavalle, sobre `ea47ffc`. Commit local, **sin publicar ni unir**. `valdraz/etapa-a` tiene dos commits posteriores que solo cambian este archivo: falta sincronizarlos.
+- **Estado:** implementada, **pendiente de validación manual** por Darío.
+- **Rama:** valdraz/prueba-grafica-brisavalle, sobre `ea47ffc`. Código en `bd8502b`, publicado en GitHub el 2026-12-29 con autorización de Darío, sin unir a `main` ni a `valdraz/etapa-a`. Los dos commits de documentación de `valdraz/etapa-a` (`e8755d0` y `e125719`) se copiaron acá como `2616d88` y `c367db8`.
 - **Hecho:** mapeo tonal, oclusión ambiental, sombras suaves, suelo y materiales pintados, luz de borde, contorno teñido, niebla leve, transparencia de lo que tapa al jugador, casas y árboles nuevos en Brisavalle, paletas apagadas y calidad Ultra. Sin motor, dependencias ni recursos nuevos.
 - **Archivos:** js/{cueva3d,efectos3d,figura3d,luz3d,mazmorra3d,persistencia,pradera3d,taller3d}.js, js/ui/calidad.js; scripts/graficos.py, GRAFICOS_G1.md y capturas_g1/ (nuevos); 07, INDICE y CLAUDE.md.
 - **Guardado:** la preferencia de calidad acepta 4 (Ultra). Sin cambio de versión.
-- **Medido** (navegador automatizado con la RX 6700 XT): Brisavalle en alta a 1080p de 213 a 161 FPS; ultra a 1440p, 124 o más. Se corrigió una fuga de geometrías anterior.
-- **Pruebas:** 211 de 211. Sin errores nuevos en consola ni conexiones externas.
+- **Medido** (navegador automatizado con la RX 6700 XT, no una persona jugando): Brisavalle en alta a 1080p de 213 a 161 FPS, con el 1% de cuadros más lentos en 99; zoom lejano de 196 a 146, con el 1% en 66; Baja en Brisavalle de 518 a 328; ultra a 1440p, 124 o más. Carga de 2,7–3,0 s a 3,5–3,8 s. Se corrigió una fuga de geometrías anterior.
+- **Pruebas:** 211 de 211, repetidas sobre el estado final de la rama. Sin errores nuevos en consola ni conexiones externas.
+- **Para la validación:** auditoria/PRUEBA_MANUAL_G1.md, con personajes inventados en auditoria/prueba_g1/ (los arma scripts/personajes_prueba.js). Se comprobó en un navegador vacío que cargan, cambian de uno a otro, viajan entre regiones y se conservan al recargar. Usar http://127.0.0.1:8124, que no comparte partidas con http://localhost:8124.
 - **Riesgos:** Baja perdió un tercio de sus FPS y no se midió en placas integradas; la interfaz desentona con el mundo nuevo.
-- **Sin verificar:** sensación y lectura del combate con una persona jugando.
-- **Reanudar en:** probarlo jugando, sincronizar la documentación de las dos ramas y decidir G.2 (GRAFICOS_G1.md, sección 10).
+- **Sin verificar:** sensación, fluidez y lectura del combate con una persona jugando.
+- **Prioridades de G.2, fijadas por Darío (sin empezar):** sombras y rendimiento en Baja; interfaz coherente con el arte nuevo; personajes, criaturas y animaciones; Brisavalle de a poco, desde una casa y una plaza de muestra; borde punteado de las alas de Alma.
+- **Reanudar en:** resultado de la prueba manual. No empezar G.2 ni la etapa E sin aprobación de Darío.

@@ -144,8 +144,11 @@ No se usó ninguno. Harían falta solo para subir otro escalón; nada se compra 
 | Animaciones de combate | Ataque, esquiva, muerte | glTF, 30 cuadros por segundo | Media | Encargo; revisar los términos antes de usar bibliotecas | `anima3d.js` |
 | Texturas pintadas a mano | Piedra, madera, paja | PNG, 512, sin costuras | Baja | Propias o CC0 | Las actuales, generadas |
 
-## 10. Recomendación para G.2
-1. **Probarlo jugando** unos 20 minutos en una ventana normal y anotar tirones o avisos que cuesten ver.
-2. **Abaratar sombras y objetos del pueblo:** es lo más caro y lo que más frena. Juntar piezas quietas y no proyectar lo diminuto.
-3. **Una sola casa y una plaza de muestra** con la forma de la referencia, para decidir entre modelos por código o hechos en Blender antes de rehacer el pueblo.
-4. Dejar personajes y rigging para una etapa propia.
+## 10. Prioridades de G.2
+Fijadas por Darío el 2026-12-29. **G.2 no está empezada:** espera su aprobación después de la [prueba manual](PRUEBA_MANUAL_G1.md). El punto de partida de cada una sale de esta etapa; el orden dentro de G.2 y las cifras meta se acuerdan al empezar.
+
+1. **Optimizar sombras y rendimiento en calidad Baja.** Las sombras cuestan de 0,4 a 2,1 ms y en el pueblo limita la cantidad de objetos (536 mallas visibles), no los píxeles. Baja pasó de 518 a 328 FPS en Brisavalle y no tiene sombras, así que son dos problemas distintos. Ideas: juntar piezas quietas, no proyectar sombra de lo diminuto y revisar qué le cuesta a Baja el material nuevo. Falta medir en una placa integrada.
+2. **Rediseñar la interfaz** para que sea coherente con la nueva dirección artística. Hoy usa paneles claros y botones planos de colores vivos.
+3. **Mejorar personajes, criaturas y animaciones.** Conservan las formas y los movimientos de antes. Si incluye modelos o esqueletos externos, ver la sección 9 y pedir autorización antes.
+4. **Reconstruir Brisavalle de a poco,** empezando por una casa y una plaza de muestra. Con esa muestra se decide entre modelos por código o hechos en Blender antes de seguir.
+5. **Corregir el borde punteado de las alas de Alma.** Es anterior a G.1 y se ve a media distancia. La causa no está investigada.
