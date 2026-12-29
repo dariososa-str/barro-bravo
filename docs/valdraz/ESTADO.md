@@ -15,7 +15,7 @@
 - **Partidas:** no viajan con el repositorio. Para llevar un personaje, usar en el juego Campamento, Partida, que guarda y trae el archivo `valdraz.json`. No agregar ese archivo a git.
 - **Hecho:** A (guardado, sin internet, nombre), B (varios jugadores en la simulación, sin red) y C (nivel 200, regiones fijas, dificultad y clases).
 - **Hechas además:** D y D.2 (equipo, conjuntos, botín y forja) y D.3 (encuentros, especializaciones, durabilidad), ver la última entrada.
-- **Sigue:** etapa E (tramo jugable) de auditoria/ARQUITECTURA.md, cuando Darío la autorice. Antes conviene jugar un rato para comprobar el ritmo y la dificultad de los jefes.
+- **Sigue:** etapa G.1 (auditoría y evolución gráfica). Después, etapa E (tramo jugable) de auditoria/ARQUITECTURA.md, cuando Darío la autorice. Antes conviene jugar un rato para comprobar el ritmo y la dificultad de los jefes.
 
 ## Registro para futuras sesiones
 Agregar entradas breves con fecha, tarea, decisiones aprobadas, archivos modificados, pruebas, hallazgos, bloqueos y próximo paso. No duplicar documentos completos.
@@ -111,6 +111,7 @@ Agregar entradas breves con fecha, tarea, decisiones aprobadas, archivos modific
 - **Reanudar en:** respuestas a esas cinco decisiones; luego etapa E, con autorización.
 
 ### 2026-12-29 · Etapa D.3: cierre de equipamiento y balance de encuentros
+- **Estado:** terminada, publicada y con las 211 pruebas superadas.
 - **Rama:** valdraz/etapa-a, sobre `30e7e72`. Commit `ea47ffc`, publicado en GitHub el 2026-12-29 con autorización de Darío; `main` sin cambios.
 - **Hecho:** más vida para élites, jefes y el rey sin subir su daño, con comida y respiro; vida según los participantes (0,70); 11 especializaciones definitivas con su conjunto; iniciación para 1–19; Vigía Ancestral en lugar del conjunto de gallina; durabilidad solo por muerte y herreros; soporte para mecánicas de jefes (`MECANICA`); narrativa de guardianes documentada.
 - **Archivos nuevos:** js/vigia.js, js/conjuntos3d.js; tests/{durabilidad,encuentros,vigia}.test.js, tests/partidas/v7.json; scripts encuentros, mejoras y botin-medido.json; COMPARACION_D3.md, ISLA.md.
@@ -120,7 +121,7 @@ Agregar entradas breves con fecha, tarea, decisiones aprobadas, archivos modific
 - **Pruebas:** 211 de 211 (196 más 15 generadas en bucle). Navegador: reparar, elegir especialización, morir y avisos, sin errores ni conexiones externas. El respiro de un jefe se comprobó con pruebas automáticas; en el navegador se vio con un jefe colocado a mano.
 - **Decisiones mías, a confirmar:** vida extra gradual hasta el nivel 20; inclinación de 10% hacia el conjunto elegido; más objetos en 172–200; multiplicadores de `RIVAL`; ventana de 25 s para contar como participante; en 0 la pieza conserva su base.
 - **Riesgos y recomendaciones:** auditoria/COMPARACION_D3.md, al final. En el juego el pueblo aún se llama Aldea Terracota y el rey final no es Aldren.
-- **Reanudar en:** probarlo jugando; después etapa E, con autorización.
+- **Reanudar en:** etapa G.1, auditoría y evolución gráfica (decidido por Darío el 2026-12-29), antes de continuar con la etapa E.
 
 ### 2026-12-29 · Etapa G.1: auditoría gráfica y evolución del renderizado
 - **Rama:** valdraz/prueba-grafica-brisavalle, sobre `ea47ffc`. Commit local, **sin publicar ni unir**. `valdraz/etapa-a` tiene dos commits posteriores que solo cambian este archivo: falta sincronizarlos.
