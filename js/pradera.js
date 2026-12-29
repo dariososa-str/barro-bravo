@@ -57,6 +57,7 @@ const GENTE={
  bruno:{n:'Bruno, el cazador',x:PC-5,y:PC-3,c:['Vuelve cuando quieras: siempre hay bichos de sobra.','{isla}, pasando el mar, hay una isla llena de gallinas. No hay puente: solo se llega volando.','{patio} está la selva. Los monos roban, el agua muerde y las estatuas miran.','{nidodragon} siempre es de noche. Si algo no se deja lastimar, pégale a un cristal: la luz hace el resto.','{tronoroto} está el cementerio más grande que vi. Los soldados cuidan al Rey: sácaselos de encima primero.']},
  trueque:{n:'Trueque, el mercader',x:PC+5,y:PC+4,c:['Todo usado, nada roto. O al revés.']},
  alma:{n:'Alma, la tejedora de alas',x:PC-1,y:PC+3,c:['Una esencia de guardián, algo de cada tierra y mucha paciencia. Así nace un par de alas.','Las alas no se compran ni se encuentran. Se merecen.','Los élites guardan los materiales raros. Búscalos por el aro de color.']},
+ naira:{n:'Naira, la encantadora',x:PC+6,y:PC-3,c:['Cada objeto guarda un solo hueco para la magia. Lo que entra ahí no vuelve a salir.','Tráeme algo de la tierra donde nació la pieza. La magia reconoce su casa.']},
  ramona:{n:'Ramona, la exploradora',boca:1,c:['Cada vez que entro, la cueva cambia. Los mapas no sirven.']}};
 // Encargos: g es cuánto falta; kill cuenta monstruos; p son los premios (o y x multiplican monedas y experiencia de una victoria)
 const ENCARGO={
@@ -248,7 +249,7 @@ function praAhi(S,C,dt,D){const h=C.h;
   if(p.k==='figura'&&d<1.1){p.rota=true;S.pra.f[p.id]=1;const n=praCuenta(S.pra.f),o={x:p.x,z:p.z,n,g:coins(D,winGold(C.f)*2)};if(n===4){D.bones+=2;o.p='2 huesos de jefe'}if(n===8){D.eggs++;o.p='1 huevo'}if(n===12){D.bones+=5;o.p='5 huesos de jefe';cuevaDrop(C,p.x,p.z,'objeto',botin(C,3))}emit(C,'figura',o)}
   if(p.k==='baya'){if(!p.hay&&C.t>p.vuelve)p.hay=true;if(p.hay&&d<1.3&&h.hp<h.max*.95){p.hay=false;p.vuelve=C.t+75;cuevaCura(C,h.max*.18);emit(C,'baya',{x:p.x,z:p.z})}}}}
 // Pasa el morral a la partida. En el mundo abierto no se pierde nada al caer.
-function praderaCobra(S,C){const L=C.loot;if(!L.gold&&!L.xp&&!L.items.length&&!L.joyas&&!L.guard)return null;S.joyas=safe(S.joyas+L.joyas);S.guard=safe(S.guard+L.guard);const o={gold:coins(S,L.gold*goldM(S)),items:[],sold:0},x=gainXp(S,L.xp);o.xp=x.n;o.ups=x.ups;guarda(S,L.items,o);C.loot={gold:0,xp:0,bones:0,joyas:0,guard:0,items:[]};if(o.gold)track(S,'coin',o.gold);noteLeg(S);return o}
+function praderaCobra(S,C){const L=C.loot;if(!L.gold&&!L.xp&&!L.items.length&&!L.joyas&&!L.guard.some(n=>n))return null;S.joyas=safe(S.joyas+L.joyas);guardCobra(S,L.guard);const o={gold:coins(S,L.gold*goldM(S)),items:[],sold:0},x=gainXp(S,L.xp);o.xp=x.n;o.ups=x.ups;guarda(S,L.items,o);C.loot=lootNuevo();if(o.gold)track(S,'coin',o.gold);noteLeg(S);return o}
 function praderaRevive(S,C){C.over=null;C.R.forEach(r=>{if(r.live)praCalma(C,r)});let n;jugCada(C,j=>{const q=praLevanta(C);if(!j)n=q},true);return n}
 // El activo despierta entero en el tótem encendido más cercano. Devuelve dónde
 function praLevanta(C){const h=C.h,p=C.props.filter(p=>p.k==='totem'&&p.vivo).sort((a,b)=>near(h,a)-near(h,b))[0];Object.assign(h,{x:p.x,z:p.z+2.4,hp:h.max,sh:0,st:'libre',t:0,inv:2,vx:0,vz:0,air:h.airM,caldo:C.caldos,saved:false,chain:0,dir:0});if(h.pet){h.pet.x=h.x-1;h.pet.z=h.z}C.room=p.room;return C.R[p.room].n}

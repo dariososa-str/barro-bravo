@@ -1,6 +1,6 @@
 'use strict';
 // Acciones de los botones. El arranque está en clases.js. Cada acción valida antes de cambiar la partida.
-const bagOf=i=>S.bag.find(t=>t.i===i),goTab=k=>{tab=k;try{history.replaceState(null,'','#'+k)}catch(e){}view()};
+const bagOf=i=>S.bag.find(t=>t.i===i),piezaDe=i=>bagOf(i)||Object.values(S.gear).find(t=>t&&t.i===i),goTab=k=>{tab=k;try{history.replaceState(null,'','#'+k)}catch(e){}view()};
 function mejoraUI(s,protege){const t=S.gear[s],x=t&&mejora(S,t,protege);if(!x)return;
  if(x.ok){[520,780].forEach((f,i)=>setTimeout(()=>snd(f,.18,'triangle',.1,f*1.3),i*110));toast(`¡Salió! Ahora es ${iname(t)}.`)}else{snd(180,.3,'square',.08,90);toast(x.despues<x.antes?`Falló: ${iname(t)} bajó de +${x.antes} a +${x.despues}.`:`Falló: ${iname(t)} se queda como estaba.`)}
  award();refresh()}
@@ -17,11 +17,12 @@ const DATA={
  off:s=>{if(s==='alas'){alaPone(S,null);return refresh()}if(S.bag.length>=S.cap)return toast('La mochila está llena.');if(S.gear[s]){S.bag.push(S.gear[s]);delete S.gear[s];refresh()}},
  up:s=>mejoraUI(s),upg:s=>mejoraUI(s,true),
  desm:i=>{const t=bagOf(i);if(!t||t.f)return;const go=()=>{const n=desmantela(S,t);if(n){toast(`Desmantelaste ${iname(t)}: +${n} ${n>1?'joyas':'joya'}.`);snd(300,.2,'square',.08,700);refresh()}};t.r>3||t.up?ask(`¿Desmantelar ${iname(t)}?`,`Se pierde la pieza y recibes ${joyasDe(t)} joyas de mejora.`,'Desmantelar',go):go()},
- sell:i=>{const t=bagOf(i);if(!t||t.f)return;const go=()=>{coins(S,isell(t));S.bag.splice(S.bag.indexOf(t),1);snd(900,.08);refresh()};t.r>3?ask(`¿Vender ${iname(t)}?`,`Es legendario. Recibes ${fmt(isell(t))} monedas.`,'Vender',go):go()},
+ sell:i=>{const t=bagOf(i);if(!t||t.f)return;const go=()=>{if(!vende(S,t))return;snd(900,.08);refresh()};t.r>3?ask(`¿Vender ${iname(t)}?`,`Es legendario. Recibes ${fmt(isell(t))} monedas.`,'Vender',go):go()},
  lock:i=>{const t=bagOf(i);if(t){t.f=t.f?0:1;refresh()}},buy:i=>{const t=S.shop.find(t=>t.i===i);if(t&&S.bag.length<S.cap&&spend(S,bprice(t))){t.o=0;S.shop.splice(S.shop.indexOf(t),1);S.bag.push(t);snd(900,.1);toast(`Compraste: ${iname(t)}. Está en la mochila.`);refresh()}},
  fs:i=>{const j=fsel.indexOf(i);if(j>=0)fsel.splice(j,1);else if(fsel.length<3)fsel.push(i);view()},
  inf:k=>{if(S.gear.arma&&spend(S,3,'bones')){S.gear.arma.e=k;snd(300,.4,'sine',.1,1100);toast(`Tu arma ahora es de ${ELEM[k][0]}.`);refresh()}},
- temper:s=>{const t=S.gear[s];if(t&&spend(S,rerollCost(t))){rollA(t);noise(3000,.3,.25,'highpass');refresh()}},
+ temper:i=>{const t=piezaDe(i);if(t&&!t.rt)naiElige(t)},
+ naira:v=>{const[i,n]=v.split(':'),t=piezaDe(i);if(!t||!retPuede(S,t))return;const k=afNom(t.a[+n][0]);ask('¿Seguro?',`${iname(t)} pierde ${k.toLowerCase()} +${afVal(...t.a[+n])} y recibe otro atributo al azar. Es irreversible y este objeto no se podrá retemplar nunca más. Cuesta ${recTxt(retCosto(t))}.`,'Cambiarlo para siempre',()=>{const x=retempla(S,t,+n);if(!x)return;noise(3000,.3,.25,'highpass');toast(`${k} cambió por ${afNom(x.nuevo[0]).toLowerCase()} +${afVal(...x.nuevo)}.`);if(CU&&CU.campo)praderaHeroe(S,CU);refresh()})},
  tot:k=>{const n=S.tot[k]||0;if(n<TOTMAX&&spend(S,totCost(n),'bones')){S.tot[k]=n+1;snd(140,.3,'triangle',.16,90);refresh()}},
  claim:i=>{const g=claim(S,+i);if(g){toast(`Misión cumplida: +${fmt(g)} monedas y 1 hueso.`);snd(700,.2,'triangle',.1,1050);award();refresh()}},skip:i=>{if(spend(S,misCambio(S))){S.mis[i]=newMis(S);refresh()}},
  pra:v=>praderaOpcion(v),prabuy:i=>{DATA.buy(i);praderaTienda()},prawear:(i,b)=>{const t=bagOf(i);if(t){wear(S,t);snd(500,.1);save();praderaHeroe(S,CU);b.disabled=true;b.textContent='Puesto'}},cudon:k=>{if(CU&&cuevaDon(CU,k)){hideBox();cuK={};snd(400,.4,'sine',.1,1000)}},cal:v=>calElige(v)};
@@ -30,7 +31,7 @@ const IDS={
  pravuelve:()=>{hideBox();praderaAbre(cuBov?cuBov.lug:'cueva')},prano:()=>{hideBox();cuK={}},pracueva:()=>{praderaSale();cuevaAbre()},cuotra:()=>{hideBox();cuevaAbre()},cupausa:()=>cuevaPausa(),cusigue:()=>cuevaSigue(),cusalir:()=>{cuPause=false;cuevaSale('salida')},
  calmedir:()=>calMedir(),calcopia:()=>calCopia(),reroll:()=>{if(spend(S,rrCost(S))){opts=choices(S);rolled=true;save();topUI();levelUp()}},
  autopick:()=>{while(S.pend){const c=choices(S);take(S,c.find(x=>x.hz)||c[0])}subeFin()},
- best:()=>{const n=wearBest(S);toast(n?`Cambiaste ${n} ${n>1?'piezas':'pieza'}.`:'Ya llevas lo que mejor te va.');award();refresh()},junk:()=>{const j=S.bag.filter(t=>t.r<2&&!t.f);coins(S,j.reduce((a,t)=>a+isell(t),0));S.bag=S.bag.filter(t=>!j.includes(t));refresh()},cap:()=>{if(S.cap<CAPMAX&&spend(S,capCost(S))){S.cap+=6;refresh()}},restock:()=>{if(spend(S,stockCost(S))){stock(S);refresh()}},
+ best:()=>{const n=wearBest(S);toast(n?`Cambiaste ${n} ${n>1?'piezas':'pieza'}.`:'Ya llevas lo que mejor te va.');award();refresh()},junk:()=>{const j=S.bag.filter(t=>t.r<2&&!t.f);j.forEach(t=>vende(S,t));refresh()},cap:()=>{if(S.cap<CAPMAX&&spend(S,capCost(S))){S.cap+=6;refresh()}},restock:()=>{if(spend(S,stockCost(S))){stock(S);refresh()}},
  forge:()=>{const t=forge(S,fsel);fsel=[];if(!t)return view();[180,260,520].forEach((x,i)=>setTimeout(()=>snd(x,.16,'square',.09,x*1.4),i*130));award();refresh();if(t.p)reveal(t);else toast(`De la forja sale: ${iname(t)} (${RAR[t.r][0].toLowerCase()}).`)},unsel:()=>{fsel=[];view()},
  hatch:()=>{const r=hatch(S);if(!r)return;award();refresh();const P=PETS[r.k];box(`<div class="reveal"><small>${r.dup?'Ya la conocías':'Mascota nueva'}</small><div class="halo"><canvas data-pet="${r.k}"></canvas></div><h2>${P.n}</h2><p class="pow">${r.dup?`+${r.dup} huellas para subir su rareza.`:P.d}</p><div class="row mid"><button class="hot" id="shut">Seguir</button></div></div>`);[330,440,660].forEach((x,i)=>setTimeout(()=>snd(x,.3,'triangle',.1,x),i*120))},
  copy:()=>{const c=encode(S);$('code').value=c;$('code').select();navigator.clipboard.writeText(c).then(()=>note('Código copiado.'),()=>note('Selecciona el código y cópialo a mano.'))}};

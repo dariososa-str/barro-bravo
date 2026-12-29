@@ -4,22 +4,22 @@
 Piezas con rareza, nivel requerido, stats base y bonus aleatorios ordenados por utilidad y formato; mostrar comparación clara entre piezas. Claude audita catálogo, nomenclatura y rangos. Algunos legendarios singulares tienen habilidad/pasiva exclusiva, historia y apariencia, otros solo stats de calidad. Efectos únicos inmutables al encantar; límites de acumulación/enfriamiento. Un singular no debe superar automáticamente a todo normal. Legendarios por combate o fabricación exclusivamente (NPC no venden directamente, sí libre comercio entre jugadores). Conjuntos escalables y bonuses según 04.
 
 ## Forja
-Máximo +5 (reemplaza +15). Costo en joyas de mejora y oro, ajustado al nivel de la pieza y vida útil. Accesible durante progresión, más exigente en endgame. Propuesta numérica a testear:
+Máximo +5 (reemplaza +15). Decidido en la etapa D.2 (valores en `js/balance.js`, mediciones en auditoria/COMPARACION_D.md):
 
-| Intento | Éxito orientativo | Fallo |
-|---|---:|---|
-| +1 | 100% | — |
-| +2 | 95% | conserva |
-| +3 | 85% | conserva |
-| +4 | 70% | conserva +3 |
-| +5 | 50% | baja de +4 a +3 |
+| Intento | Éxito | Fallo | Poder de la pieza |
+|---|---:|---|---:|
+| +1 | 100% | no hay | +3% |
+| +2 | 90% | conserva | +7% |
+| +3 | 80% | conserva | +11% |
+| +4 | 65% | conserva | +16% |
+| +5 | 50% | baja a +3 | +21% |
 
-No destruir equipo; coste se consume al intentar. El piso +3 del tramo final reemplaza el antiguo piso +11. Joya del Guardián: 5% inicial a calibrar en jefes elegibles, una tirada personal, máximo una por jugador por derrota, comercializable y consumible; protege del descenso, no sube éxito. Consumir con intento protegido. Joyas y oro progresivos; variedades/cantidades a ajustar tras auditoría, no copiar los cuatro tramos del antiguo +15 sin revisar. Recuperación parcial de recursos invertidos al desmantelar (porcentaje pendiente). No generar incentivos de nunca mejorar durante niveles bajos.
+Nunca se destruye equipo; oro y joyas se consumen siempre. Joya del Guardián: 15% en jefes elegibles, una tirada personal y como máximo una por jugador y derrota; tiene grado (I hasta el nivel 50, II hasta 100, III hasta 150, IV después) y solo protege piezas de su grado o menor. Se usa solo en el intento de +5: evita el descenso, no sube el éxito y se consume. Desmantelar devuelve el 70% de las joyas invertidas.
 
-Visual: +1 brillo leve, +2 azul, +3 violeta, +4 aura dorada, +5 aura y descargas eléctricas intermitentes de energía. Efectos graduables en opciones. Bonos de conjunto completo por mejora mínima de todas piezas equipadas: +2 resplandor y beneficio menor, +3 aura y medio, +5 rayos y máximo. Solo tramo mayor, no acumulativo. Definir ranuras válidas y porcentajes con balance. Diferenciar de bonus por familia de set. 
+Visual previsto (no implementado; el dibujo recibe los datos por `aspectoDe`): +0 natural, +1 brillo tenue, +2 resplandor ligero, +3 brillo de color y partículas, +4 aura visible, +5 aura intensa y descargas eléctricas. Efectos graduables en opciones. Bono de las cinco piezas según la menor mejora: +2 1%, +3 2%, +5 3% de daño y vida; solo el tramo mayor.
 
 ## Naira: encantamiento y estética
-Solo una propiedad aleatoria de cada objeto puede seleccionarse para modificar; las otras quedan bloqueadas permanentemente. Reintentos ilimitados en esa misma propiedad, coste en oro y materiales del bioma/mazmorra original; coste creciente con tope. Sorteo de tipo y valor elegible; permitir conservar la anterior o aceptar la nueva, consumiendo coste igualmente. Advertencia explícita antes de fijar; bloqueo persiste en ventas, regalos y cambios de dueño. Rareza, nivel, + de mejora, pasiva única y set se conservan. 
+Un solo atributo por objeto, elegido por el jugador, y una sola vez en toda la existencia del objeto (etapa D.2; reemplaza los reintentos ilimitados). Sale otro atributo de la misma categoría, al azar, dentro del rango de la pieza. Cuesta oro y materiales del bioma de origen. Se avisa que es irreversible, se muestran las opciones y se confirma antes de cobrar. El estado queda en el objeto (`rt`) al vender, mejorar, guardar o pasar a otro personaje. Rareza, nivel, mejora, efecto único y conjunto se conservan.
 Transfiguración: la misma NPC, cobra oro, desbloqueo permanente de apariencia al conseguir equipo, compartida entre personajes de cuenta; respetar tipo de arma/clase; volver al original libremente según coste que se calibre. Stats intactas y VFX según mejora real. Tintes, capas y alas cosméticos; las alas no dan vuelo.
 
 ## Oficios

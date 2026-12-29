@@ -2,8 +2,9 @@
 // Progresión: estado de la partida, niveles, equipo recomendado, misiones y logros.
 // Versión del guardado. La 3 es la primera de Valdraz (la 2 era Barro Bravo). Al subirla, agrega el paso en MIGRA y una partida de ejemplo en tests/partidas
 // La 4 trae niveles fijos por región, tope 200 y el Coloso de Bronce antes que Ventisca
+// La 6 trae el origen, la durabilidad y el retemplado único de cada objeto, y grados en la Joya del Guardián
 // La 5 trae la mejora +1 a +5 (up en cada objeto), las joyas y objetos de otras clases en la mochila
-const SAVEV=5;
+const SAVEV=6;
 // Experiencia para pasar del nivel l al siguiente. La curva suma 60 horas de farmeo efectivo del 1 al 200: cada nivel pide 1,2 minutos más 10 segundos por nivel.
 // RITMO: criaturas comunes que vence por hora el jugador simulado con equipo promedio; una persona, la mitad. Si cambia la dificultad hay que volver a medirlo
 // (docs/valdraz/auditoria/scripts/regiones.js)
@@ -11,7 +12,7 @@ const RITMO=[[1,2850],[50,2800],[65,2200],[200,2200]],HORAS=60;
 const ritmo=l=>{const i=Math.max(1,RITMO.findIndex(r=>r[0]>=l)),a=RITMO[i-1],b=RITMO[i];return(a[1]+(b[1]-a[1])*(l-a[0])/(b[0]-a[0]))/2};
 const minNivel=l=>(1.2+.168*l)*HORAS/59.7,need=l=>Math.round(ritmo(Math.min(l,NIVMAX))*winXp(l)*.16/3*minNivel(l)/60);
 // Partida sin personaje: claseNueva (clases.js) la completa.
-function newState(){return{v:SAVEV,id:idNuevo(),cl:null,name:'',lvl:1,xp:0,gold:60,joyas:0,guard:0,pend:0,str:6,agi:6,vit:6,spd:6,hz:{},ord:[],pas:{},
+function newState(){return{v:SAVEV,id:idNuevo(),cl:null,name:'',lvl:1,xp:0,gold:60,joyas:0,guard:GRADO.map(()=>0),pend:0,str:6,agi:6,vit:6,spd:6,hz:{},ord:[],pas:{},
   gear:{},bag:[],shop:[],cap:24,asell:-1,leg:[],pets:{},pet:null,eggs:0,bones:0,tot:{},cue:0,pra:praNueva(),his:hisNueva(),ala:{},bes:{},rec:{},
   mis:[],ach:[],st:{},tip:{},at:0,mute:false,music:true,vm:55,vs:80,cal:0,cam:100}}
 const hero=S=>heroeClase(S);
@@ -22,8 +23,8 @@ function take(S,c){if(S.pend<1)return;if(c.hz)S.hz[c.hz]=Math.min(HMAX,(S.hz[c.h
 // ---------- Equipo recomendado ----------
 // Valora daño y aguante reales del luchador resultante, y las bonificaciones que aprovecha su clase.
 function rateHero(S,h){const L=S.lvl,M=h.M,m=1-Math.min(.9,h.def/(h.def+30+10*L));
- const dps=h.atk*(1+h.crit*(h.critM-1))/h.slow*(.6+.8*h.spd/(h.spd+L*1.2+10)),ehp=h.max/m/(1-h.red)/(1-clamp(.06+h.dodge,0,.45))/(1-h.block*.65)*(1+h.leech*3);
- return Math.log(dps)+Math.log(ehp)+(h.el?.09:0)+Math.log((1+M.vatk)*(1+M.cdr*.6)*(1+M.area*.4)*(1+M.gig*.3)*(1+M.ejec*.25)*(1+M.sierv*(S.cl==='nigromante'?.35:.08))*(1+M.vel*.5)*(1+M.rage*.1))+Math.log(1+M.regen*18+M.kheal*5+M.thorn*.1)+.13*Object.keys(h.pot).length}
+ const dps=h.atk*(1+h.crit*(h.critM-1))/h.slow,ehp=h.max/m/(1-h.red)/(1-esquivaDe(h))/(1-h.block*.6)*(1+h.leech*3);
+ return Math.log(dps)+Math.log(ehp)+(h.el?.09:0)+Math.log((1+M.vatk)*(1+M.cdr*.6)*(1+M.area*.4)*(1+M.gig*.3)*(1+M.ejec*.25)*(1+M.sierv*(S.cl==='nigromante'?.35:.08))*(1+M.vel*.5)*(1+M.rage*.1)*(1+M.escu*1.2)*(1+M.recu*.18))+Math.log(1+M.regen*18+M.kheal*5+M.thorn*.1)+.13*Object.keys(h.pot).length}
 const rateGear=(S,g)=>rateHero(S,hero({...S,gear:g}));
 // Busca la mejor combinación completa: parte de lo puesto y también de cada conjunto posible, y mejora casilla por casilla.
 function bestGear(S){

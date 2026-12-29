@@ -15,9 +15,8 @@ const winGold=f=>12+f*6,winXp=f=>14+f*9;
 // Parte de la experiencia que da una criatura de nivel f a alguien de nivel l: completa hasta 5 niveles de diferencia, después 10% menos por nivel
 const xpDif=(l,f)=>clamp(1-.1*(Math.abs(l-f)-5),.1,1);
 const capCost=S=>150+((S.cap-24)/6)**2*350+(S.cap-24)*40,CAPMAX=60;
-const rerollCost=t=>Math.round(iprice(t)*.3),rollA=t=>{t.a=rollAfijos(t.s,t.r,t.l)};
 const bprice=t=>t.o?Math.round(iprice(t)*.6):iprice(t),stockCost=S=>15+S.lvl*5,rrCost=S=>15+S.lvl*5;
-const stock=S=>{S.shop=Array.from({length:6},()=>{const r=Math.min(3,rollRar(.03+luckOf(S)));return mkItem(Math.max(1,S.lvl+ri(-1,1)),r,undefined,S.cl)});S.shop[ri(0,5)].o=1};
+const stock=S=>{S.shop=Array.from({length:6},()=>{const r=Math.min(3,rollRar(.03+luckOf(S)));return{...mkItem(Math.max(1,S.lvl+ri(-1,1)),r,undefined,S.cl),v:1}});S.shop[ri(0,5)].o=1};
 // ---------- Mascotas ----------
 const petCost=(k,p)=>Math.round((PETS[k].p||500)*(.4+p.l*.35));
 const addPet=(S,k)=>{if(S.pets[k]){S.pets[k].c+=4;return{k,dup:4}}S.pets[k]={l:1,r:0,c:0};if(!S.pet)S.pet=k;return{k}};

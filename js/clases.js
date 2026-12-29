@@ -43,8 +43,8 @@ const HECH={
  danza:{cl:'asesina',n:'Danza mortal',cd:16,v:r=>({m:.75+.12*r,n:6+(r>3?2:0)}),d:v=>`Saltas entre enemigos ${v.n} veces, ${X100(v.m)} cada vez. Nada te toca mientras dura.`}};
 const hechDe=cl=>Object.keys(HECH).filter(k=>HECH[k].cl===cl);
 // ---------- Bonificaciones: las mismas claves sirven para pasivas, conjuntos y alas ----------
-const MTXT={hp:'vida',atk:'daño',crit:'crítico',critd:'daño crítico',def:'defensa',leech:'robo de vida',dodge:'esquiva',block:'bloqueo',rage:'furia ganada',vatk:'velocidad de ataque',vel:'velocidad al correr',cdr:'recarga más rápida',area:'área y alcance',regen:'vida por segundo',ejec:'daño a malheridos',gig:'daño a jefes y gigantes',kheal:'vida por cada monstruo vencido',air:'aliento recuperado',sierv:'daño de tus aliados',thorn:'daño devuelto',red:'menos daño recibido',gold:'monedas',save:'vida al sobrevivir un golpe mortal',huevo:'huevos',vibora:'veneno',reflejo:'reflejo',sangre:'murciélagos'};
-const modTxt=m=>Object.entries(m).map(([k,v])=>k==='huevo'?'al rodar dejas un huevo que explota':k==='reflejo'?'al rodar dejas un reflejo que distrae y estalla':k==='sangre'?'al rodar te vuelves murciélagos: atraviesas, haces sangrar y te curas':k==='vibora'?'al rodar dejas un charco de veneno que se contagia':`+${(v*100).toFixed(v<.01||v*100%1>.05?1:0).replace('.',',')}% de ${MTXT[k]}`).join(', ');
+const MTXT={hp:'vida',atk:'daño',crit:'crítico',critd:'daño crítico',def:'defensa',leech:'robo de vida',dodge:'esquiva',block:'bloqueo',rage:'furia ganada',vatk:'velocidad de ataque',vel:'velocidad al correr',cdr:'recarga más rápida',area:'área y alcance',regen:'vida por segundo',ejec:'daño a malheridos',gig:'daño a jefes y gigantes',kheal:'vida por cada monstruo vencido',air:'aliento recuperado',sierv:'daño de tus aliados',thorn:'daño devuelto',red:'menos daño recibido',gold:'monedas',save:'vida al sobrevivir un golpe mortal',escu:'escudo al usar un hechizo',recu:'recarga',huevo:'huevos',vibora:'veneno',reflejo:'reflejo',sangre:'murciélagos'};
+const modTxt=m=>Object.entries(m).map(([k,v])=>k==='recu'?`el tercer golpe adelanta tus hechizos ${v.toFixed(1).replace('.',',')} s`:k==='huevo'?'al rodar dejas un huevo que explota':k==='reflejo'?'al rodar dejas un reflejo que distrae y estalla':k==='sangre'?'al rodar te vuelves murciélagos: atraviesas, haces sangrar y te curas':k==='vibora'?'al rodar dejas un charco de veneno que se contagia':`+${(v*100).toFixed(v<.01||v*100%1>.05?1:0).replace('.',',')}% de ${MTXT[k]}`).join(', ');
 const PASIVA={
  vigor:['Vigor',{hp:.06}],fuerza:['Fuerza bruta',{atk:.05}],ojo:['Ojo certero',{crit:.03}],ferocidad:['Ferocidad',{critd:.14}],piel:['Piel dura',{def:.1}],temple:['Temple',{red:.03}],
  sanguijuela:['Sanguijuela',{leech:.012}],regenera:['Sangre nueva',{regen:.004}],reflejos:['Reflejos',{dodge:.03}],prisa:['Manos rápidas',{vatk:.05}],ligero:['Pies ligeros',{vel:.04}],sabio:['Mente clara',{cdr:.05}],
@@ -78,16 +78,23 @@ const CONJ={
 // Alas: nombre visible y bonificación. Las recetas están en alas.js; el modelo, en figura3d.js.
 const ALA={angel:['Guardián del alba',{hp:.1,regen:.006}],cuervo:['Cuervo de medianoche',{crit:.06,vel:.05}],fenix:['Fénix',{atk:.08,save:.35}],serafin:['Serafín dorado',{hp:.08,def:.12,cdr:.06}],dragon:['Dragón carmesí',{atk:.1,gig:.12}],murcielago:['Vampiro',{leech:.04,vel:.05}],demonio:['Señor del abismo',{atk:.12,critd:.2}],escarcha:['Dragón de escarcha',{red:.06,def:.1}],mariposa:['Monarca',{vel:.08,gold:.15}],luna:['Polilla lunar',{cdr:.1,regen:.004}],hada:['Hada del bosque',{vel:.08,air:.3}],cristal:['Prisma eterno',{area:.12,cdr:.06}],hueso:['Osario',{sierv:.25,thorn:.25}],engranaje:['Autómata',{vatk:.1,def:.08}],hoja:['Corazón del bosque',{hp:.08,kheal:.02}],espadas:['Mil espadas',{critd:.35,ejec:.15}],gallina:['Gallina con suerte',{gold:.25,vel:.06,save:.3}],quetzal:['Serpiente emplumada',{atk:.06,vel:.06,ejec:.15}],aurora:['Aurora boreal',{cdr:.08,area:.1,crit:.05}],manto:['Manto del Rey Muerto',{leech:.04,hp:.08,gig:.08}]};
 const SLOTC={arma:'Arma',cabeza:'Cabeza',torso:'Torso',manos:'Manos',pies:'Pies',alas:'Alas'};
+const FAMK={}; // de qué familia es cada pieza: {fam, desde, esp, rol}
 const KCL={},SETC={},UNI={}; // UNI: piezas únicas y de dónde salen (isla, selva, cristal, maldita); fuera del botín común
 KINDS.alas={};
 // El id lleva la clase delante: hay nombres que se repiten entre clases
 for(const cl in ARMAC)ARMAC[cl]=Object.fromEntries(Object.entries(ARMAC[cl]).map(([k,x])=>[cl+'_'+k,x]));
 for(const cl in ARMAC)for(const k in ARMAC[cl]){KINDS.arma[k]=ARMAC[cl][k];KCL[k]=cl;if(ARMAC[cl][k][6])UNI[k]=ARMAC[cl][k][7]||'isla'}
-for(const k in CONJ){const[cl,de,,a,b,u]=CONJ[k],id='c_'+k,p={};['cabeza','torso','manos','pies'].forEach((s,i)=>{KINDS[s][id]=[`${PIEZA[cl][i]} ${de}`,[.9,1.5,.7,.8][i]*(cl==='guerrero'?1.15:cl==='mago'?.9:1)];p[s]=id});KCL[id]=cl;if(u)UNI[id]=u===1?'isla':u;SETC[id]=[`Conjunto ${de}`,p,a,b]}
+// Papel de cada conjunto: decide sus tramos de 3 y 5 piezas
+const CONJROL={leon:'sostenido',dragon:'explosivo',glaciar:'bloqueo',arcano:'recursos',solar:'explosivo',marea:'escudo',bosque:'movilidad',aguila:'sostenido',ocaso:'gigantes',tumba:'invoca',peste:'hechizo',sangre:'cura',noche:'critico',escorpion:'explosivo',escarcha:'movilidad',
+ gallo:'bloqueo',huevo:'hechizo',plumero:'movilidad',clueca:'invoca',cresta:'critico',coatl:'aguante',sierpe:'recursos',vibora:'sostenido',cobra:'invoca',colmillo:'sostenido',diamante:'bloqueo',astral:'escudo',farol:'sostenido',eclipse:'invoca',vitral:'critico',reymuerto:'aguante',lunaroja:'hechizo',cazador:'critico',panteon:'invoca',condesa:'explosivo'};
+// Registra una familia de conjuntos: sus cuatro prendas, sus bonos y dónde sale. Lo que no se indica lo pone su papel (ROL).
+// f: {cl, de: apellido, rol, b2, b4, u: región única, esp: especialización, tramo: 0 a 5 en TRAMOF}. Una familia nueva es una línea; su figura va en figura3d.js
+function creaFamilia(k,f){const{cl,de,rol,u}=f,R=ROL[rol],desde=f.tramo===undefined?1:TRAMOF[f.tramo],a=f.b2||R[1],b=f.b4||R[3],id='c_'+k,p={};['cabeza','torso','manos','pies'].forEach((s,i)=>{KINDS[s][id]=[`${PIEZA[cl][i]} ${de}`,[.9,1.5,.7,.8][i]*(cl==='guerrero'?1.15:cl==='mago'?.9:1)];p[s]=id});KCL[id]=cl;if(u)UNI[id]=u===1?'isla':u;FAMK[id]={fam:id,desde,esp:f.esp||null,rol};SETC[id]=[`Conjunto ${de}`,p,a,b,null,FAMK[id]]}
+for(const k in CONJ){const[cl,de,,b2,b4,u]=CONJ[k];creaFamilia(k,{cl,de,rol:CONJROL[k],b2,b4,u})}
 // El arma única de cada región es la quinta pieza de su conjunto
 for(const k in SETC){const u=UNI[SETC[k][1].torso];if(u)SETC[k][4]=Object.keys(ARMAC[KCL[k]]).find(a=>UNI[a]===u)||null}
-// Tramos de 3 y 5 piezas, iguales para todos. Los de 2 y 4 son propios de cada conjunto. SETFIJO: efectos que no se escalan con el nivel
-const SET3={atk:.05,hp:.05},SET5={atk:.05,hp:.05},SETFIJO=['huevo','vibora','reflejo','sangre'];
+// Efectos que no se escalan con el nivel de las piezas
+const SETFIJO=['huevo','vibora','reflejo','sangre'];
 for(const k in ALA)KINDS.alas[k]=['Alas: '+ALA[k][0],.8];
 // Legendario de clase: potencia un hechizo
 const PDAN=1.45,PCD=.75;for(const k in HECH)LEG['h_'+k]={n:HECH[k].n,h:k,d:`${HECH[k].n}: ${X100(PDAN-1)} más de fuerza y se recarga ${X100(1-PCD)} antes.`};
@@ -102,7 +109,7 @@ function hechCambia(S,a,b){const l=hechOrden(S),i=l.indexOf(a),j=l.indexOf(b);if
 function claseAprende(S){const n=[];hechDe(S.cl).forEach((k,i)=>{if(S.lvl>=HNIV[i]&&!S.hz[k]){S.hz[k]=1;n.push(k)}});return n}
 function heroeClase(S){if(S.gear.alas)S.gear.alas.l=S.lvl;const c=CLASE[S.cl],mods=Object.entries(S.pas).map(([k,n])=>escala(PASIVA[k][1],n));
  const f=fighter({name:S.name,lvl:S.lvl,str:S.str,agi:S.agi,vit:S.vit,spd:S.spd,eq:hechOrden(S),gear:S.gear,mods,hpMul:c.hp*(1+tot(S,'vida')),atkMul:c.atk*(1+tot(S,'fuerza')),rageM:1+tot(S,'furia'),pet:S.pet&&S.pets[S.pet]?{k:S.pet,...S.pets[S.pet]}:null});
- const M=f.M={};for(const k in MTXT)M[k]=f.bon[k]||0;f.cl=S.cl;f.wk=S.gear.arma&&S.gear.arma.k;f.hz=S.hz;f.red=M.red;f.save=M.save;f.thorn=M.thorn;f.crit=Math.min(.75,f.crit+S.agi*.0015);
+ const M=f.M={};for(const k in MTXT)M[k]=f.bon[k]||0;f.cl=S.cl;f.wk=S.gear.arma&&S.gear.arma.k;f.hz=S.hz;f.red=M.red;f.save=M.save;f.thorn=M.thorn;
  f.pot={};for(const s in S.gear){const t=S.gear[s];if(t&&t.p)f.pot[LEG[t.p].h]=1}return f}
 function claseElige(S){const h=Object.keys(S.hz).filter(k=>S.hz[k]<HMAX).sort(()=>rnd()-.5),p=Object.keys(PASIVA).filter(k=>(S.pas[k]||0)<PAMAX).sort(()=>rnd()-.5),o=[];
  if(h[0]){const k=h[0],r=S.hz[k]+1;o.push({hz:k,n:HECH[k].n,h:`Hechizo a rango ${r}`,d:HECH[k].d(HECH[k].v(r))})}
@@ -122,7 +129,7 @@ function claseAliado(C,k,x,z,o){const h=C.h;if(!cuevaLibre(C,x,z,.35)){x=h.x;z=h
 function clasePunto(C,I,R){const h=C.h;let p=I&&I.pun;if(!p){const m=cercanos(C,h,R).find(m=>m.st!=='duerme'&&vista(C,h,m))||cercanos(C,h,R).find(m=>vista(C,h,m));p=m||{x:h.x+Math.sin(h.dir)*3.5,z:h.z+Math.cos(h.dir)*3.5}}
  let d=Math.hypot(p.x-h.x,p.z-h.z);const a=d>.05?Math.atan2(p.x-h.x,p.z-h.z):h.dir;d=Math.min(d,R);let q=d;while(q>.3&&cuevaSolid(C,h.x+Math.sin(a)*q,h.z+Math.cos(a)*q))q-=.4;return{x:h.x+Math.sin(a)*q,z:h.z+Math.cos(a)*q,a,d:q}}
 // Golpe normal, distinto en cada clase. H: tercer golpe de la cadena
-function claseGolpe(C,H){const h=C.h,F=h.f,a=h.dir,A=amp(F),largo=don(C,'largo')?1.3:1,mz=H&&don(C,'mazazo')?1.7:1;
+function claseGolpe(C,H){const h=C.h,F=h.f;if(H&&F.M.recu)for(const k in h.cd)h.cd[k]=Math.max(0,h.cd[k]-F.M.recu);const a=h.dir,A=amp(F),largo=don(C,'largo')?1.3:1,mz=H&&don(C,'mazazo')?1.7:1;
  if(F.cl==='guerrero')cuevaTajo(C,a,(H?2.6:2.2)*A*largo,H?1.75:1.15,(H?1.6:1)*mz,{pesado:H,emp:H?8:3});
  if(F.cl==='mago')claseTiro(C,H?F.wk==='mago_huevo'?'huevofrito':F.wk==='mago_sierpe'?'viborea':F.wk==='mago_estelar'?'estrella':F.wk==='mago_caliz'?'sangria':'orbe':'chispa',a,(H?1.25:.82)*mz,{v:15,alc:10*largo,r:H?.42:.3,ex:H?1.8:0,o:{pesado:H,emp:2}});
  if(F.cl==='arquero')claseTiro(C,H?'flechon':'flecha',a,(H?1.24:.8)*mz,{v:22,alc:12*largo,r:H?.36:.26,perf:H,o:{pesado:H,emp:H?5:1.5}});
@@ -133,7 +140,7 @@ function claseHabil(C,k,I){
  const h=C.h,F=h.f,s=HECH[k];if(!s||!F.eq.includes(k)||h.cd[k]>0||!['libre','golpe'].includes(h.st))return false;const v=hv(F,k),q=pot(F,k),R={bola:11,cadena:9,ventisca:9.5,meteoro:10,lluvia:11,nube:9,salto:7,paso:v.dist,estallido:9,drenar:8,parpadeo:v.dist}[k]||9,p=clasePunto(C,I,R),dir=(k==='parpadeo'||k==='carga')&&(I&&(I.x||I.z))&&!(I&&I.pun)?Math.atan2(I.x,I.z):p.a;
  if(k==='paso'){const l=cercanos(C,h,v.dist).filter(m=>vista(C,h,m)),m=I&&I.pun?l.sort((a,b)=>near(a,p)-near(b,p))[0]:l[0];if(!m){emit(C,'nada',{x:h.x,z:h.z});return false}
   const a=m.dir+Math.PI;let ok=false;for(const e of[0,.8,-.8,1.6,-1.6,3.1]){const x=m.x+Math.sin(a+e)*(m.r+.65),z=m.z+Math.cos(a+e)*(m.r+.65);if(cuevaLibre(C,x,z,h.r)&&vista(C,m,{x,z})){emit(C,'sombra',{x:h.x,z:h.z});h.x=x;h.z=z;ok=true;break}}h.dir=Math.atan2(m.x-h.x,m.z-h.z);h.inv=Math.max(h.inv,.55);if(ok)emit(C,'sombra',{x:h.x,z:h.z});cuevaPega(C,m,v.m*q,{crit:1,espalda:ok,pesado:1,emp:2})}
- h.cd[k]=s.cd*(1-Math.min(.5,F.M.cdr))*(F.pot[k]?PCD:1)*(don(C,'eco')?.65:1);h.st='libre';h.cast=.35;h.hech=k;h.hechN=(h.hechN||0)+1;if(!['nova','torbellino','grito','muro','cuchillas','humo','veneno','liche','esqueletos','halcon','paso'].includes(k))h.dir=dir;emit(C,'hechizo',{k,x:h.x,z:h.z});
+ h.cd[k]=s.cd*Math.max(RECMIN,(1-F.M.cdr)*(F.pot[k]?PCD:1)*(don(C,'eco')?.65:1));if(F.M.escu)h.sh=Math.max(h.sh,Math.round(h.max*F.M.escu));h.st='libre';h.cast=.35;h.hech=k;h.hechN=(h.hechN||0)+1;if(!['nova','torbellino','grito','muro','cuchillas','humo','veneno','liche','esqueletos','halcon','paso'].includes(k))h.dir=dir;emit(C,'hechizo',{k,x:h.x,z:h.z});
  const m=(v.m||0)*q,A=(k2,o)=>claseArea(C,k2,p.x,p.z,o);
  switch(k){
   case'torbellino':claseArea(C,k,h.x,h.z,{r:v.r,cada:v.dur/6,dur:v.dur,mult:m,sigue:1,o:{emp:1.5}});h.giro=v.dur;break;

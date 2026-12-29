@@ -99,3 +99,13 @@ Agregar entradas breves con fecha, tarea, decisiones aprobadas, archivos modific
 - **Riesgos:** con todo en +5 el poder sube unos 45% y los jefes pueden quedar fáciles; los objetos de otras clases aún no se pueden pasar a nadie.
 - **Sin verificar:** sensación de juego y ritmo de una persona. En el navegador se probó mejorar y ver la mochila, sin errores.
 - **Reanudar en:** revisar las decisiones; luego etapa E (tramo jugable), con autorización.
+
+### 2026-12-29 · Etapa D.2: cierre de equipo, botín, conjuntos y forja
+- **Rama:** valdraz/etapa-a, sobre `6c638ac`. Commit local, sin publicar.
+- **Hecho:** valores reunidos en js/balance.js; límites con rendimiento decreciente; botín 70/7,5; familias de conjuntos por plantilla con 12 estilos; forja 100/90/80/65/50 con poder 3/7/11/16/21%; Joya del Guardián 15% con cuatro grados; Naira (un atributo, una vez por objeto); tarjeta de objeto por secciones con rangos y comparación a igual mejora; datos listos para el dibujo (`aspectoDe`).
+- **Archivos:** js/balance.js (nuevo); js/{clases,combate,cueva,datos,economia,isla,jugadores,objetos,persistencia,pradera,pradera3d,progresion}.js; js/ui/{clases,inicio,paneles,pradera,ventanas}.js; css/estilo.css; index.html; tests/{cargar,equipo,guardado,jugadores,progresion}; tests/partidas/v6.json; scripts perfiles, vida, conjuntos y grupo (nuevos), equipo, botin y regiones; COMPARACION_D.md, 05, 07, INDICE y CLAUDE.md.
+- **Guardado:** versión 6, con copia previa.
+- **Medido:** 58,4 h al 200; todo en +5 da 35% más de poder; el jefe con equipo promedio dura de 31 a 54 s desde el nivel 10.
+- **Pruebas:** 191 de 191. La de dos jugadores usa las semillas 1, 3 y 4: en la 2 nadie peleaba, ni antes ni ahora; mismo umbral. Las de guardado aceptan los campos nuevos y que una copia exacta se descarte. Navegador: tarjeta, comparación, forja y Naira, sin errores en consola.
+- **Decisiones, riesgos y pendientes:** auditoria/COMPARACION_D.md, secciones "Espera tu aprobación" y "Pendiente".
+- **Reanudar en:** respuestas a esas cinco decisiones; luego etapa E, con autorización.

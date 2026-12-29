@@ -34,7 +34,7 @@ Registradas el 2026-12-29 por pedido de Darío. **No implementadas ni aprobadas;
 | Reflejos planares | No | Reflector de los ejemplos (habría que incluirlo) | Redibuja la escena: muy caro | Bajo desde arriba | No recomendada; usar reflejo falso en el agua |
 | Iluminación de borde (rim) | No comprobado | onBeforeCompile, llamando antes al de T.Material | Muy bajo | Alto: distingue jugadores y élites | **Alta** |
 | Niebla volumétrica | Niebla simple (scene.fog) | Sin apoyo nativo; planos o capas de ruido | La volumétrica real es cara | Medio; no debe tapar zonas de peligro | Baja: capas de niebla falsa en mazmorras |
-| Resplandor (bloom) | **Sí**: luz3d.js, según la calidad | Hecho | Fijo por resolución; no crece con los jugadores | Alto, con tope para no tapar avisos | Ajustar con las auras de +5 |
+| Resplandor (bloom) | **Sí**: luz3d.js, según la calidad | Hecho | Fijo por resolución; no crece con los jugadores | Alto, con tope para no tapar avisos | Ajustar con las auras de +5. Niveles previstos: +0 natural, +1 brillo tenue, +2 resplandor ligero, +3 brillo de color y partículas, +4 aura visible, +5 aura intensa y descargas eléctricas. Datos listos en `aspectoDe` (js/objetos.js) |
 | Mapeo tonal | Parcial: color final propio en luz3d.js | Nativo o en el color final | Muy bajo | Medio: cambia toda la paleta | Media; aplicarlo una sola vez y revisar la paleta |
 
 Orden sugerido: medir en una PC real con la prueba de rendimiento existente; después rim, ruido del suelo y ajuste de contornos y sombras; al final mallas y rigging, que son un proyecto aparte.
