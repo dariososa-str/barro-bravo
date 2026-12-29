@@ -14,7 +14,7 @@
 - **Usarla:** necesita Node.js, sin instalar paquetes. `npm start` abre el juego en http://localhost:8124 y `node --test tests/*.test.js` corre las pruebas (unos 3 minutos).
 - **Partidas:** no viajan con el repositorio. Para llevar un personaje, usar en el juego Campamento, Partida, que guarda y trae el archivo `valdraz.json`. No agregar ese archivo a git.
 - **Hecho:** A (guardado, sin internet, nombre), B (varios jugadores en la simulación, sin red) y C (nivel 200, regiones fijas, dificultad y clases).
-- **Hechas además:** D y D.2 (equipo, conjuntos, botín y forja) y D.3 (encuentros, especializaciones, durabilidad), ver la última entrada. D.3 está solo en la PC donde se hizo hasta que Darío autorice publicarla.
+- **Hechas además:** D y D.2 (equipo, conjuntos, botín y forja) y D.3 (encuentros, especializaciones, durabilidad), ver la última entrada.
 - **Sigue:** etapa E (tramo jugable) de auditoria/ARQUITECTURA.md, cuando Darío la autorice. Antes conviene jugar un rato para comprobar el ritmo y la dificultad de los jefes.
 
 ## Registro para futuras sesiones
@@ -111,7 +111,7 @@ Agregar entradas breves con fecha, tarea, decisiones aprobadas, archivos modific
 - **Reanudar en:** respuestas a esas cinco decisiones; luego etapa E, con autorización.
 
 ### 2026-12-29 · Etapa D.3: cierre de equipamiento y balance de encuentros
-- **Rama:** valdraz/etapa-a, sobre `30e7e72` (ya en GitHub). Commit local, **sin publicar**.
+- **Rama:** valdraz/etapa-a, sobre `30e7e72`. Commit `ea47ffc`, publicado en GitHub el 2026-12-29 con autorización de Darío; `main` sin cambios.
 - **Hecho:** más vida para élites, jefes y el rey sin subir su daño, con comida y respiro; vida según los participantes (0,70); 11 especializaciones definitivas con su conjunto; iniciación para 1–19; Vigía Ancestral en lugar del conjunto de gallina; durabilidad solo por muerte y herreros; soporte para mecánicas de jefes (`MECANICA`); narrativa de guardianes documentada.
 - **Archivos nuevos:** js/vigia.js, js/conjuntos3d.js; tests/{durabilidad,encuentros,vigia}.test.js, tests/partidas/v7.json; scripts encuentros, mejoras y botin-medido.json; COMPARACION_D3.md, ISLA.md.
 - **Archivos cambiados:** js/{balance,clases,clases3d,criaturas,cueva,economia,efectos3d,figura3d,isla,isla3d,jefes,jugadores,maldita,objetos,persistencia,pradera,pradera3d,progresion,selva}.js; js/ui/{clases,cueva,inicio,paneles,pradera}.js; index.html; tests/{cargar,explorador,clases,equipo,guardado,isla,jugadores,selva}, galeria.html; docs 01, 03, 05, 06, INDICE y CLAUDE.md.
