@@ -34,8 +34,12 @@ const cueNivel=(S,d)=>Math.round(1+(d-1)*(NIVMAX-1)/(CUEMAX-1)),cueProf=l=>1+Mat
 const cueMax=S=>Math.min(CUEMAX,clamp((S.cue||0)+1,cueProf(S.lvl),cueProf(S.lvl)+2));
 
 // El mapa y el armado de cada mazmorra están en mazmorra.js
-// Botín del nivel de la zona, siempre de tu clase
-const botin=(C,r)=>mkItem(C.f,r,undefined,C.h.f.cl);
+// Botín del nivel de la zona. La mayor parte sale de tu clase; propio: premios que siempre son para ti
+const botin=(C,r,propio)=>mkItem(C.f,r,undefined,propio?C.h.f.cl:claseBotin(C.h.f.cl));
+// Joyas de mejora y Joyas del Guardián: van directo al morral de quien las gana
+function cuevaJoyas(C,m){const B=BICHO[m.k];if(m.cria)return;let n=B.boss?3:B.sub?2:(B.big||m.eli)&&rnd()<.2?1:0;const g=B.boss&&rnd()<GUARDP;
+ if(n){C.loot.joyas+=n;emit(C,'joya',{x:m.x,z:m.z,n})}if(g){C.loot.guard++;emit(C,'joya',{x:m.x,z:m.z,n:1,guard:1})}}
+const GUARDP=.05;
 // Estado común a la cueva y al mundo abierto: luchador, referencias de monstruos y listas vacías.
 const cuevaRef=(S,f)=>{const[max,atk,def]=refNivel(f);return{max:max*(1.45+.004*Math.min(f,50)),atk:atk*1.45,def:def*.7}};
 function cuevaBase(S,f,d){
@@ -79,7 +83,7 @@ function cuevaPega(C,m,mult,o={}){
 // Cuánto vale cada criatura común: en el mundo hay muchas más, así que cada una deja menos. Jefes y subjefes no cambian
 const comun=(C,B)=>B.boss||B.sub?1:C.campo?1/3:.5;
 // Lo que deja un monstruo a cada uno que cobra
-function cuevaPremio(C,m,w){const B=BICHO[m.k],px=C.campo&&C.R[m.room]&&BIOMA[C.R[m.room].b]?BIOMA[C.R[m.room].b].px||1:1;C.loot.xp=safe(C.loot.xp+winXp(m.lvl)*.16*w*comun(C,B)*px*xpDif(C.dueno?C.dueno.lvl:m.lvl,m.lvl));for(let i=0;i<(B.boss?14:B.sub?9:B.big?C.campo?4:6:m.eli?C.campo?3:5:m.cria?0:m.k==='babosita'?C.campo?0:1:C.campo?+(rnd()<.7):2);i++)cuevaDrop(C,m.x,m.z,'moneda',winGold(C.f)*.07*(B.boss?2:1));
+function cuevaPremio(C,m,w){cuevaJoyas(C,m);const B=BICHO[m.k],px=C.campo&&C.R[m.room]&&BIOMA[C.R[m.room].b]?BIOMA[C.R[m.room].b].px||1:1;C.loot.xp=safe(C.loot.xp+winXp(m.lvl)*.16*w*comun(C,B)*px*xpDif(C.dueno?C.dueno.lvl:m.lvl,m.lvl));for(let i=0;i<(B.boss?14:B.sub?9:B.big?C.campo?4:6:m.eli?C.campo?3:5:m.cria?0:m.k==='babosita'?C.campo?0:1:C.campo?+(rnd()<.7):2);i++)cuevaDrop(C,m.x,m.z,'moneda',winGold(C.f)*.07*(B.boss?2:1));
  if(don(C,'sed'))cuevaCura(C,C.h.max*.05);if(C.h.f.cl){if(C.h.f.M.kheal)cuevaCura(C,C.h.max*C.h.f.M.kheal);if(C.h.f.cl==='nigromante')C.tumbas.push({x:m.x,z:m.z,t:12})}if(rnd()<(B.big?1:C.campo?.08:.13))cuevaDrop(C,m.x,m.z,'carne',.16)}
 const cuevaCuenta=(C,m)=>{if(C.bes)C.bes[m.k]=(C.bes[m.k]||0)+1;criaBotin(C,m)},cuevaMimo=(C,m)=>{if(m.k==='mimo')for(const r of[2,1])cuevaDrop(C,m.x,m.z,'objeto',botin(C,r))};
 function cuevaMuere(C,m){
@@ -182,7 +186,7 @@ function cuevaMundo(C,dt){
  // objetos del piso
  jugCada(C,()=>{const h=C.h;for(const p of C.props){if(p.rota||p.used||near(h,p)>p.r+1)continue;
   if(p.k==='cofre'){p.used=true;if(p.fake){p.rota=true;const m=cuevaMon(C,'mimo',p.x,p.z,p.room,false);m.t=.35;const r=C.R[p.room];r.done=false;r.live=false;m.st='duerme';cuevaDespierta(C,r);m.st='nace';emit(C,'mimo',{x:p.x,z:p.z})}
-   else{emit(C,'cofre',{x:p.x,z:p.z,final:p.final,id:p.id});const lot=p.final?[Math.min(4,rollRar(.1+C.luck+.01*C.d)),2]:[p.rare?2:Math.min(3,rollRar(.08+C.luck))];const da=()=>{lot.forEach((r,i)=>cuevaDrop(C,p.x,p.z,'objeto',botin(C,p.final&&!i?Math.max(3,r):p.rare?Math.max(2,r):Math.max(1,r))));for(let i=0;i<(p.final?16:7);i++)cuevaDrop(C,p.x,p.z,'moneda',winGold(C.f)*.1);if(p.final)C.loot.bones+=1+Math.floor(C.d/3)};da();
+   else{emit(C,'cofre',{x:p.x,z:p.z,final:p.final,id:p.id});const lot=p.final?[Math.min(4,rollRar(.1+C.luck+.01*C.d)),2]:[p.rare?2:Math.min(3,rollRar(.08+C.luck))];const da=()=>{lot.forEach((r,i)=>cuevaDrop(C,p.x,p.z,'objeto',botin(C,p.final&&!i?Math.max(3,r):p.rare?Math.max(2,r):Math.max(1,r))));for(let i=0;i<(p.final?16:7);i++)cuevaDrop(C,p.x,p.z,'moneda',winGold(C.f)*.1);if(p.final)C.loot.bones+=1+Math.floor(C.d/3);C.loot.joyas++};da();
     // el cofre es de todos los que están cerca: cada uno recibe lo suyo
     if(jugVarios(C)){const yo=C.ja;C.J.forEach((J,j)=>{if(j!==yo&&!J.fuera&&(!C.campo||near(J.h,p)<JUGCERCA))jugCon(C,j,da)})}if(p.final)C.exit={x:p.x,z:p.z+4,t:0}}}
   else if(p.k==='fuente'&&!C.R[p.room].live&&(h.hp<h.max*.9||h.caldo<2)){p.used=true;cuevaCura(C,h.max*.6);h.caldo=Math.max(h.caldo,2);emit(C,'fuente',{x:p.x,z:p.z})}
@@ -255,6 +259,6 @@ function cuevaIA(C,m,dt){
 // why: 'fin' (venciste al jefe), 'salida' (te fuiste) o 'caida' (conservas 60% de monedas, 80% de experiencia y la mitad de los objetos)
 function cuevaCierra(S,C,why){if(C.cobrada)return null;C.cobrada=true;const L=C.loot,q=why==='caida',o={why,d:C.d,kills:C.kills,items:[],sold:0,t:C.t,salas:C.R.filter(r=>r.done).length};
  o.gold=coins(S,L.gold*(q?.6:1)*goldM(S));const x=gainXp(S,(L.xp+(why==='fin'?winXp(C.f)*2*xpDif(S.lvl,C.f):0))*(q?.8:1));o.xp=x.n;o.ups=x.ups;o.bones=why==='fin'?L.bones:0;S.bones+=o.bones;
- guarda(S,q?L.items.slice(0,Math.ceil(L.items.length/2)):L.items,o);
+ guarda(S,q?L.items.slice(0,Math.ceil(L.items.length/2)):L.items,o);o.joyas=L.joyas;o.guard=L.guard;S.joyas=safe(S.joyas+L.joyas);S.guard=safe(S.guard+L.guard);
  if(why==='fin'&&!C.tema.fijo&&C.d>(S.cue||0)){S.cue=Math.min(CUEMAX,C.d);o.nueva=S.cue<CUEMAX}
  if(o.gold)track(S,'coin',o.gold);if(why==='fin')track(S,'maz');noteLeg(S);return o}

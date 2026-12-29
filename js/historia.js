@@ -22,7 +22,7 @@ const hisAbierta=(S,i)=>i>=JEFN||(i===0?praCuenta(S.pra.t)>=3:S.his.k>=i);
 function hisVence(S,C,i,x,z){const H=S.his,una=!H.v[i],o={i,x,z,una,llave:i<JEFN?H.k===i:una,esencia:false};H.v[i]=(H.v[i]||0)+1;
  if(o.llave&&i<JEFN){H.k=i+1;for(const d of C.doors)if(d.cap===i+1)d.shut=false}
  if(una||rnd()<.3+.2*(H.f[i]||0)){H.e[i]=(H.e[i]||0)+1;H.f[i]=0;o.esencia=true}else H.f[i]=(H.f[i]||0)+1;
- cuevaDrop(C,x,z,'objeto',botin(C,una?3:Math.max(1,Math.min(4,rollRar(.1+C.luck)))));if(una)cuevaDrop(C,x,z,'objeto',botin(C,2));if(i>=JEFN)[islaBotin,selvaBotin,cristalBotin,malditaBotin][i-JEFN](C,{k:JEFES[i].k,x,z},una);emit(C,'trofeo',o);return o}
+ cuevaDrop(C,x,z,'objeto',botin(C,una?3:Math.max(1,Math.min(4,rollRar(.1+C.luck))),una));if(una)cuevaDrop(C,x,z,'objeto',botin(C,2,true));if(i>=JEFN)[islaBotin,selvaBotin,cristalBotin,malditaBotin][i-JEFN](C,{k:JEFES[i].k,x,z},una);emit(C,'trofeo',o);return o}
 // Otra vuelta: vuelve a cerrarse la cadena y todo el mundo sube de nivel
 const HISN=12,hisLv=(S,l)=>Math.min(NIVMAX,l+HISN*S.his.d);
 function hisVuelta(S){if(S.his.k<JEFN||S.his.d>=9)return false;S.his.k=0;S.his.d++;return true}

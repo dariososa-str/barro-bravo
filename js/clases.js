@@ -84,6 +84,10 @@ KINDS.alas={};
 for(const cl in ARMAC)ARMAC[cl]=Object.fromEntries(Object.entries(ARMAC[cl]).map(([k,x])=>[cl+'_'+k,x]));
 for(const cl in ARMAC)for(const k in ARMAC[cl]){KINDS.arma[k]=ARMAC[cl][k];KCL[k]=cl;if(ARMAC[cl][k][6])UNI[k]=ARMAC[cl][k][7]||'isla'}
 for(const k in CONJ){const[cl,de,,a,b,u]=CONJ[k],id='c_'+k,p={};['cabeza','torso','manos','pies'].forEach((s,i)=>{KINDS[s][id]=[`${PIEZA[cl][i]} ${de}`,[.9,1.5,.7,.8][i]*(cl==='guerrero'?1.15:cl==='mago'?.9:1)];p[s]=id});KCL[id]=cl;if(u)UNI[id]=u===1?'isla':u;SETC[id]=[`Conjunto ${de}`,p,a,b]}
+// El arma única de cada región es la quinta pieza de su conjunto
+for(const k in SETC){const u=UNI[SETC[k][1].torso];if(u)SETC[k][4]=Object.keys(ARMAC[KCL[k]]).find(a=>UNI[a]===u)||null}
+// Tramos de 3 y 5 piezas, iguales para todos. Los de 2 y 4 son propios de cada conjunto. SETFIJO: efectos que no se escalan con el nivel
+const SET3={atk:.05,hp:.05},SET5={atk:.05,hp:.05},SETFIJO=['huevo','vibora','reflejo','sangre'];
 for(const k in ALA)KINDS.alas[k]=['Alas: '+ALA[k][0],.8];
 // Legendario de clase: potencia un hechizo
 const PDAN=1.45,PCD=.75;for(const k in HECH)LEG['h_'+k]={n:HECH[k].n,h:k,d:`${HECH[k].n}: ${X100(PDAN-1)} más de fuerza y se recarga ${X100(1-PCD)} antes.`};

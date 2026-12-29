@@ -44,12 +44,12 @@ function islaSorpresa(C,m){if(m.k==='huevodorado'){for(let i=0;i<8;i++)cuevaDrop
 
 // ---------- Objetos únicos: solo salen en la isla ----------
 const UNICOS=(cl,s,fam='isla')=>Object.keys(KINDS[s]).filter(k=>UNI[k]===fam&&KCL[k]===cl);
-function islaObjeto(C,s,r,fam='isla'){const cl=C.h.f.cl;return{...mkItem(C.f,r,s,cl),k:pick(UNICOS(cl,s,fam))}}
+function islaObjeto(C,s,r,fam='isla',propio){const cl=propio?C.h.f.cl:claseBotin(C.h.f.cl);return{...mkItem(C.f,r,s,cl),k:pick(UNICOS(cl,s,fam))}}
 const islaPieza=(C,fam)=>islaObjeto(C,pick(['cabeza','torso','manos','pies']),Math.max(2,rollRar(.12+C.luck)),fam);
 // Jefe del bioma (J): el arma es segura la primera vez. El de su mazmorra (M) siempre deja una pieza del conjunto
 const islaBotin=(C,m,una)=>uniBotin(C,m,una,'isla','juanchala','gallinaoro');
 function uniBotin(C,m,una,fam,J,M){const B=BICHO[m.k],da=t=>cuevaDrop(C,m.x,m.z,'objeto',t);
- if(m.k===J){if(una||rnd()<.3)da(islaObjeto(C,'arma',Math.max(3,rollRar(.15+C.luck)),fam));if(una||rnd()<.5)da(islaPieza(C,fam))}
+ if(m.k===J){if(una||rnd()<.3)da(islaObjeto(C,'arma',Math.max(3,rollRar(.15+C.luck)),fam,una));if(una||rnd()<.5)da(islaPieza(C,fam))}
  else if(m.k===M){da(islaPieza(C,fam));if(rnd()<.35)da(islaPieza(C,fam));if(rnd()<.2)da(islaObjeto(C,'arma',Math.max(3,rollRar(.1+C.luck)),fam))}
  else if(rnd()<(B.sub?.4:m.eli?.05:B.big?.02:0))da(islaPieza(C,fam))}
 

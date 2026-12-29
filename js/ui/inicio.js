@@ -1,18 +1,22 @@
 'use strict';
 // Acciones de los botones. El arranque está en clases.js. Cada acción valida antes de cambiar la partida.
 const bagOf=i=>S.bag.find(t=>t.i===i),goTab=k=>{tab=k;try{history.replaceState(null,'','#'+k)}catch(e){}view()};
+function mejoraUI(s,protege){const t=S.gear[s],x=t&&mejora(S,t,protege);if(!x)return;
+ if(x.ok){[520,780].forEach((f,i)=>setTimeout(()=>snd(f,.18,'triangle',.1,f*1.3),i*110));toast(`¡Salió! Ahora es ${iname(t)}.`)}else{snd(180,.3,'square',.08,90);toast(x.despues<x.antes?`Falló: ${iname(t)} bajó de +${x.antes} a +${x.despues}.`:`Falló: ${iname(t)} se queda como estaba.`)}
+ award();refresh()}
 const DATA={
  pick:i=>{if(!opts||!opts[i])return;take(S,opts[i]);opts=null;rolled=false;save();topUI();if(S.pend)levelUp();else subeFin()},
  grp:g=>{const l=GRP[g][1];goTab(l.find(badge)||l[0]);document.querySelector(`[data-grp=${g}]`).focus({preventScroll:true})},
  tab:k=>{hzSel=null;yaw=.32;spin=false;if(document.activeElement)document.activeElement.blur();goTab(k);document.querySelector(`[data-tab=${k}]`).focus({preventScroll:true})},
  lead:k=>{S.pet=S.pet===k?null:k;refresh()},feed:k=>{const p=S.pets[k];if(p.l<PETMAX&&spend(S,petCost(k,p))){p.l++;snd(500,.15,'sine',.1,900);refresh()}},rank:k=>{if(rankPet(S,k)){toast(`${PETS[k].n} ahora es ${PRAR[S.pets[k].r][0].toLowerCase()}.`);cheer(.3);award();refresh()}},
  adopt:k=>{if(PETS[k].p&&!S.pets[k]&&spend(S,PETS[k].p)){addPet(S,k);S.pet=k;snd(600,.2,'sine',.1,1000);toast(`${PETS[k].n} ahora te acompaña.`);award();refresh()}},
- eq:i=>{const t=bagOf(i);if(t){wear(S,t);snd(500,.1);award();refresh()}},
+ eq:i=>{const t=bagOf(i);if(t&&wear(S,t)){snd(500,.1);award();refresh()}},
  wearnow:(i,b)=>{const t=bagOf(i);if(t)wear(S,t);snd(500,.1);save();view();if(b.dataset.stay){b.disabled=true;b.textContent='Puesto'}else hideBox()},
  alave:k=>{alVe=k;yaw=2.75;spin=false;view();document.querySelector('main').scrollTop=0},alahaz:k=>{if(!alaCerca(CU)||!alaFabrica(S,k))return;alVe=k;[392,523,659,784,1046].forEach((x,i)=>setTimeout(()=>snd(x,.5,'triangle',.1,x),i*110));cheer(.4);toast(`¡Tejiste ${ALA[k][0]}! Ya las llevas puestas.`);praMarcas(S,CU);award();refresh()},alapon:k=>{if(alaPone(S,k)){snd(500,.1);refresh()}},
  slot:s=>{filt=filt===s?'':s;view()},
  off:s=>{if(s==='alas'){alaPone(S,null);return refresh()}if(S.bag.length>=S.cap)return toast('La mochila está llena.');if(S.gear[s]){S.bag.push(S.gear[s]);delete S.gear[s];refresh()}},
- up:s=>{const t=S.gear[s];if(t&&canUp(S,t)){S.gold-=upCost(t);t.l++;snd(300,.15,'square',.08,900);refresh()}},
+ up:s=>mejoraUI(s),upg:s=>mejoraUI(s,true),
+ desm:i=>{const t=bagOf(i);if(!t||t.f)return;const go=()=>{const n=desmantela(S,t);if(n){toast(`Desmantelaste ${iname(t)}: +${n} ${n>1?'joyas':'joya'}.`);snd(300,.2,'square',.08,700);refresh()}};t.r>3||t.up?ask(`¿Desmantelar ${iname(t)}?`,`Se pierde la pieza y recibes ${joyasDe(t)} joyas de mejora.`,'Desmantelar',go):go()},
  sell:i=>{const t=bagOf(i);if(!t||t.f)return;const go=()=>{coins(S,isell(t));S.bag.splice(S.bag.indexOf(t),1);snd(900,.08);refresh()};t.r>3?ask(`¿Vender ${iname(t)}?`,`Es legendario. Recibes ${fmt(isell(t))} monedas.`,'Vender',go):go()},
  lock:i=>{const t=bagOf(i);if(t){t.f=t.f?0:1;refresh()}},buy:i=>{const t=S.shop.find(t=>t.i===i);if(t&&S.bag.length<S.cap&&spend(S,bprice(t))){t.o=0;S.shop.splice(S.shop.indexOf(t),1);S.bag.push(t);snd(900,.1);toast(`Compraste: ${iname(t)}. Está en la mochila.`);refresh()}},
  fs:i=>{const j=fsel.indexOf(i);if(j>=0)fsel.splice(j,1);else if(fsel.length<3)fsel.push(i);view()},

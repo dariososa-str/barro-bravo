@@ -6,8 +6,8 @@ const mit=(a,b)=>1-b.def/(b.def+30+10*a.lvl);
 // o: name, lvl, str, agi, vit, spd, gear, mods (listas de bonificaciones), hpMul, atkMul, rageM, pet
 function fighter(o){
  const st={str:o.str,agi:o.agi,vit:o.vit,spd:o.spd},b={};let def=0;
- for(const s in o.gear){const t=o.gear[s];if(!t)continue;for(const[k,n]of t.a)st[k]+=n;if(s!=='arma')def+=ipow(t)}
- for(const m of[...gearMods(o.gear),...o.mods])for(const k in m)b[k]=(b[k]||0)+m[k];
+ for(const s in o.gear){const t=o.gear[s];if(!t)continue;for(const[k,n]of t.a){if(k in st)st[k]+=n;else b[k]=(b[k]||0)+n/1000}if(s!=='arma')def+=ipow(t)}
+ for(const m of[...gearMods(o.gear,o.lvl),...o.mods])for(const k in m)b[k]=(b[k]||0)+m[k];
  const w=o.gear.arma,W=w?kinds('arma')[w.k]:['Puños',1,.8,0,0,.05],{mods,hpMul,atkMul,...rest}=o;
  return{...rest,...st,bon:b,def:def*(1+(b.def||0)),max:Math.max(1,Math.round(safe((72+st.vit*11+o.lvl*12)*hpMul*(1+(b.hp||0))))),atk:safe((5+st.str*1.2+(w?ipow(w):5))*atkMul*(1+(b.atk||0))),el:w&&w.e||null,
   rageM:o.rageM*(1+(b.rage||0)),critM:1.7+(b.critd||0),leech:b.leech||0,dodge:b.dodge||0,slow:W[2],block:Math.min(.6,W[4]+(b.block||0)),crit:clamp(W[5]+.03+(b.crit||0),0,.65)}}

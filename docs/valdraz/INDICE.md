@@ -21,3 +21,4 @@ Consultar ESTADO.md y solo el módulo relevante; las cifras ilustrativas se cali
 Acción RPG individual/cooperativo, no MMO. Humanos jugables, 5 clases principales, 11 especializaciones previstas en nivel 20. Nivel 200, mejoras +5, mundo continuo de nueve biomas como referencia inicial, seis llaves y guardián final. Solo PvE salvo arena amistosa; cooperativo privado escalable hasta 10. Progreso por zonas fijas, botín personal por participación, economía libre entre jugadores de la partida. Sin mercado global ni gremios inicialmente. Oficios hasta tres por personaje y nivel 100. No mascotas que ataquen automáticamente. Sin isla de gallinas. PvP de riesgo, servidor dedicado y nuevas razas/islas quedan para fases futuras conforme al plan.
 
 - [Etapa C: balance anterior y nuevo](auditoria/COMPARACION_C.md): niveles, curva, dificultad y clases vigentes.
+- [Etapa D: equipo, botín y forja](auditoria/COMPARACION_D.md): conjuntos, reparto por clase y mejora +1 a +5 vigentes.

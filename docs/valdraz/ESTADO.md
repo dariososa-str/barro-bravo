@@ -14,7 +14,8 @@
 - **Usarla:** necesita Node.js, sin instalar paquetes. `npm start` abre el juego en http://localhost:8124 y `node --test tests/*.test.js` corre las pruebas (unos 3 minutos).
 - **Partidas:** no viajan con el repositorio. Para llevar un personaje, usar en el juego Campamento, Partida, que guarda y trae el archivo `valdraz.json`. No agregar ese archivo a git.
 - **Hecho:** A (guardado, sin internet, nombre), B (varios jugadores en la simulación, sin red) y C (nivel 200, regiones fijas, dificultad y clases).
-- **Sigue:** etapa D (equipo) de auditoria/ARQUITECTURA.md, cuando Darío la autorice. Antes conviene jugar un rato para comprobar el ritmo y la dificultad de los jefes.
+- **Hecha además:** D (equipo, conjuntos, botín y forja), ver la última entrada.
+- **Sigue:** etapa E (tramo jugable) de auditoria/ARQUITECTURA.md, cuando Darío la autorice. Antes conviene jugar un rato para comprobar el ritmo y la dificultad de los jefes.
 
 ## Registro para futuras sesiones
 Agregar entradas breves con fecha, tarea, decisiones aprobadas, archivos modificados, pruebas, hallazgos, bloqueos y próximo paso. No duplicar documentos completos.
@@ -87,3 +88,14 @@ Agregar entradas breves con fecha, tarea, decisiones aprobadas, archivos modific
 - **Pruebas:** 168 de 168 en una corrida completa, 10 nuevas. Navegador: partida versión 3 convertida con copia, sin errores.
 - **Pendiente:** ritmo de una persona, caminata, penalización por muerte, dificultad de jefes, vida y experiencia según el grupo.
 - **Reanudar en:** etapa D (equipo), con autorización.
+
+### 2026-12-29 · Etapa D: equipo, conjuntos, botín y forja
+- **Rama:** valdraz/etapa-a, sobre `4ac55af`. Sin commit ni publicación.
+- **Hecho:** atributos ordenados por rareza y casilla; nivel requerido; botín 60% propio y 10% por cada otra clase; conjuntos de 2 a 5 piezas que escalan con el nivel; mejora +1 a +5 con joyas, Joya del Guardián y desmantelar (reemplaza el "Mejorar" que subía el nivel). Números en auditoria/COMPARACION_D.md.
+- **Archivos:** js/{datos,objetos,combate,clases,progresion,economia,persistencia,cueva,isla,historia,jugadores,pradera}.js; js/ui/{paneles,clases,inicio,ventanas,cueva}.js; tests/equipo.test.js y tests/partidas/v5.json (nuevos), ajustes en clases, guardado, isla, jugadores y progresion; auditoria/COMPARACION_D.md y scripts/equipo.js (nuevos), scripts/regiones.js; 07_arte_audio_ui.md (técnicas gráficas a evaluar, sin implementar).
+- **Guardado:** versión 5, con copia previa. Probado con las partidas de ejemplo, no con una partida real.
+- **Medido:** 56,7 h al 200 (antes 58,2), clases de 54 a 59 h; conjunto completo ×1,11 (4) y ×1,20 (5).
+- **Decisiones provisionales, a confirmar:** reparto 60/40; nivel requerido = nivel del objeto − 5; tabla de costos y joyas; devolución del 70%; Joya del Guardián al 5%; bonos de 3 y 5 piezas iguales para todos los conjuntos; +5 en las cinco piezas da 6%.
+- **Riesgos:** con todo en +5 el poder sube unos 45% y los jefes pueden quedar fáciles; los objetos de otras clases aún no se pueden pasar a nadie.
+- **Sin verificar:** sensación de juego y ritmo de una persona. En el navegador se probó mejorar y ver la mochila, sin errores.
+- **Reanudar en:** revisar las decisiones; luego etapa E (tramo jugable), con autorización.

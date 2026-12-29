@@ -6,7 +6,7 @@
 const JUGC=['h','f','ref','luck','bes','rec','dueno','loot','dones','pick','mios','areas','siervos','tumbas','fur','caldos','room','cerca','zv','caT','caiman','cobrada'];
 const JUGMAX=10,JUGCERCA=45,JUGACT=12; // JUGACT: segundos desde lo último que hizo para seguir contando en la pelea
 const CAIDOT=60,LEVANTAT=3,LEVANTAR=1.8,LEVANTAV=.4; // caído: cuánto espera, cuánto tarda en levantarlo un compañero, desde qué distancia y con cuánta vida queda
-const jugDatos=(S,f)=>{const F=hero(S);return{f,ref:cuevaRef(S,f),luck:luckOf(S),bes:S.bes||(S.bes={}),rec:S.rec||(S.rec={}),dueno:S,loot:{gold:0,xp:0,bones:0,items:[]},dones:[],pick:null,mios:[],areas:[],siervos:[],tumbas:[],fur:null,caldos:2,room:0,cerca:null,
+const jugDatos=(S,f)=>{const F=hero(S);return{f,ref:cuevaRef(S,f),luck:luckOf(S),bes:S.bes||(S.bes={}),rec:S.rec||(S.rec={}),dueno:S,loot:{gold:0,xp:0,bones:0,joyas:0,guard:0,items:[]},dones:[],pick:null,mios:[],areas:[],siervos:[],tumbas:[],fur:null,caldos:2,room:0,cerca:null,
  h:{f:F,x:0,z:0,dir:Math.PI,hp:F.max,max:F.max,sh:0,air:3,airM:3,rage:0,caldo:2,st:'libre',t:0,n:0,chain:0,inv:0,hits:0,buff:0,buffM:1,red:0,redM:0,cd:{},r:.42,vx:0,vz:0,y:0,slow:0,saved:false,pet:F.pet?{k:F.pet.k,x:0,z:0,t:2}:null}}};
 function jugArma(C,S,f){C.J=[jugDatos(S,f)];C.ja=0;for(const k of JUGC)Object.defineProperty(C,k,{get(){return this.J[this.ja][k]},set(v){this.J[this.ja][k]=v},enumerable:true,configurable:true});return C}
 const jugVarios=C=>C.J.length>1,jugPie=j=>!j.fuera&&j.h.st!=='caido';
