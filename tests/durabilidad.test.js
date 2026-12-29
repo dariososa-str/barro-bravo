@@ -1,0 +1,25 @@
+'use strict';
+// Etapa D.3: durabilidad (solo por muerte definitiva) y reparación con herreros
+const test=require('node:test'),A=require('node:assert/strict'),{cargar,rng}=require('./cargar');
+const G=cargar(),CL=Object.keys(G.CLASE),plain=x=>JSON.parse(JSON.stringify(x)),PZ=['arma','cabeza','torso','manos','pies'];
+const pj=(cl,l=50)=>{G.setRnd(rng(6));const S=G.claseNueva(cl);S.lvl=l;const x=G.SETC['c_'+G.ESPEC[G.especDe(cl)[0]][3]];for(const s of PZ)S.gear[s]={...G.mkItem(l,2,s,cl),up:3,...x[1][s]?{k:x[1][s]}:null};S.bag=[G.mkItem(l,2,'torso',cl)];return S};
+const du=S=>PZ.map(s=>S.gear[s].du),mata=(C,j=0)=>G.jugCon(C,j,()=>{const h=C.h;h.f.save=0;h.f.dodge=0;h.f.block=0;h.sh=0;h.inv=0;h.hp=1;G.cuevaDuele(C,1e9,h.x+1,h.z)});
+const solo=S=>{const C=G.praderaNueva(S,'aldea');C.mon=[];return C};
+
+test('durabilidad: pelear, recibir golpes y lanzar hechizos no gasta; morir sí, cinco puntos',()=>{const S=pj('guerrero'),C=solo(S),h=C.h;S.gear.alas={i:0,s:'alas',k:'dragon',r:0,l:50,c:0,a:[],e:null,p:null};
+ const m=G.cuevaMon(C,'lobo',h.x+1.5,h.z,0,false);m.max=m.hp=1e9;for(let i=0;i<600;i++){h.hp=h.max;G.cuevaPaso(C,{x:0,z:0,golpe:true,hab:i%60?null:0,aim:Math.PI/2},1/60)}A.deepEqual(du(S),[100,100,100,100,100]);
+ mata(C);A.equal(C.over,'caida');A.deepEqual(du(S),[95,95,95,95,95]);A.equal(S.gear.alas.du,undefined,'las alas no');A.equal(S.bag[0].du,100,'lo guardado no');A.ok(C.ev.some(e=>e.t==='gasta'&&e.n===5));
+ G.praderaRevive(S,C);G.cuevaPaso(C,{},1/60);A.deepEqual(du(S),[95,95,95,95,95],'revivir no vuelve a cobrar')});
+test('durabilidad: en grupo, un derribo con ayuda no gasta; vencer el plazo, irse caído o caer todos sí, una sola vez',()=>{const L=['guerrero','mago','arquero'].map(c=>pj(c)),C=solo(L[0]);G.jugEntra(C,L[1]);G.jugEntra(C,L[2]);
+ mata(C,1);A.ok(!C.over);A.deepEqual(du(L[1]),[100,100,100,100,100],'derribado todavía no es muerte');G.jugCon(C,1,()=>G.jugLevanta(C));A.deepEqual(du(L[1]),[100,100,100,100,100]);
+ mata(C,1);C.J[0].h.x=C.J[2].h.x=C.J[1].h.x+30;C.J[1].h.caeT=.01;for(let i=0;i<5;i++){G.cuevaPaso(C,[{},{},{}],1/60);C.mon=[]}A.deepEqual(du(L[1]),[95,95,95,95,95],'nadie llegó');A.deepEqual(du(L[0]),[100,100,100,100,100]);
+ mata(C,2);G.jugSale(C,2);A.deepEqual(du(L[2]),[95,95,95,95,95],'irse caído');mata(C,0);A.ok(!C.over);mata(C,1);A.equal(C.over,'caida');A.deepEqual(du(L[0]),[95,95,95,95,95]);A.deepEqual(du(L[1]),[90,90,90,90,90]);A.deepEqual(du(L[2]),[95,95,95,95,95],'quien ya no está no paga')});
+test('durabilidad: en 0 la pieza no se destruye, conserva su base y vuelve entera al repararla',()=>{for(const cl of CL){const S=pj(cl),a=G.hero(S),t=S.gear.torso;for(const s of PZ)S.gear[s].du=5;G.gastaMuerte(S);A.deepEqual(du(S),[0,0,0,0,0]);const o=G.gastaMuerte(S);A.equal(o.n,0);A.equal(S.gear.torso,t);
+  const b=G.hero(S);A.ok(b.atk<a.atk&&b.def<a.def);A.equal(G.setsOf(S.gear).length,0);const N=G.hero({...S,gear:{}});A.ok(b.atk>N.atk*1.3&&b.def>0,'todavía sirve para pelear');A.equal(t.up,3,'la mejora sigue ahí');
+  S.gold=1e9;A.equal(G.reparaTodo(S),500);A.ok(Math.abs(G.hero(S).atk-a.atk)<1e-9);const R=G.clean(plain(S));for(const k in t)A.deepEqual(plain(R.gear.torso)[k],plain(t)[k],k)}});
+test('durabilidad: si la vida máxima baja al gastarse, la partida sigue con números sanos',()=>{const S=pj('mago'),C=solo(S);S.gear.torso.a=[['hp',300]];C.h.f=G.hero(S);for(const s of PZ)S.gear[s].du=5;mata(C);const h=C.h;A.ok(h.max>0&&h.hp<=h.max);G.praderaRevive(S,C);A.equal(h.hp,h.max)});
+test('reparar: cuesta según desgaste, nivel y rareza; parcial si no alcanza; nada gratis ni de más',()=>{const S=pj('mago',100),t=S.gear.torso;t.du=60;const c=G.repCosto(t);t.du=80;A.ok(Math.abs(G.repCosto(t)*2-c)<=1);A.ok(G.repCosto({...t,l:50})<G.repCosto(t)&&G.repCosto({...t,r:3})>G.repCosto(t));
+ t.du=60;S.gold=Math.ceil(c/2);const n=G.repara(S,t);A.ok(n>=19&&n<=20&&S.gold>=0);t.du=60;S.gold=0;A.equal(G.repara(S,t),0);S.gold=1e9;A.equal(G.repara(S,{...t}),0,'solo lo que es tuyo');A.equal(G.repara(S,t),40);A.equal(S.gold,1e9-c);A.equal(G.repara(S,t),0);
+ S.gear.pies.du=50;S.bag[0].du=20;S.gold=G.repCosto(S.gear.pies);G.reparaTodo(S);A.equal(S.gear.pies.du,100,'primero lo puesto');A.equal(S.bag[0].du,20)});
+test('reparar: nadie queda atrapado. Con todo gastado alcanza con pocas victorias para un arma útil',()=>{for(const l of[1,20,60,120,200]){const S=pj('guerrero',l);for(const s of PZ)S.gear[s].du=0;const punto=G.repPunto(S.gear.arma),gana=G.winGold(l);A.ok(Math.ceil(punto)<=gana,'nivel '+l);S.gold=gana;A.ok(G.repara(S,S.gear.arma)>=1);A.ok(!G.gastada(S.gear.arma))}});
+test('herreros: Borin en la aldea y uno en cada refugio, en piso libre y separados',()=>{for(let s=1;s<=4;s++){const S=pj('mago',5);S.pra.s=s*77;const C=G.praderaNueva(S,'aldea'),b=C.props.find(p=>p.id==='borin'),H=C.props.filter(p=>p.id==='herrero'),ref=C.R.filter(r=>r.k==='refugio');A.ok(b);A.equal(H.length,ref.length,'semilla '+s);for(const p of[b,...H]){A.ok(G.cuevaLibre(C,p.x,p.z,.4));A.ok(!C.props.some(q=>q!==p&&['gente','totem','fogata'].includes(q.k)&&G.near(p,q)<1.9))}C.cerca=H[0];A.deepEqual(plain(G.praderaUsa(S,C)),{habla:'herrero'})}});

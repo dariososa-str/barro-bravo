@@ -11,6 +11,9 @@ Coop progresivo 2–10: escalado HP/daño y conductas de jefes según jugadores 
 Botín personal e independiente de cada jugador elegible, sin robo por terceros; si hay >80% daño de jugador fuera de party, mantener su derecho pese a último golpe ajeno. Reglas de otros casos pendientes de simulación y soporte, no atribuir automáticamente al último golpe. Ver 04. Reanimación 60 s, reset de encuentro al wipe: ver 03.
 Misiones en party: objetivos compartidos con contribuciones de integrantes; ambos reciben progreso, llave y tirada si cumplen requisitos; recompensa narrativa única por personaje. Avanzado ayuda sin saltar capítulos. Estado físico depende del mundo. Definir recuperación si un jugador se desconecta, abandona party o su mundo va en otra fase. Proteger llaves contra duplicación, no transferibles. Puntos de reaparición, descubrimiento de portales y escenas persistentes según su contexto.
 
+### Vida de los rivales según el grupo (D.3, en la simulación; todavía no hay red)
+Jefes, subjefes y élites: vida base × (1 + 0,70 × (participantes − 1)). Participa quien pegó, lanzó un hechizo o levantó a alguien hace poco y cerca; quien cayó peleando sigue contando. No cuentan mascotas, invocaciones, inactivos ni quien se fue. Al cambiar el grupo, el rival conserva la misma parte de su vida. Comparación de fórmulas y composiciones en auditoria/COMPARACION_D3.md.
+
 ## PvP amistoso (primera versión si alcance lo permite)
 Arena de entrenamiento en Brisavalle para consentimiento mutuo, 1v1 a 5v5 según tamaño de party; sincronización de nivel opcional, restaurar vida/recurso después, sin perder XP, recursos, durabilidad ni ventajas de progresión. Host puede desactivar. No ataques hostiles en mundo PvE.
 

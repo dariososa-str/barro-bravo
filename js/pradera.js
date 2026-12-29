@@ -58,6 +58,8 @@ const GENTE={
  trueque:{n:'Trueque, el mercader',x:PC+5,y:PC+4,c:['Todo usado, nada roto. O al revés.']},
  alma:{n:'Alma, la tejedora de alas',x:PC-1,y:PC+3,c:['Una esencia de guardián, algo de cada tierra y mucha paciencia. Así nace un par de alas.','Las alas no se compran ni se encuentran. Se merecen.','Los élites guardan los materiales raros. Búscalos por el aro de color.']},
  naira:{n:'Naira, la encantadora',x:PC+6,y:PC-3,c:['Cada objeto guarda un solo hueco para la magia. Lo que entra ahí no vuelve a salir.','Tráeme algo de la tierra donde nació la pieza. La magia reconoce su casa.']},
+ borin:{n:'Borin, el herrero',x:PC+2,y:PC+5,c:['Pelear no gasta un buen acero. Morir, sí.','Una pieza gastada no se pierde: se queda dormida. Tráela y la despierto.','Si no te alcanza, reparo lo que puedas pagar.']},
+ herrero:{n:'Herrero del camino',boca:1,c:['Aquí también hay fragua. Más chica, pero caliente.','El precio depende de la pieza y de cuánto la gastaste.']},
  ramona:{n:'Ramona, la exploradora',boca:1,c:['Cada vez que entro, la cueva cambia. Los mapas no sirven.']}};
 // Encargos: g es cuánto falta; kill cuenta monstruos; p son los premios (o y x multiplican monedas y experiencia de una victoria)
 const ENCARGO={
@@ -199,6 +201,8 @@ function praderaNueva(S,donde){
   else if(k==='piedra')P(k,c,{...o,on:!!S.pra.t[o.id],act:'Despertar la piedra'});else if(k==='olla'){if(!S.pra.n.olla)P(k,c,{...o,act:'Recoger la olla'})}else if(k==='cachorro'){if(!S.pra.n.cachorro)P(k,c,{...o,act:'Llamar a Tita'})}
   else if(k==='totem')P(k,c,{...o,act:'Viajar',vivo:!!S.pra.w[o.room]});else if(k==='ramona')P('gente',c,{id:'ramona',act:'Hablar'});else P(k,c,o)}
  for(const id in GENTE)if(!GENTE[id].boca)P('gente',[GENTE[id].x,GENTE[id].y],{id,act:'Hablar'});
+ // un herrero en cada refugio, en el primer lugar libre junto al fuego
+ for(const r of C.R)if(r.k==='refugio'){const c=[[2,0],[-2,0],[2,1],[-2,1],[1,2],[-1,2],[2,-1],[-2,-1]].map(([a,b])=>[r.cx+a,r.cy+b]).find(c=>{const q={x:(c[0]+.5)*CQ,z:(c[1]+.5)*CQ};return cuevaLibre(C,q.x,q.z,.5)&&!C.props.some(p=>near(p,q)<2)});if(c)P('gente',c,{id:'herrero',room:r.i,act:'Hablar'})}
  P('fogata',[PC,PC+1]);P('boca',[boca.x0+3,boca.y0],{act:'Entrar a la cueva',r:1.4});for(const t of TEMA)if(t.lug){const b=lug(t.lug);P('boca',[b.x0+3,b.y0],{act:t.act,r:1.4,bov:t.id})}C.fuegos=C.props.filter(p=>p.k==='fogata');
  const at=donde==='cueva'?[boca.x0+3.5,boca.y0+3]:[PC,PC+3];C.h.x=at[0]*CQ;C.h.z=at[1]*CQ;C.h.dir=donde==='cueva'?0:Math.PI;if(C.h.pet){C.h.pet.x=C.h.x-1.2;C.h.pet.z=C.h.z}C.room=donde==='cueva'?boca.i:0;if(S.pra.x)C.dia=S.pra.d/1000;const v=!donde&&S.pra.x?praVuelta(S,C):null;if(v){C.h.x=v.x;C.h.z=v.z;C.h.dir=0;C.sigue=true;if(v.totem!==undefined)C.room=v.totem;if(C.h.pet){C.h.pet.x=v.x-1.2;C.h.pet.z=v.z}}C.h.caldo=C.caldos=S.pra.q.olla===2?3:2;
  cristalCampo(C);praCerca(S,C);C.ev=[];praMarcas(S,C);return C}
@@ -233,7 +237,7 @@ function praderaPaso(S,C,I,dt){
    const j=hisJefe(e.k);if(j>=0)hisVence(S,C,j,e.x,e.z);if(j===0){S.pra.n.mamut=(S.pra.n.mamut||0)+1;praSuma(S,C,'piedras')}}});
   if(e.t==='sala')S.pra.m[e.room]=1;
   if(e.t==='cofre'&&e.id!==undefined){S.pra.u[e.id]=Math.floor(S.pra.r)+1;S.pra.n.cofres=(S.pra.n.cofres||0)+1}
-  if(e.t==='limpia'){const r=C.R[e.room];r.tz=C.t;if(r.suelto)continue;for(const w of jugCobran(C,r))jugCon(C,w,()=>{const h=C.h;for(let i=0;i<5;i++)cuevaDrop(C,h.x,h.z-1,'moneda',winGold(C.f)*.08);if(rnd()<.18)cuevaDrop(C,h.x,h.z-1,'objeto',botin(C,Math.min(3,rollRar(.04+C.luck))))})}}
+  if(e.t==='limpia'){const r=C.R[e.room];r.tz=C.t;const so=SUELTA(r.niv||r.lo||1,r.suelto);if(r.suelto&&!so)continue;for(const w of jugCobran(C,r))jugCon(C,w,()=>{const h=C.h;for(let i=r.suelto?5:0;i<5;i++)cuevaDrop(C,h.x,h.z-1,'moneda',winGold(C.f)*.08);if(rnd()<so)cuevaDrop(C,h.x,h.z-1,'objeto',botin(C,Math.min(3,rollRar(.04+C.luck))))})}}
  if(C.over)return;
  const casa=C.R[0],enCasa=h=>h.x>casa.x0*CQ&&h.x<(casa.x0+casa.w)*CQ&&h.z>casa.y0*CQ&&h.z<(casa.y0+casa.h)*CQ,ahi=jugLista(C).map(j=>C.J[j].h);
  for(const r of C.R){if(r.live&&ahi.every(h=>enCasa(h)||near(h,r)>Math.max(r.w,r.h)+13))praCalma(C,r);

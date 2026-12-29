@@ -8,7 +8,7 @@ Object.assign(BICHO,{
  ventisca:{n:'Ventisca, la dragona blanca',hp:7.4,atk:1.25,v:2.3,r:1.6,cd:1.05,big:1,boss:1,frena:1,b:[3],fases:[['aliento','carga','lluvia'],['vuelo','onda','aliento','lluvia'],['vuelo','espiral','onda','barrido','carga']],col:['#dff2ff','#7fd0ff'],t:'Sus ondas dejan un anillo seguro: entra donde ya estalló. Si embiste una roca, queda mareada.'},
  bronce:{n:'El Coloso de Bronce',hp:7.8,atk:.95,v:1.6,r:1.6,cd:1,big:1,boss:1,b:[4],fases:[['tajos','onda','cruz'],['cruz','onda','carga','barrido'],['espiral','cruz','onda','tajos','barrido']],col:['#c98a3a','#ffd98a'],t:'La cruz de rayos se repite girada. Quédate entre dos brazos y muévete al siguiente hueco.'},
  ceniza:{n:'Ceniza, el señor del abismo',hp:7.6,atk:.8,v:2.6,r:1.3,cd:.95,big:1,boss:1,fuego:1,b:[5],cria:['diablillo',2],fases:[['lluvia','tajos','carga'],['llama','cruz','sombra','lluvia'],['espiral','sombra','cruz','tajos','onda','lluvia']],col:['#ff5a1f','#3a1a24'],t:'Aparece a tu lado y golpea en círculo. Rueda hacia afuera, no a través de él.'},
- rey:{n:'El Rey Hueco',hp:9,atk:.76,v:2.2,r:1.3,cd:.9,big:1,boss:1,b:[5],cria:['anima',2],fases:[['tajos','sombra','cruz'],['corral','espiral','onda','sombra','llama'],['cruz','corral','lluvia','espiral','onda','sombra','tajos']],col:['#8a5cff','#ffe08a'],t:'Usa todo lo que aprendiste de los otros seis. Guarda aliento: nunca hace un solo ataque.'},
+ rey:{n:'El Rey Hueco',riv:'final',hp:9,atk:.76,v:2.2,r:1.3,cd:.9,big:1,boss:1,b:[5],cria:['anima',2],fases:[['tajos','sombra','cruz'],['corral','espiral','onda','sombra','llama'],['cruz','corral','lluvia','espiral','onda','sombra','tajos']],col:['#8a5cff','#ffe08a'],t:'Usa todo lo que aprendiste de los otros seis. Guarda aliento: nunca hace un solo ataque.'},
  brote:{n:'Brote carnívoro',hp:.14,atk:.8,v:2.6,r:.36,cd:1.4,b:[1],mo:'acecha',at:['muerde'],col:['#4f8a3a','#c8284a'],t:'Nace de la Madre Zarza. Un golpe de zona los barre a todos.'},
  reinavispa:{n:'Reina Avispón',hp:3.6,atk:1.2,v:3.6,r:.8,cd:1.2,fly:1,big:1,sub:1,b:[0],cria:['avispa',3],fases:[['picada','abanico','llama'],['picada','picada','espinas','llama','abanico']],col:['#c04ae0','#ffd447'],t:'Subjefe. Llama a sus avispones: elimínalos primero o te rodean.'},
  viudamadre:{n:'La Viuda Madre',hp:4,atk:1.25,v:3,r:1,cd:1.2,frena:1,big:1,sub:1,b:[1],cria:['arana',3],fases:[['salto','lluvia','llama'],['corral','salto','lluvia','salto','llama']],col:['#a02a4a','#ffb0c8'],t:'Subjefe. Teje redes en el suelo que te frenan. No te quedes en los círculos.'},
@@ -34,10 +34,24 @@ Object.assign(ATAQ,{
  carga:{d:13,min:2,f:(C,m,e)=>{const T=.9*(e.q||1);recta(C,m,e,14,m.r*1.8,T);e.prepara(T,()=>{m.st='embiste';m.t=1.55;m.pego=false;m.choq=true})}},
  espiral:{d:14,f:(C,m,e)=>e.prepara(.6,()=>{m.st='espiral';m.nr=22;m.t=0;m.an=m.dir})},
  sombra:{d:16,f:(C,m,e)=>{const h=e.h,a0=rnd()*6.28;emit(C,'esfuma',{x:m.x,z:m.z});for(let i=0;i<8;i++){const x=h.x+Math.sin(a0+i*.8)*2.5,z=h.z+Math.cos(a0+i*.8)*2.5;if(cuevaLibre(C,x,z,Math.min(m.r,.85))&&vista(C,{x,z},h)){m.x=x;m.z=z;break}}m.dir=Math.atan2(h.x-m.x,h.z-m.z);m.fijo=true;emit(C,'esfuma',{x:m.x,z:m.z});const T=.8*(e.q||1);cirJ(C,m,m.x,m.z,m.r+2.3,T);e.prepara(T,()=>{m.gol=.25})}}});
+// Qué clase de rival es (RIVAL en balance.js; BICHO.riv o m.riv la fijan) o null si es una criatura común
+const rivalDe=(C,m)=>{const B=BICHO[m.k];return RIVAL[m.riv||B.riv]||(m.eli?RIVAL.elite:B.sub?RIVAL.sub:!B.boss?null:C.campo?RIVAL.regional:C.tema&&C.tema.fijo>=MAXIMA?RIVAL.maxima:RIVAL.mazmorra)};
+// Lo que se cura un rival por turno: en partes de su vida de antes de RIVAL y del grupo, para que tener más vida no lo haga curarse más
+const rivalCura=(C,m,q)=>{const R=rivalDe(C,m);m.hp=Math.min(m.max,m.hp+(m.base||m.max)*q/(R?rivalVida(R,m.lvl):1))};
+// Comida que suelta un jefe a medida que pierde vida: una porción cada tanto, para cada uno que participa
+function rivalCarne(C,m){const R=rivalDe(C,m);if(!R||!R.carne)return;const n=Math.min(R.carne,Math.floor((1-m.hp/m.max)*(R.carne+1)+1e-9));while((m.carne||0)<n){m.carne=(m.carne||0)+1;for(const j of jugCobran(C,m))jugCon(C,j,()=>cuevaDrop(C,m.x,m.z,'carne',.15))}}
+// Mecánicas propias de un encuentro, sin tocar jefeIA. MECANICA[criatura]={...}, todas opcionales:
+//  fase(C,m,f): entró en la fase f; si devuelve true reemplaza lo que pasa siempre. paso(C,m,dt,e): en cada paso; si devuelve true ese paso no se mueve ni ataca.
+//  vuelta(C,m): terminó una vuelta de ataques y empieza el respiro. herido(C,m,n): recibió n de daño. muere(C,m): cayó.
+//  e: {d: distancia, a: ángulo, h: a quién mira, ir, mira, prepara, salta}. m.np: cuántos participan, para lo cooperativo. Los avisos van con zona, circ o recta y T segundos
+const MECANICA={},mecanica=(C,m,q,...a)=>{const M=MECANICA[m.k];return M&&M[q]?M[q](C,m,...a):undefined};
+// Terminó una vuelta de ataques (m.resp): descansa. Devuelve si lo hizo
+function jefeDescansa(C,m){if(!m.resp)return false;const R=rivalDe(C,m);m.resp=false;m.cd=R?R.respiro:0;emit(C,'respiro',{x:m.x,z:m.z,i:m.i,T:m.cd});mecanica(C,m,'vuelta');return true}
 function jefeIA(C,m,dt,e){const B=BICHO[m.k],F=B.fases,{d,a,v,ir,mira,h}=e,f=Math.min(F.length-1,Math.floor((1-m.hp/m.max)*F.length));
- if(f>(m.fase||0)){m.fase=f;m.cd=.7;m.pat=0;m.pri=1+f*.15;emit(C,'rabia',{x:m.x,z:m.z,k:m.k});if(B.muda){selvaMuda(C,m);return}for(let i=B.boss?3:1;i--;)cuevaDrop(C,m.x,m.z,'carne',.15)}
+ if(f>(m.fase||0)){m.fase=f;m.cd=.7;m.pat=0;m.resp=false;m.pri=1+f*.15;emit(C,'rabia',{x:m.x,z:m.z,k:m.k});if(mecanica(C,m,'fase',f)===true)return;if(B.muda){selvaMuda(C,m);return}}
+ if(mecanica(C,m,'paso',dt,e)===true)return;
  m.gol=Math.max(0,(m.gol||0)-dt);mira(B.boss?2.8:5);if(!B.quieto&&d>m.r+1.5){ir(a);m.mov=true}
- if(m.cd>0)return;const l=F[f];for(let i=0;i<l.length;i++){const k=l[(m.pat+i)%l.length],A=ATAQ[k],q=d-m.r;if(q<A.d&&d>=(A.min||0)&&(k!=='llama'||C.mon.filter(o=>o.cria&&vivo(o)&&o.room===m.room).length<B.cria[1])){m.pat+=i+1;m.fijo=false;A.f(C,m,{...e,q:1-f*.1});return}}}
+ if(m.cd>0)return;const l=F[f];if(jefeDescansa(C,m))return;for(let i=0;i<l.length;i++){const k=l[(m.pat+i)%l.length],A=ATAQ[k],q=d-m.r;if(q<A.d&&d>=(A.min||0)&&(k!=='llama'||C.mon.filter(o=>o.cria&&vivo(o)&&o.room===m.room).length<B.cria[1])){const vu=Math.floor(m.pat/l.length);m.pat+=i+1;m.resp=Math.floor(m.pat/l.length)>vu;m.fijo=false;A.f(C,m,{...e,q:1-f*.1});return}}}
 
 // ---------- Élites: una criatura común con uno a tres poderes ----------
 const ELITE={
@@ -54,11 +68,11 @@ const ELITE={
  eterno:{n:'Eterno',c:'#6fe07a',d:'Se regenera si dejas de pegarle.'},
  tormenta:{n:'Tormenta',c:'#ffe45a',d:'Hace caer rayos donde estás.'}};
 const eliN=lv=>1+(lv>=12)+(lv>=26),eliTiene=(m,k)=>!!m.eli&&m.eli.includes(k);
-function criaElite(C,m,n=eliN(C.f)){const l=Object.keys(ELITE);m.eli=[];while(m.eli.length<n){const k=pick(l);if(!m.eli.includes(k))m.eli.push(k)}m.tam=1.3;m.max=m.hp=Math.round(m.hp*2.4);m.atk*=1.15;m.r*=1.15;for(const k of m.eli)if(ELITE[k].ini)ELITE[k].ini(m);return m}
+function criaElite(C,m,n=eliN(C.f)){const l=Object.keys(ELITE);m.eli=[];while(m.eli.length<n){const k=pick(l);if(!m.eli.includes(k))m.eli.push(k)}m.tam=1.3;m.max=m.hp=Math.round(m.hp*2.4*rivalVida(RIVAL.elite,m.lvl));m.atk*=1.15;m.r*=1.15;for(const k of m.eli)if(ELITE[k].ini)ELITE[k].ini(m);return m}
 // Elige, a veces, a uno del grupo. Los lugares altos y las vueltas siguientes tienen más
 function criaSortea(C,l,p){const c=l.filter(m=>!BICHO[m.k].big&&m.k!=='babosita');if(c.length&&rnd()<p)criaElite(C,pick(c))}
 function eliPaso(C,m,h,dt){const T=k=>eliTiene(m,k);m.et=(m.et||0)+dt;
- if(T('eterno')&&C.t-(m.uh||0)>2.5&&m.hp<m.max)m.hp=Math.min(m.max,m.hp+m.max*.03*dt);
+ if(T('eterno')&&C.t-(m.uh||0)>2.5&&m.hp<m.max)rivalCura(C,m,.03*dt);
  if(T('furioso')&&!m.fur&&m.hp<m.max*.4){m.fur=1;m.atk*=1.45;m.vel=(m.vel||1)*1.2;emit(C,'esfuma',{x:m.x,z:m.z})}
  if(T('igneo')&&m.mov&&C.t-(m.ui||0)>1){m.ui=C.t;circ(C,m,m.x,m.z,1.05,1.1,.5,{fuego:1})}
  if(T('tormenta')&&C.t-(m.ur||0)>4&&near(m,h)<11){m.ur=C.t;circ(C,m,h.x,h.z,1.5,1,.8,{rayo:1})}

@@ -5,6 +5,8 @@
 const KEY='valdraz',KEYBAD=KEY+'-rota',KEYBB='barro-bravo-3',SAVEV0=2;
 // MIGRA[n] recibe una partida de la versión n y devuelve la misma en la n+1. Nunca se borra un paso: así cualquier partida llega a la versión actual
 const MIGRA={
+ // Las armas y prendas de gallina pasan a ser del Vigía Ancestral: misma pieza en todo lo demás
+ 6:o=>{if(o.gear&&typeof o.gear==='object')for(const s in o.gear)o.gear[s]=vigiaMigra(o.gear[s]);for(const k of['bag','shop'])if(Array.isArray(o[k]))o[k]=o[k].map(vigiaMigra);return o},
  2:o=>o, // de Barro Bravo a Valdraz: mismos datos; clean() pone los identificadores permanentes
  // El Coloso de Bronce (antes 4) y Ventisca (antes 3) cambian de lugar en la cadena. Con una sola de esas llaves se conserva la victoria, pero toca vencer al Coloso
  // La Joya del Guardián pasa a tener grado: las que había quedan en el del nivel del personaje
@@ -25,7 +27,7 @@ function clean(o){
  const it=t=>{const x=itLee(t);if(!x)return null;const y=ids.get(x.i);if(y&&t.s!=='alas'&&igual(x,y))return null;x.i=idDe(x.i);ids.set(x.i,x);return x},itLee=t=>{if(!t||!has(KINDS,t.s)||!has(kinds(t.s),t.k))return null;const r=n(t.r,0,0,4),c=KCL[t.k];
   return{i:t.i,rt:n(t.rt,0,0,4),du:n(t.du,DUR,0,DUR),b:n(t.b,-1,-1,BIOMA.length-1),...t.v?{v:1}:null,up:t.s==='alas'?0:n(t.up,0,0,UPMAX),f:t.f?1:0,o:t.o?1:0,s:t.s,k:t.k,r,l:n(t.l,1,1,FLOORMAX),c:n(t.c,0,0,COLS.length-1),a:arr(t.a).filter(a=>Array.isArray(a)&&(has(STAT,a[0])||has(AFIJO,a[0]))).slice(0,4).map(a=>[a[0],n(a[1],1,1,1e6)]),e:t.s==='arma'&&has(ELEM,t.e)?t.e:null,p:r!==4||t.s==='alas'?null:has(LEG,t.p)&&HECH[LEG[t.p].h].cl===c?t.p:'h_'+hechDe(c)[0]}};
  const s={...b,id:idVale(o.id)?o.id:b.id,cl:has(CLASE,o.cl)?o.cl:null,name:String(o.name||'').slice(0,16)},mia=t=>t&&(t.s==='alas'||KCL[t.k]===s.cl),list=(a,m)=>arr(a).map(it).filter(mia).slice(0,m);
- s.lvl=n(o.lvl,1,1,NIVMAX);for(const k of['str','agi','vit','spd'])s[k]=n(o[k],b[k],1,1e7);for(const k of['xp','gold','joyas','pend','bones','eggs','at'])s[k]=n(o[k],b[k]);
+ s.lvl=n(o.lvl,1,1,NIVMAX);s.esp=s.cl&&s.lvl>=ESPNIV&&has(ESPEC,o.esp)&&ESPEC[o.esp][0]===s.cl?o.esp:null;for(const k of['str','agi','vit','spd'])s[k]=n(o[k],b[k],1,1e7);for(const k of['xp','gold','joyas','pend','bones','eggs','at'])s[k]=n(o[k],b[k]);
  s.guard=GRADO.map((_,i)=>n(arr(o.guard)[i],0));s.pend=Math.min(s.pend,9999);s.xp=s.lvl<NIVMAX?Math.min(s.xp,need(s.lvl)):0;s.cap=24+6*Math.floor((n(o.cap,24,24,CAPMAX)-24)/6);s.asell=n(o.asell,-1,-1,2);
  for(const k of['mute','music'])s[k]=o[k]===undefined?b[k]:!!o[k];s.vm=n(o.vm,55,0,100);s.vs=n(o.vs,80,0,100);s.cal=n(o.cal,0,0,3);s.cam=n(o.cam,100,60,130);
  if(s.cl){for(const k of hechDe(s.cl)){const v=o.hz&&n(o.hz[k],0,0,HMAX);if(v)s.hz[k]=v}s.ord=[...new Set(arr(o.ord))].filter(k=>typeof k==='string'&&hechDe(s.cl).includes(k)&&s.hz[k]);s.pas=num(o.pas,Object.keys(PASIVA),PAMAX);claseAprende(s)}

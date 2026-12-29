@@ -21,6 +21,7 @@ const DATA={
  lock:i=>{const t=bagOf(i);if(t){t.f=t.f?0:1;refresh()}},buy:i=>{const t=S.shop.find(t=>t.i===i);if(t&&S.bag.length<S.cap&&spend(S,bprice(t))){t.o=0;S.shop.splice(S.shop.indexOf(t),1);S.bag.push(t);snd(900,.1);toast(`Compraste: ${iname(t)}. Está en la mochila.`);refresh()}},
  fs:i=>{const j=fsel.indexOf(i);if(j>=0)fsel.splice(j,1);else if(fsel.length<3)fsel.push(i);view()},
  inf:k=>{if(S.gear.arma&&spend(S,3,'bones')){S.gear.arma.e=k;snd(300,.4,'sine',.1,1100);toast(`Tu arma ahora es de ${ELEM[k][0]}.`);refresh()}},
+ espec:k=>{if(eligeEspec(S,k)){[392,523,784].forEach((x,i)=>setTimeout(()=>snd(x,.25,'triangle',.1,x),i*100));toast(`Ahora eres ${ESPEC[k][1]}.`);refresh()}},
  temper:i=>{const t=piezaDe(i);if(t&&!t.rt)naiElige(t)},
  naira:v=>{const[i,n]=v.split(':'),t=piezaDe(i);if(!t||!retPuede(S,t))return;const k=afNom(t.a[+n][0]);ask('¿Seguro?',`${iname(t)} pierde ${k.toLowerCase()} +${afVal(...t.a[+n])} y recibe otro atributo al azar. Es irreversible y este objeto no se podrá retemplar nunca más. Cuesta ${recTxt(retCosto(t))}.`,'Cambiarlo para siempre',()=>{const x=retempla(S,t,+n);if(!x)return;noise(3000,.3,.25,'highpass');toast(`${k} cambió por ${afNom(x.nuevo[0]).toLowerCase()} +${afVal(...x.nuevo)}.`);if(CU&&CU.campo)praderaHeroe(S,CU);refresh()})},
  tot:k=>{const n=S.tot[k]||0;if(n<TOTMAX&&spend(S,totCost(n),'bones')){S.tot[k]=n+1;snd(140,.3,'triangle',.16,90);refresh()}},

@@ -42,26 +42,13 @@ function islaSorpresa(C,m){if(m.k==='huevodorado'){for(let i=0;i<8;i++)cuevaDrop
  if(m.k!=='huevito')return;const x=rnd();if(x<.5){for(let i=0;i<(x<.12?3:1);i++){const b=cuevaMon(C,'pollito',m.x,m.z,m.room,false);b.cria=1;b.t=.25;b.kx=(rnd()-.5)*8;b.kz=(rnd()-.5)*8}emit(C,'dice',{x:m.x,z:m.z,s:'¡Pío!'})}
  else if(x<.7)for(let i=0;i<3;i++)cuevaDrop(C,m.x,m.z,'moneda',winGold(C.f)*.06);else if(x<.82)cuevaDrop(C,m.x,m.z,'carne',.16);else if(x<.92)circ(C,m,m.x,m.z,2,.8,1,{estalla:1})}
 
-// ---------- Objetos únicos: solo salen en la isla ----------
-const UNICOS=(cl,s,fam='isla')=>Object.keys(KINDS[s]).filter(k=>UNI[k]===fam&&KCL[k]===cl);
-function islaObjeto(C,s,r,fam='isla',propio){const cl=propio?C.h.f.cl:claseBotin(C.h.f.cl);return{...mkItem(C.f,r,s,cl),b:{isla:9,selva:6,cristal:7,maldita:8}[fam],k:pick(UNICOS(cl,s,fam))}}
+// ---------- Objetos únicos: solo salen en su región. Lo comparten la isla, la selva, el bosque y las tierras malditas ----------
+const UNICOS=(cl,s,fam)=>Object.keys(KINDS[s]).filter(k=>UNI[k]===fam&&KCL[k]===cl);
+function islaObjeto(C,s,r,fam,propio){const cl=propio?C.h.f.cl:claseBotin(C.h.f.cl);return{...mkItem(C.f,r,s,cl),b:{vigia:VIGR,selva:6,cristal:7,maldita:8}[fam],k:pick(UNICOS(cl,s,fam))}}
 const islaPieza=(C,fam)=>islaObjeto(C,pick(['cabeza','torso','manos','pies']),Math.max(2,rollRar(.12+C.luck)),fam);
 // Jefe del bioma (J): el arma es segura la primera vez. El de su mazmorra (M) siempre deja una pieza del conjunto
-const islaBotin=(C,m,una)=>uniBotin(C,m,una,'isla','juanchala','gallinaoro');
+const islaBotin=(C,m,una)=>uniBotin(C,m,una,'vigia','juanchala','gallinaoro');
 function uniBotin(C,m,una,fam,J,M){const B=BICHO[m.k],da=t=>cuevaDrop(C,m.x,m.z,'objeto',t);
  if(m.k===J){if(una||rnd()<.3)da(islaObjeto(C,'arma',Math.max(3,rollRar(.15+C.luck)),fam,una));if(una||rnd()<.5)da(islaPieza(C,fam))}
  else if(m.k===M){da(islaPieza(C,fam));if(rnd()<.35)da(islaPieza(C,fam));if(rnd()<.2)da(islaObjeto(C,'arma',Math.max(3,rollRar(.1+C.luck)),fam))}
  else if(rnd()<(B.sub?.4:m.eli?.05:B.big?.02:0))da(islaPieza(C,fam))}
-
-// ---------- Lo que hacen las armas únicas en el tercer golpe (H) ----------
-function islaArma(C,H,a){const h=C.h,F=h.f,k=F.wk;
- // la sartén devuelve los proyectiles en cualquier golpe y aturde en el tercero
- if(k==='guerrero_sarten'){let n=0;for(const s of C.shots)if(s.l>0&&near(s,h)<3&&Math.abs(giro(a,Math.atan2(s.x-h.x,s.z-h.z)))<1.5){s.l=0;s.mudo=1;n++;if(n<9)claseTiro(C,'devuelto',Math.atan2(-s.vx,-s.vz),.45,{v:15,alc:11,r:.35})}
-  C.shots=C.shots.filter(s=>!s.mudo);if(H){for(const m of cercanos(C,h,3.2*amp(F)))if(!BICHO[m.k].boss){m.st='mareo';m.t=BICHO[m.k].big?.7:1.3;m.y=0}}if(H||n)emit(C,'gong',{x:h.x,z:h.z,H})}
- if(!H)return;
- if(k==='arquero_plumas')for(const o of[-.42,-.21,.21,.42])claseTiro(C,'plumon',a+o,.42,{v:18,alc:10,r:.3,perf:1,o:{emp:1}});
- if(k==='nigromante_pata'){const l=C.siervos.filter(s=>s.k==='gallinaz');if(l.length<3){const hp=Math.round(h.max*.3);claseAliado(C,'gallinaz',h.x+Math.sin(a)*1.4,h.z+Math.cos(a)*1.4,{vida:12,mult:.42,cada:.8,hp,max:hp})}else l.forEach(s=>s.vida=Math.max(s.vida,8))}
- if(k==='asesina_crestas'){const m=cercanos(C,h,2.8)[0];if(m)claseArea(C,'picoteo',m.x,m.z,{r:1.1,cada:.12,dur:.6,mult:.2,o:{emp:.3}})}}
-const islaFrie=(C,s)=>{if(s.k==='huevofrito')claseArea(C,'fritura',s.x,s.z,{r:1.9,cada:.5,dur:3,mult:.24,o:{burn:.2,emp:0}})};
-// Conjunto del corral completo: cada vuelta deja un huevo que estalla
-const islaHuevo=C=>claseArea(C,'huevobomba',C.h.x,C.h.z,{r:2.3,T:.7,mult:1.2,o:{stun:.35,emp:6}});

@@ -15,13 +15,20 @@ const kinds=s=>KINDS[s];
 function rollRar(luck=0){const x=rnd()-luck;return x<.012?4:x<.07?3:x<.23?2:x<.55?1:0}
 // Objeto de nivel l para la clase cl. r: rareza; s: casilla
 // i: identidad; up: mejora; rt: atributo retemplado (0, ninguno; si no, su lugar más 1); du: durabilidad; b: región de donde salió (-1, sin dato); v: 1 si lo vendió un mercader
-function mkItem(l,r=rollRar(),s,cl='guerrero'){
+// af: familia de conjunto con más probabilidad (afinDe)
+function mkItem(l,r=rollRar(),s,cl='guerrero',af){
  if(!s)s=pick(['arma','arma','arma','cabeza','torso','manos','pies','pies']);
  l=clamp(Math.floor(l)||1,1,FLOORMAX);
  const a=rollAfijos(s,r,l,cl);
- return{i:idNuevo(),up:0,rt:0,du:DUR,b:-1,s,k:pick(comunesDe(cl,s,l)),r,l,c:ri(0,COLS.length-1),a,e:s==='arma'&&r>0&&rnd()<.2+.12*r?pick(Object.keys(ELEM)):null,p:r===4?'h_'+pick(hechDe(cl)):null}}
-// Piezas del botín común de una clase: sin las únicas, sin familias que aparecen más adelante ni las de una especialización que no es la suya
-const comunesDe=(cl,s,l,esp)=>Object.keys(kinds(s)).filter(k=>KCL[k]===cl&&!UNI[k]&&(!FAMK[k]||FAMK[k].desde<=l&&(!FAMK[k].esp||FAMK[k].esp===esp)));
+ return{i:idNuevo(),up:0,rt:0,du:DUR,b:-1,s,k:elegirPieza(cl,s,l,af),r,l,c:ri(0,COLS.length-1),a,e:s==='arma'&&r>0&&rnd()<.2+.12*r?pick(Object.keys(ELEM)):null,p:r===4?'h_'+pick(hechDe(cl)):null}}
+// Piezas del botín común de una clase en ese nivel: sin las únicas y solo de las familias de ese tramo (de iniciación hasta CONJINI; de especialización desde ESPNIV)
+const comunesDe=(cl,s,l)=>Object.keys(kinds(s)).filter(k=>KCL[k]===cl&&!UNI[k]&&(!FAMK[k]||FAMK[k].desde<=l&&l<=FAMK[k].hasta));
+function elegirPieza(cl,s,l,af){const o=comunesDe(cl,s,l),m=af&&SETC[af]&&SETC[af][1][s];return m&&o.includes(m)&&rnd()<(FAMK[af].hasta===CONJINI?AFINI:AFIN)?m:pick(o)}
+// Familia hacia la que se inclina el botín propio: la de la especialización elegida o, si no hay, la que más piezas puestas tiene (se decide antes de los 20 también)
+const afinDe=S=>{if(!S)return null;if(S.esp&&ESPEC[S.esp])return'c_'+ESPEC[S.esp][3];const q=setsOf(S.gear).filter(x=>!UNI[SETC[x.k][1].torso]).sort((a,b)=>b.n-a.n)[0];return q?q.k:null};
+// Elige o cambia la especialización. Mientras no haya árboles es gratis y se puede cambiar cuando quieras
+const especDe=cl=>Object.keys(ESPEC).filter(k=>ESPEC[k][0]===cl);
+function eligeEspec(S,k){if(!S.cl||S.lvl<ESPNIV||!especDe(S.cl).includes(k)||S.esp===k)return false;S.esp=k;return true}
 const statBase=(k,l)=>(1+l*.22)*STATF[k],rollStat=(k,l)=>Math.max(1,Math.round(statBase(k,l)*(.7+rnd()*.6)));
 // Lo mínimo y lo máximo que puede salir de cada atributo en un objeto de nivel l
 const rangoAfijo=(k,l)=>STAT[k]?[.7,1.3].map(x=>Math.max(1,Math.round(statBase(k,l)*x))):AFIJO[k];
@@ -36,13 +43,25 @@ function rollAfijos(s,r,l,cl){const[na,nb]=NAFIJOS[r],a=[],A=Object.keys(STAT),B
 // ---------- Botín de otras clases ----------
 function claseBotin(cl){if(rnd()<BOTINPROPIA)return cl;return pick(Object.keys(CLASE).filter(k=>k!==cl))}
 // Nivel que hay que tener para usar una pieza y si este personaje puede ponérsela
-const reqNivel=t=>Math.max(1,t.l-REQDIF);
+const reqNivel=t=>Math.max(1,t.l-REQDIF,FAMK[t.k]&&FAMK[t.k].desde>1?FAMK[t.k].desde:1);
 const puede=(S,t)=>t.s==='alas'||KCL[t.k]===S.cl&&S.lvl>=reqNivel(t);
 const iname=t=>(t.p?`${kinds(t.s)[t.k][0]}: ${LEG[t.p].n}`:kinds(t.s)[t.k][0]+(t.e?' de '+ELEM[t.e][0]:''))+(t.up?' +'+t.up:'');
 const ipow=t=>(t.s==='arma'?(8+3.2*t.l)*RAR[t.r][2]*kinds('arma')[t.k][1]:(3+2*t.l)*RAR[t.r][2]*kinds(t.s)[t.k][1])*UPP[t.up||0];
 const iprice=t=>Math.round((18+t.l*11)*RAR[t.r][2]**2),isell=t=>Math.round(iprice(t)*.3);
+// ---------- Durabilidad ----------
+const gastada=t=>!!t&&t.s!=='alas'&&(t.du??DUR)<=0;
+// Lo puesto como cuenta para pelear: una pieza gastada solo da su daño o defensa de base
+const gearVale=g=>Object.values(g).some(gastada)?Object.fromEntries(Object.entries(g).map(([s,t])=>[s,gastada(t)?{...t,a:[],e:null,p:null,up:0}:t])):g;
+// Una muerte definitiva gasta lo que llevas puesto. Devuelve cuántas piezas perdieron y cuáles llegaron a 0
+function gastaMuerte(S){const o={n:0,cero:[]};for(const s in S.gear){const t=S.gear[s];if(!t||s==='alas'||gastada(t))continue;t.du=Math.max(0,(t.du??DUR)-DURMUERTE);o.n++;if(gastada(t))o.cero.push(t)}return o}
+const repPunto=t=>iprice(t)*REPARA/DUR,repCosto=t=>t.s==='alas'?0:Math.ceil((DUR-(t.du??DUR))*repPunto(t)-1e-9);
+const repLista=S=>[...Object.values(S.gear),...S.bag].filter(t=>t&&repCosto(t)>0);
+// Repara una pieza. Si no alcanza el oro, repara lo que se pueda pagar. Devuelve los puntos recuperados
+function repara(S,t){const f=DUR-(t.du??DUR);if(!repLista(S).includes(t))return 0;const n=S.gold>=repCosto(t)?f:Math.min(f,Math.floor(S.gold/repPunto(t)));if(n<1)return 0;S.gold=Math.max(0,S.gold-Math.ceil(n*repPunto(t)-1e-9));t.du=DUR-f+n;return n}
+// Todo lo que lo necesita, primero lo puesto y lo más gastado
+const reparaTodo=S=>repLista(S).sort((a,b)=>(S.gear[b.s]===b)-(S.gear[a.s]===a)||a.du-b.du).reduce((n,t)=>n+repara(S,t),0);
 // Piezas puestas de cada conjunto. Los de una región suman su arma como quinta pieza. lv: niveles de las puestas, de mayor a menor
-const setsOf=g=>Object.entries(SETC).map(([k,x])=>{const l=Object.entries(x[1]).filter(([s,v])=>g[s]&&g[s].k===v).map(([s])=>g[s].l);if(x[4]&&g.arma&&g.arma.k===x[4])l.push(g.arma.l);
+const setsOf=g=>Object.entries(SETC).map(([k,x])=>{const l=Object.entries(x[1]).filter(([s,v])=>g[s]&&g[s].k===v&&!gastada(g[s])).map(([s])=>g[s].l);if(x[4]&&g.arma&&g.arma.k===x[4]&&!gastada(g.arma))l.push(g.arma.l);
  return{k,n:l.length,of:Object.keys(x[1]).length+(x[4]?1:0),lv:l.sort((a,b)=>b-a)}}).filter(x=>x.n);
 // Un tramo del conjunto vale según su pieza más floja de las que lo forman: piezas muy por debajo de tu nivel dan poco
 const setFactor=(lv,n,L)=>L?clamp(lv[n-1]/L,SETMIN,1):1;
@@ -103,4 +122,4 @@ function forge(S,ids){
  if(forgeCheck(S,ids))return null;
  const a=ids.map(i=>S.bag.find(t=>t.i===i));
  S.gold-=forgeCost(a);for(const t of a)if(t.up)S.joyas=safe(S.joyas+joyasDe({...t,v:1}));S.bag=S.bag.filter(t=>!ids.includes(t.i));
- const t=mkItem(Math.round(a.reduce((n,x)=>n+x.l,0)/3),a[0].r+1,pick(a).s,S.cl);t.b=biomaDe(a[0]);if(a.some(x=>x.v))t.v=1;S.bag.push(t);track(S,'forge');return t}
+ const t=mkItem(Math.round(a.reduce((n,x)=>n+x.l,0)/3),a[0].r+1,pick(a).s,S.cl,afinDe(S));t.b=biomaDe(a[0]);if(a.some(x=>x.v))t.v=1;S.bag.push(t);track(S,'forge');return t}

@@ -22,24 +22,33 @@ const jugDist=(C,p)=>C.J.length<2?near(C.h,p):Math.min(1e9,...jugLista(C).map(j=
 // Quiénes cobran por algo que pasó en un punto: el que lo hizo y los que están cerca y participaron (pegaron, curaron o recibieron golpes hace poco)
 const jugCobran=(C,p)=>C.J.length<2?[0]:C.J.map((_,j)=>j).filter(j=>j===C.ja||!C.J[j].fuera&&C.t-(C.J[j].act??-1e9)<JUGACT&&(!C.campo||near(C.J[j].h,p)<JUGCERCA));
 const jugActua=C=>{C.J[C.ja].act=C.t};
+// Lo que hace a propósito contra un rival: pegar, lanzar un hechizo (también los que curan o protegen) o levantar a un compañero. Recibir golpes o curarse solo no alcanza, así nadie sube la vida del jefe por estar parado
+const jugHace=(C,j=C.ja)=>{C.J[j].act=C.J[j].hizo=C.t};
+// ---------- Vida según el grupo ----------
+// Cuántos participan contra un rival: quien pegó, lanzó un hechizo o levantó a alguien hace poco cerca de él, y quien cayó peleando. Quien se fue o mira sin hacer nada no cuenta, y las invocaciones tampoco
+const jugParte=(C,m)=>Math.max(1,C.J.filter(J=>!J.fuera&&C.t-(J.hizo??-1e9)<(J.h.st==='caido'?PARTE.t+CAIDOT:PARTE.t)&&near(J.h,m)<JUGCERCA).length);
+// Ajusta la vida máxima de jefes, subjefes y élites sin cambiar qué parte les queda: ni se curan ni pierden vida porque alguien entre o salga
+function jugEscala(C,m){if(!m.np&&!rivalDe(C,m)||!vivo(m))return;const n=jugParte(C,m);if(n===(m.np||1))return;const q=m.hp/m.max;if(!m.base)m.base=m.max;m.np=n;m.max=Math.round(m.base*escalaVida(n));m.hp=m.max*q}
 // A quién ataca un monstruo: pesa la distancia y el daño que le hizo cada uno, y no cambia de idea a cada rato. Deja activo al jugador elegido
 function jugBlanco(C,m){if(C.J.length<2)return claseBlanco(C,m);let b=null,bj=C.ja,bp=1e18;const o=m.odio||{},mx=Math.max(1,...Object.values(o));
  for(const j of jugLista(C)){const h=C.J[j].h,s=jugCon(C,j,()=>claseBlanco(C,m)),p=(near(m,s)+.5+(h.oculto>0&&s===(h.visto||h)?40:0))/(1+2*(o[j]||0)/mx)*(m.bl===j?.8:1);if(p<bp){bp=p;b=s;bj=j}}
  m.bl=bj;C.ja=bj;return b||C.h}
 // Entra otro jugador, junto a uno que ya está. Devuelve su número
 function jugEntra(C,S){if(C.J.filter(j=>!j.fuera).length>=JUGMAX)return-1;const J=jugDatos(S,C.campo?S.lvl:C.f),h=C.J[0].h;J.room=C.J[0].room;J.caldos=J.h.caldo=C.J[0].caldos;C.J.push(J);const j=C.J.length-1;jugJunto(C,j,h);jugCon(C,j,()=>emit(C,'entra',{x:J.h.x,z:J.h.z}));return j}
-// Se va: no se quita de la lista para que nadie cambie de número. Antes hay que cobrarle el morral
-function jugSale(C,j){if(!j||!C.J[j]||C.J[j].fuera)return false;C.J[j].fuera=true;C.J[j].mios=[];C.J[j].areas=[];C.J[j].siervos=[];C.drops=C.drops.filter(d=>d.j!==j);jugTodos(C);return true}
+// Se va: no se quita de la lista para que nadie cambie de número. Irse estando caído cuenta como muerte. Antes hay que cobrarle el morral
+function jugSale(C,j){if(!j||!C.J[j]||C.J[j].fuera)return false;if(C.J[j].h.st==='caido'&&!C.over)jugCon(C,j,()=>jugMuere(C));C.J[j].fuera=true;C.J[j].mios=[];C.J[j].areas=[];C.J[j].siervos=[];C.drops=C.drops.filter(d=>d.j!==j);jugTodos(C);return true}
 function jugJunto(C,j,o){const J=C.J[j],h=J.h;let x=o.x,z=o.z;for(let i=0;i<16;i++){const a=(j*2.4+i)*.785,d=1.3+(i>>3)*.8,u=o.x+Math.sin(a)*d,v=o.z+Math.cos(a)*d;if(cuevaLibre(C,u,v,h.r)&&vista(C,o,{x:u,z:v})){x=u;z=v;break}}h.x=x;h.z=z;h.vx=h.vz=0;if(h.pet){h.pet.x=x;h.pet.z=z}for(const s of J.siervos){s.x=x;s.z=z}}
 // ---------- Caer y levantarse ----------
 // Cayó el activo. Si queda alguien en pie, espera ayuda; si no, se termina
 function jugCae(C){const h=C.h;h.st='caido';h.caeT=CAIDOT;h.ayuda=0;C.fur=null;if(jugVarios(C)&&C.J.some(jugPie))return emit(C,'derriba',{x:h.x,z:h.z});jugTodos(C)}
-function jugTodos(C){if(C.over||C.J.some(jugPie))return;C.over='caida';emit(C,'fin',{why:'caida'})}
+function jugTodos(C){if(C.over||C.J.some(jugPie))return;C.over='caida';C.J.forEach((J,j)=>{if(!J.fuera)jugCon(C,j,()=>jugMuere(C))});emit(C,'fin',{why:'caida'})}
+// Muerte definitiva del activo: nadie lo levantó. Es lo único que gasta el equipo; si algo quedó en 0, deja de contar desde ya
+function jugMuere(C){const S=C.dueno;if(!S||!S.cl)return;const o=gastaMuerte(S);if(o.cero.length){const h=C.h,f=hero(S),q=f.max/h.f.max;h.f=f;h.max=Math.max(1,Math.round(h.max*q));h.hp=Math.min(h.hp,h.max)}if(o.n)emit(C,'gasta',{n:o.n,cero:o.cero.map(iname)})}
 function jugLevanta(C,v=LEVANTAV){const h=C.h;Object.assign(h,{st:'libre',t:0,hp:Math.max(1,Math.round(h.max*v)),inv:2,vx:0,vz:0,ayuda:0,caeT:0});emit(C,'levanta',{x:h.x,z:h.z})}
 // Los caídos: los levanta un compañero quieto al lado y sin que le peguen. En el mundo abierto, si nadie llega, despiertan en un tótem; en la mazmorra, en la entrada, o antes si el grupo despeja la zona. Nadie sigue caído más de CAIDOT
 function jugCaidos(C,dt){if(!jugVarios(C)||C.over)return;C.J.forEach((J,j)=>{if(J.fuera||J.h.st!=='caido')return;const h=J.h;h.caeT-=dt;
-  const a=C.J.find(o=>o!==J&&jugPie(o)&&near(o.h,h)<LEVANTAR&&!o.h.mov&&o.h.st==='libre'&&!(o.h.hurt>0));h.ayuda=a?h.ayuda+dt:0;if(a)a.act=C.t;
-  jugCon(C,j,()=>{if(h.ayuda>=LEVANTAT)jugLevanta(C);else if(h.caeT<=0){if(C.campo)praLevanta(C);else{const r=C.R.find(r=>r.k==='inicio');jugJunto(C,j,r);J.room=r.i;jugLevanta(C)}}})})}
+  const a=C.J.find(o=>o!==J&&jugPie(o)&&near(o.h,h)<LEVANTAR&&!o.h.mov&&o.h.st==='libre'&&!(o.h.hurt>0));h.ayuda=a?h.ayuda+dt:0;if(a)jugHace(C,C.J.indexOf(a));
+  jugCon(C,j,()=>{if(h.ayuda>=LEVANTAT)jugLevanta(C);else if(h.caeT<=0){jugMuere(C);if(C.campo)praLevanta(C);else{const r=C.R.find(r=>r.k==='inicio');jugJunto(C,j,r);J.room=r.i;jugLevanta(C)}}})})}
 // ---------- Paso fijo ----------
 // La simulación avanza siempre de a PASO. acumula: {r: lo que sobró}. paso(primero) hace uno. Devuelve qué parte del siguiente ya pasó, para suavizar el dibujo
 const PASO=1/60,PASOMAX=6;

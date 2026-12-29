@@ -3,7 +3,7 @@
 // Palancas y cuadros: props k 'palanca' y 'cuadro', también en C.lum para que cualquier golpe los alcance (cristalEnciende los deriva a malditaToca).
 // Rasgos nuevos: rev:2 se rearma siempre una vez, guardia (mientras viva uno de los suyos recibe la mitad), m.duro: hasta cuándo es de piedra.
 // m.san, m.sanT: cargas de sangrado y cuánto les queda.
-const malditaBebe=(C,m)=>{if(!vivo(m))return;m.hp=Math.min(m.max,m.hp+m.max*(BICHO[m.k].boss?.015:BICHO[m.k].sub?.015:.09));emit(C,'bebe',{x:C.h.x,z:C.h.z,x2:m.x,z2:m.z})};
+const malditaBebe=(C,m)=>{if(!vivo(m))return;rivalCura(C,m,BICHO[m.k].boss?.015:BICHO[m.k].sub?.015:.09);emit(C,'bebe',{x:C.h.x,z:C.h.z,x2:m.x,z2:m.z})};
 Object.assign(BICHO,{
  vampiro:{n:'Noble vampiro',hp:.46,atk:1.05,v:3.7,r:.46,cd:1.6,b:[8],w:1.6,mo:'sigilo',at:['mordida','aparece'],da:malditaBebe,col:['#7a1428','#e8d8dc'],t:'Cada mordida lo cura. Esquívala y pégale mientras se acomoda la capa.'},
  murcisangre:{n:'Murciélago sangriento',hp:.2,atk:.8,v:4.2,r:.38,cd:1.6,fly:1,b:[8],w:1.7,mo:'ronda',at:['picada'],da:malditaBebe,col:['#a01830','#3a1420'],t:'Muerde y se cura. Uno solo no es nada: bájalos antes de que se junten.'},

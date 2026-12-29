@@ -34,7 +34,7 @@ Object.assign(ATAQ,{
  jabalina:{d:10,min:3,f:(C,m,e)=>e.prepara(.55,()=>{m.gol=.25;emit(C,'escupe',{x:m.x,z:m.z});obTiro(C,m,m.dir,11,'lanza',.9)})},
  soplo:{d:10.5,f:(C,m,e)=>e.prepara(.5,()=>{const h=e.h,a=Math.atan2(h.x-m.x,h.z-m.z),q=near(m,h)/12;m.gol=.25;emit(C,'escupe',{x:m.x,z:m.z});obTiro(C,m,a,12,'dardo',.55);obTiro(C,m,Math.atan2(h.x+(h.ix||0)*q-m.x,h.z+(h.iz||0)*q-m.z),10,'dardo',.55)})},
  totemes:{d:14,f:(C,m,e)=>{const n=C.mon.filter(o=>o.k==='totemjade'&&vivo(o)&&o.room===m.room).length;if(n>1)return ATAQ.escupe.f(C,m,e);const a=e.a+Math.PI+(rnd()-.5)*2,x=m.x+Math.sin(a)*1.8,z=m.z+Math.cos(a)*1.8,p=cuevaLibre(C,x,z,.5)?[x,z]:[m.x,m.z];const t=cuevaMon(C,'totemjade',...p,m.room,false);t.cria=1;emit(C,'esfuma',{x:p[0],z:p[1]});e.prepara(.7,()=>{m.gol=.25})}},
- pulso:{d:14,f:(C,m,e)=>{circ(C,m,m.x,m.z,2.9,.9,.8);e.prepara(.9,()=>{emit(C,'latido',{x:m.x,z:m.z});for(const o of C.mon)if(vivo(o)&&o!==m&&o.room===m.room&&near(o,m)<8)o.hp=Math.min(o.max,o.hp+o.max*(BICHO[o.k].sub?.02:.08))})}},
+ pulso:{d:14,f:(C,m,e)=>{circ(C,m,m.x,m.z,2.9,.9,.8);e.prepara(.9,()=>{emit(C,'latido',{x:m.x,z:m.z});for(const o of C.mon)if(vivo(o)&&o!==m&&o.room===m.room&&near(o,m)<8)rivalCura(C,o,BICHO[o.k].sub?.02:.08)})}},
  dardos:{d:11,f:(C,m,e)=>{m.fijo=true;e.prepara(.7,()=>{const g=m.gir=!m.gir;emit(C,'escupe',{x:m.x,z:m.z});for(let i=0;i<4;i++)obTiro(C,m,i*Math.PI/2+(g?Math.PI/4:0),8.5,'dardo',.75)})}},
  bocado:{d:4.4,f:(C,m,e)=>{recta(C,m,e,5,1.8,.7,m.atk,{frena:.9});e.prepara(.7,()=>{m.gol=.3})}},
  lazo:{d:9,min:2,f:(C,m,e)=>{circ(C,m,e.h.x,e.h.z,1.5,.85,.7,{frena:1.2,tira:1});e.prepara(.8,()=>{m.gol=.25})}},
@@ -49,7 +49,7 @@ Object.assign(ATAQ,{
 // Charco que queda en el suelo: se llena como cualquier zona y después daña mientras lo pises
 const selvaCharco=(C,m,x,z,r,T,dura,q,o={})=>circ(C,m,x,z,r,T,q,{dura,...o});
 function selvaCharca(C,z){if(!z.hecho){z.hecho=1;z.ut=0;emit(C,'charca',{x:z.x,z:z.z,r:z.r,fuego:z.fuego,san:z.san})}
- if(z.t>z.T+z.dura){z.fin=true;return}if(C.t<z.ut)return;z.ut=C.t+.6;if(z.san&&z.m&&vivo(z.m)&&enZona(z,z.m,z.m.r))z.m.hp=Math.min(z.m.max,z.m.hp+z.m.max*.004);jugCada(C,()=>{const h=C.h;if(enZona(z,h,h.r)&&!(h.y>.5)&&!h.vuela)cuevaDuele(C,z.n,z.x,z.z,{suelo:1,frena:z.fuego?0:.7});for(const s of C.siervos)if(!s.vuela&&enZona(z,s,s.r))cuevaDanoAliado(C,s,z.n*.5)})}
+ if(z.t>z.T+z.dura){z.fin=true;return}if(C.t<z.ut)return;z.ut=C.t+.6;if(z.san&&z.m&&vivo(z.m)&&enZona(z,z.m,z.m.r))rivalCura(C,z.m,.004);jugCada(C,()=>{const h=C.h;if(enZona(z,h,h.r)&&!(h.y>.5)&&!h.vuela)cuevaDuele(C,z.n,z.x,z.z,{suelo:1,frena:z.fuego?0:.7});for(const s of C.siervos)if(!s.vuela&&enZona(z,s,s.r))cuevaDanoAliado(C,s,z.n*.5)})}
 // El lazo arrastra al luchador hasta quien lo tiró
 function selvaTira(C,m){const h=C.h;if(!m)return;const d=near(h,m),v=Math.min(38,Math.max(0,d-m.r-h.r-.5)*9),a=Math.atan2(m.x-h.x,m.z-h.z);h.vx=Math.sin(a)*v;h.vz=Math.cos(a)*v;emit(C,'lazo',{x:h.x,z:h.z,x2:m.x,z2:m.z})}
 // El mono se lleva parte de lo que juntaste (o de tu bolsa) y huye

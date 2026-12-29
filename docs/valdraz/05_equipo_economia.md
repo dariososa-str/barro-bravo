@@ -18,6 +18,9 @@ Nunca se destruye equipo; oro y joyas se consumen siempre. Joya del Guardián: 1
 
 Visual previsto (no implementado; el dibujo recibe los datos por `aspectoDe`): +0 natural, +1 brillo tenue, +2 resplandor ligero, +3 brillo de color y partículas, +4 aura visible, +5 aura intensa y descargas eléctricas. Efectos graduables en opciones. Bono de las cinco piezas según la menor mejora: +2 1%, +3 2%, +5 3% de daño y vida; solo el tramo mayor.
 
+## Durabilidad y reparación (D.3)
+Cada pieza tiene 100 puntos. Solo una muerte definitiva gasta: 5 puntos a cada pieza puesta. No gastan el combate, los golpes, los hechizos ni un derribo si te levantan. En 0 la pieza no se destruye: pierde atributos, mejora, poder y conjunto hasta repararla, y conserva su base para que nadie quede sin poder pelear. Repara Borin en la aldea y un herrero en cada refugio, por pieza o todo junto; el precio depende del desgaste, el nivel y la rareza, y si no alcanza se repara una parte. Números en auditoria/COMPARACION_D3.md.
+
 ## Naira: encantamiento y estética
 Un solo atributo por objeto, elegido por el jugador, y una sola vez en toda la existencia del objeto (etapa D.2; reemplaza los reintentos ilimitados). Sale otro atributo de la misma categoría, al azar, dentro del rango de la pieza. Cuesta oro y materiales del bioma de origen. Se avisa que es irreversible, se muestran las opciones y se confirma antes de cobrar. El estado queda en el objeto (`rt`) al vender, mejorar, guardar o pasar a otro personaje. Rareza, nivel, mejora, efecto único y conjunto se conservan.
 Transfiguración: la misma NPC, cobra oro, desbloqueo permanente de apariencia al conseguir equipo, compartida entre personajes de cuenta; respetar tipo de arma/clase; volver al original libremente según coste que se calibre. Stats intactas y VFX según mejora real. Tintes, capas y alas cosméticos; las alas no dan vuelo.

@@ -1,6 +1,7 @@
 'use strict';
 // node vida.js [semillas] [hasta: 0, 3 o 5] -> vida del equipo del nivel 1 al 200 en las 60 horas de la curva, sin combate (etapa D.2)
 // Usa las reglas reales de botín, valoración, mejora y mochila. Los ritmos (RIT) son de una persona: la mitad de lo medido con regiones.js (supuesto).
+// OBJH=39 es lo que juntaba el bot; en realidad caen de 61 a 106 por hora (D.3). Para tiempos de conjuntos y mejoras usar mejoras.js
 const{G,rng,CL,med,prom}=require('./comun'),N=+process.argv[2]||3,HASTA=process.argv[3]===undefined?3:+process.argv[3];
 let RN=Math.random;const OBJH=+process.env.OBJH||39,JOYH=+process.env.JOYH||30,RAR=(process.env.RAR||'5,58,22,14,1').split(',').map(Number),ORO=[[1,1500],[20,8000],[50,18000],[100,30000],[140,47000],[200,50000]];
 const oroH=l=>{const i=Math.max(1,ORO.findIndex(r=>r[0]>=l)),a=ORO[i-1],b=ORO[i];return a[1]+(b[1]-a[1])*(l-a[0])/(b[0]-a[0])},rar=()=>{let x=RN()*RAR.reduce((a,b)=>a+b,0);for(let r=0;r<5;r++)if((x-=RAR[r])<=0)return r;return 1};

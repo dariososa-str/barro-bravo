@@ -4,7 +4,7 @@
 // La 4 trae niveles fijos por región, tope 200 y el Coloso de Bronce antes que Ventisca
 // La 6 trae el origen, la durabilidad y el retemplado único de cada objeto, y grados en la Joya del Guardián
 // La 5 trae la mejora +1 a +5 (up en cada objeto), las joyas y objetos de otras clases en la mochila
-const SAVEV=6;
+const SAVEV=7;
 // Experiencia para pasar del nivel l al siguiente. La curva suma 60 horas de farmeo efectivo del 1 al 200: cada nivel pide 1,2 minutos más 10 segundos por nivel.
 // RITMO: criaturas comunes que vence por hora el jugador simulado con equipo promedio; una persona, la mitad. Si cambia la dificultad hay que volver a medirlo
 // (docs/valdraz/auditoria/scripts/regiones.js)
@@ -12,7 +12,7 @@ const RITMO=[[1,2850],[50,2800],[65,2200],[200,2200]],HORAS=60;
 const ritmo=l=>{const i=Math.max(1,RITMO.findIndex(r=>r[0]>=l)),a=RITMO[i-1],b=RITMO[i];return(a[1]+(b[1]-a[1])*(l-a[0])/(b[0]-a[0]))/2};
 const minNivel=l=>(1.2+.168*l)*HORAS/59.7,need=l=>Math.round(ritmo(Math.min(l,NIVMAX))*winXp(l)*.16/3*minNivel(l)/60);
 // Partida sin personaje: claseNueva (clases.js) la completa.
-function newState(){return{v:SAVEV,id:idNuevo(),cl:null,name:'',lvl:1,xp:0,gold:60,joyas:0,guard:GRADO.map(()=>0),pend:0,str:6,agi:6,vit:6,spd:6,hz:{},ord:[],pas:{},
+function newState(){return{v:SAVEV,id:idNuevo(),cl:null,esp:null,name:'',lvl:1,xp:0,gold:60,joyas:0,guard:GRADO.map(()=>0),pend:0,str:6,agi:6,vit:6,spd:6,hz:{},ord:[],pas:{},
   gear:{},bag:[],shop:[],cap:24,asell:-1,leg:[],pets:{},pet:null,eggs:0,bones:0,tot:{},cue:0,pra:praNueva(),his:hisNueva(),ala:{},bes:{},rec:{},
   mis:[],ach:[],st:{},tip:{},at:0,mute:false,music:true,vm:55,vs:80,cal:0,cam:100}}
 const hero=S=>heroeClase(S);

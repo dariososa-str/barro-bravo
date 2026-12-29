@@ -5,8 +5,8 @@
 - Nombre, logo y concepto de menú aprobados. El menú de referencia es un mockup independiente, no una pantalla integrada.
 - Repo indicado por Darío: dariososa-str/barro-bravo. Inventario técnico hecho sobre `e6a9540`: ver auditoria/INVENTARIO.md. Ese inventario describe el código de antes de las etapas A, B y C.
 - Auditoría completa: INVENTARIO.md, DIAGNOSTICO.md, BALANCE.md (propuesta vigente), ARQUITECTURA.md y MUNDO.md, en auditoria/. Etapas A, B y C hechas; el balance vigente está en COMPARACION_C.md.
-- Pendientes de medición: escalado grupal (requiere varios jugadores en la simulación) y rendimiento en una PC real.
-- Propuestas aún abiertas: nombres finales de subclases/biomas/NPC, cifras exactas de balance, tarifas, capacidades, tiempos de respawn y detalles de sincronización; alcance por etapa se determina por auditoría.
+- Pendientes de medición: ritmo con una persona y rendimiento en una PC real.
+- Propuestas aún abiertas: nombres finales de biomas/NPC, cifras exactas de balance, tarifas, capacidades, tiempos de respawn y detalles de sincronización; alcance por etapa se determina por auditoría.
 
 ## Continuar desde otra computadora
 - **Rama:** `valdraz/etapa-a` (contiene las etapas A, B y C; `main` sigue en la versión anterior, Barro Bravo).
@@ -14,7 +14,7 @@
 - **Usarla:** necesita Node.js, sin instalar paquetes. `npm start` abre el juego en http://localhost:8124 y `node --test tests/*.test.js` corre las pruebas (unos 3 minutos).
 - **Partidas:** no viajan con el repositorio. Para llevar un personaje, usar en el juego Campamento, Partida, que guarda y trae el archivo `valdraz.json`. No agregar ese archivo a git.
 - **Hecho:** A (guardado, sin internet, nombre), B (varios jugadores en la simulación, sin red) y C (nivel 200, regiones fijas, dificultad y clases).
-- **Hecha además:** D (equipo, conjuntos, botín y forja), ver la última entrada.
+- **Hechas además:** D y D.2 (equipo, conjuntos, botín y forja) y D.3 (encuentros, especializaciones, durabilidad), ver la última entrada. D.3 está solo en la PC donde se hizo hasta que Darío autorice publicarla.
 - **Sigue:** etapa E (tramo jugable) de auditoria/ARQUITECTURA.md, cuando Darío la autorice. Antes conviene jugar un rato para comprobar el ritmo y la dificultad de los jefes.
 
 ## Registro para futuras sesiones
@@ -109,3 +109,15 @@ Agregar entradas breves con fecha, tarea, decisiones aprobadas, archivos modific
 - **Pruebas:** 191 de 191. La de dos jugadores usa las semillas 1, 3 y 4: en la 2 nadie peleaba, ni antes ni ahora; mismo umbral. Las de guardado aceptan los campos nuevos y que una copia exacta se descarte. Navegador: tarjeta, comparación, forja y Naira, sin errores en consola.
 - **Decisiones, riesgos y pendientes:** auditoria/COMPARACION_D.md, secciones "Espera tu aprobación" y "Pendiente".
 - **Reanudar en:** respuestas a esas cinco decisiones; luego etapa E, con autorización.
+
+### 2026-12-29 · Etapa D.3: cierre de equipamiento y balance de encuentros
+- **Rama:** valdraz/etapa-a, sobre `30e7e72` (ya en GitHub). Commit local, **sin publicar**.
+- **Hecho:** más vida para élites, jefes y el rey sin subir su daño, con comida y respiro; vida según los participantes (0,70); 11 especializaciones definitivas con su conjunto; iniciación para 1–19; Vigía Ancestral en lugar del conjunto de gallina; durabilidad solo por muerte y herreros; soporte para mecánicas de jefes (`MECANICA`); narrativa de guardianes documentada.
+- **Archivos nuevos:** js/vigia.js, js/conjuntos3d.js; tests/{durabilidad,encuentros,vigia}.test.js, tests/partidas/v7.json; scripts encuentros, mejoras y botin-medido.json; COMPARACION_D3.md, ISLA.md.
+- **Archivos cambiados:** js/{balance,clases,clases3d,criaturas,cueva,economia,efectos3d,figura3d,isla,isla3d,jefes,jugadores,maldita,objetos,persistencia,pradera,pradera3d,progresion,selva}.js; js/ui/{clases,cueva,inicio,paneles,pradera}.js; index.html; tests/{cargar,explorador,clases,equipo,guardado,isla,jugadores,selva}, galeria.html; docs 01, 03, 05, 06, INDICE y CLAUDE.md.
+- **Guardado:** versión 7, con copia previa. Convierte las piezas de gallina en piezas del Vigía sin perder nada.
+- **Medido:** 58,3 h al 200 (medido antes de suavizar el tramo 1–19, que dura menos de una hora; el nivel 8 se repitió y rinde parecido); regional 72–135 s, mazmorra 2,3–2,8 min, final 7,4 min. Con bots, no con personas.
+- **Pruebas:** 211 de 211 (196 más 15 generadas en bucle). Navegador: reparar, elegir especialización, morir y avisos, sin errores ni conexiones externas. El respiro de un jefe se comprobó con pruebas automáticas; en el navegador se vio con un jefe colocado a mano.
+- **Decisiones mías, a confirmar:** vida extra gradual hasta el nivel 20; inclinación de 10% hacia el conjunto elegido; más objetos en 172–200; multiplicadores de `RIVAL`; ventana de 25 s para contar como participante; en 0 la pieza conserva su base.
+- **Riesgos y recomendaciones:** auditoria/COMPARACION_D3.md, al final. En el juego el pueblo aún se llama Aldea Terracota y el rey final no es Aldren.
+- **Reanudar en:** probarlo jugando; después etapa E, con autorización.

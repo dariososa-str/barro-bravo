@@ -41,3 +41,13 @@ Secundarias propuestas:
 10. El hombre sin pasado: pista hacia la isla futura. Fynn ofrece rescate/domesticación de animales, caballos robados y búsqueda de huevos de criaturas apropiadas.
 
 Eliminar la Isla de las Gallinas y sus misiones, reservar su localización para la isla de origen de la Restitución (nombre por decidir). Se permiten gallinas comunes como fauna del pueblo; sin contenido insular ni mascota de gallina guerrera como recompensa central. Dejar pistas mediante mapas incompletos, marineros y ruinas; no desarrollar ahora la expansión.
+
+## Guardianes vencidos (aprobado en D.3; sin implementar)
+- Algunos guardianes humanos afectados por la Merma recuperan su forma al ser derrotados, mientras la Merma los abandona. **Unos sobreviven** y pueden quedar como NPC; **otros mueren**, porque el deterioro era demasiado. Quién vive se decide al adaptar cada guardián, no al azar.
+- **Lo que dicen da pistas por etapas**, sin explicar nunca el giro antes de El Despojado:
+  1. Primeros guardianes: confusión y alivio. "¿Cuánto tiempo estuve aquí?" Parecen gratitud y delirio.
+  2. Intermedios: preguntan por las llaves con miedo, no con codicia. "¿Todavía están las otras?"
+  3. Últimos: frases que se pueden leer de dos maneras. "No era para que nadie entrara." Recién aquí un jugador atento puede sospechar.
+- **Secuencia completa solo en la primera victoria** de cada personaje. En las siguientes, el botín cae enseguida y como mucho hay una frase corta que no detiene el juego. Siempre se puede saltear.
+- **Por qué se puede repetir:** lo que se enfrenta después es un **Eco Ancestral**, el recuerdo que la Merma guardó del combate (ver 02). El guardián verdadero ya no está ahí: si sobrevivió, puede estar en el pueblo mientras su Eco pelea, y comentarlo.
+- En el código, `hisVence` ya distingue la primera victoria (`una`), que es donde iría la secuencia.

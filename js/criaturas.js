@@ -77,7 +77,7 @@ const ATAQ={
  entierra:{d:10,f:(C,m,e)=>e.prepara(.4,()=>{m.st='bajo';m.up=true;m.t=.75;m.sale=0;emit(C,'cava',{x:m.x,z:m.z})})},
  aparece:{d:9,min:2.4,f:(C,m,e)=>e.prepara(.4,()=>{const a0=e.h.dir+Math.PI;emit(C,'esfuma',{x:m.x,z:m.z});for(const o of[0,.8,-.8,1.6,-1.6,3.1]){const x=e.h.x+Math.sin(a0+o)*2,z=e.h.z+Math.cos(a0+o)*2;if(cuevaLibre(C,x,z,Math.min(m.r,.85))&&vista(C,{x,z},e.h)){m.x=x;m.z=z;break}}m.dir=Math.atan2(e.h.x-m.x,e.h.z-m.z);emit(C,'esfuma',{x:m.x,z:m.z});m.cd=.12;m.prox='muerde'})},
  explota:{d:1.5,f:(C,m,e)=>{circ(C,m,m.x,m.z,2.3,.75,1,{estalla:1});e.prepara(.75,()=>{m.hp=0;m.solo=1;for(const o of C.mon)if(o!==m&&alcanza(o)&&!BICHO[o.k].boss&&near(o,m)<2.3)cuevaPega(C,o,1.2,{fijo:1});cuevaMuere(C,m)})}},
- grito:{d:9,f:(C,m,e)=>e.prepara(.9,()=>{emit(C,'grito',{x:m.x,z:m.z});for(const o of C.mon)if(vivo(o)&&o.room===m.room&&near(o,m)<9){o.hp=Math.min(o.max,o.hp+o.max*.12);o.cd=Math.min(o.cd,.35)}})}};
+ grito:{d:9,f:(C,m,e)=>e.prepara(.9,()=>{emit(C,'grito',{x:m.x,z:m.z});for(const o of C.mon)if(vivo(o)&&o.room===m.room&&near(o,m)<9){rivalCura(C,o,.12);o.cd=Math.min(o.cd,.35)}})}};
 // Bajo tierra: sigue al objetivo, avisa con un círculo y sale. rafaga: tres tiros seguidos
 function criaEstado(C,m,h,B){
  if(m.st==='rafaga'){if(m.t<=0){const a=Math.atan2(h.x-m.x,h.z-m.z);m.dir=a;lanza(C,m,a,7);emit(C,'escupe',{x:m.x,z:m.z});m.t=.22;if(--m.nr<=0)m.st='va'}return}

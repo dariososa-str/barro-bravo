@@ -13,7 +13,9 @@ const AGICRIT=.001,RAPVATK=.1; // crítico por punto de Agilidad; velocidad de a
 // ---------- Botín ----------
 const BOTINPROPIA=.7;   // parte del equipo de clase que sale para la tuya; el resto, en partes iguales para las otras cuatro
 const REQDIF=5;         // un objeto se puede usar hasta estos niveles antes del suyo
-const DUR=100;          // durabilidad de una pieza nueva. Se guarda y se muestra; todavía no hay desgaste
+// Durabilidad: una pieza nueva tiene DUR puntos y solo pierde al morir de verdad (DURMUERTE cada pieza puesta; pelear no gasta). En 0 no se rompe:
+// pierde atributos, mejora, elemento, poder y conjunto, y conserva su daño o defensa de base hasta que la reparen
+const DUR=100,DURMUERTE=5,REPARA=1; // REPARA: lo que cuesta reparar una pieza de 0 a DUR, en veces su precio (que ya crece con el nivel y la rareza)
 // [atributos principales, bonificaciones] según la rareza
 const NAFIJOS=[[0,0],[1,0],[2,1],[2,2],[3,1]];
 // Cuánto da cada atributo principal en una tirada, frente a los demás: así ninguno vale el doble que otro (conjuntos.js)
@@ -24,8 +26,20 @@ const AFIJO={atk:[14,30],crit:[10,24],critd:[35,85],vatk:[14,30],gig:[28,63],eje
 const AFCAS={arma:['atk','crit','critd','vatk','gig','ejec','leech'],cabeza:['cdr','crit','area','hp','critd'],torso:['hp','def','regen','atk','leech'],manos:['atk','vatk','crit','critd','ejec'],pies:['vel','dodge','hp','def','gig']};
 const AFCLA={guerrero:{torso:['block'],manos:['block']},nigromante:{arma:['sierv'],cabeza:['sierv']}};
 // ---------- Conjuntos ----------
-// Especializaciones (se eligen en el nivel 20). n en null: sin definir. Todavía no se usan: sirven para marcar familias
-const ESPEC={berserker:['guerrero','Berserker'],paladin:['guerrero','Paladín'],guardian:['guerrero','Defensa'],elemental:['mago','Daño mágico'],sanador:['mago','Curación y escudos'],filos:['asesina','Armas dobles'],shuriken:['asesina','Shurikens'],arquero1:['arquero',null],arquero2:['arquero',null],invocador:['nigromante','Invocaciones'],nigromante2:['nigromante',null]};
+// Especializaciones: [clase, nombre, identidad, familia de conjunto propia]. Se eligen desde el nivel ESPNIV. Sus árboles de habilidades todavía no existen:
+// por ahora elegir una no cambia el combate, solo inclina el botín hacia su conjunto (AFIN)
+const ESPNIV=20,ESPEC={
+ berserker:['guerrero','Berserker','Ataca sin descanso y remata a los malheridos.','furiaroja'],paladin:['guerrero','Paladín','Pelea en primera línea, se cura y sostiene al grupo.','juramento'],bastion:['guerrero','Bastión','Bloquea, aguanta y castiga a quien lo golpea.','baluarte'],
+ arcanista:['mago','Arcanista','Daño mágico en grandes áreas.','astrolabio'],hierofante:['mago','Hierofante','Escudos y curación para resistir y proteger.','santuario'],
+ sombra:['asesina','Sombra','Armas dobles, críticos y golpes por la espalda.','umbral'],shinobi:['asesina','Shinobi','Movilidad, shurikens y ritmo constante.','loto'],
+ tirador:['arquero','Tirador','Pocos disparos, enormes, contra los objetivos más duros.','certero'],vendaval:['arquero','Vendaval','Lluvia de flechas sin dejar de moverse.','vendaval'],
+ huestes:['nigromante','Señor de las Huestes','Un ejército de muertos pelea por ti.','huestes'],segador:['nigromante','Segador de Almas','Drena la vida de grupos enteros.','segador']};
+const CONJINI=24; // los conjuntos de iniciación caen en objetos hasta este nivel (se usan desde el 19 o antes). Los que ya tienes siguen sirviendo
+// Parte del botín de tu clase que sale del conjunto de tu especialización o, si no elegiste, del que más piezas llevas puesto. No mira qué te falta ni cuenta intentos
+// Los de iniciación duran menos de una hora de juego, así que se inclinan más
+const AFIN=.1,AFINI=.8;
+// Probabilidad de un objeto al despejar un lugar del mundo, según su nivel. Las manadas sueltas no dan nada hasta el final, donde casi no hay lugares con nombre
+const SUELTA=(l,suelta)=>(suelta?0:.18)+.3*Math.max(0,Math.min(1,(l-172)/8));
 // Desde qué nivel aparece cada familia de una especialización. Una vez que aparece, sigue cayendo
 const TRAMOF=[20,50,75,100,135,170];
 // Papel de un conjunto: qué da con 2, 3, 4 y 5 piezas. Los conjuntos con nombre propio cambian el 2 y el 4
@@ -57,3 +71,19 @@ const GRADO=[['I',50],['II',100],['III',150],['IV',205]],gradoG=l=>{const i=GRAD
 // ---------- Retemplado ----------
 // Una vez por objeto. Monedas (parte del precio) y materiales de la región de donde salió: comunes y raros, según la rareza
 const RETORO=.6,RETC=[0,10,20,30,40],RETR=[0,1,2,3,5];
+// ---------- Encuentros ----------
+// Cuánto dura cada clase de rival. vida: veces la vida de su ficha (BICHO.hp); el daño no cambia. respiro: segundos sin atacar después de cada vuelta de
+// ataques, que es el momento de pegar o curarse. carne: porciones que suelta, para cada jugador, a lo largo de la pelea. w: experiencia, en veces la de una criatura
+const RIVAL={
+ elite:{vida:2.5,respiro:0,carne:0,w:8},
+ sub:{vida:3.4,respiro:1.6,carne:3,w:14},
+ regional:{vida:3,respiro:2,carne:8,w:26},
+ mazmorra:{vida:7,respiro:2.2,carne:12,w:38},
+ maxima:{vida:7,respiro:2.4,carne:18,w:80},
+ final:{vida:9,respiro:2.6,carne:26,w:130}};
+// Al empezar no hay equipo que alcance: la vida extra entra de a poco, de 40% en el nivel 1 a completa en el 20
+const rivalVida=(R,l)=>1+(R.vida-1)*Math.min(1,.4+.6*(l-1)/19);
+const MAXIMA=150; // una mazmorra con nivel propio desde este es de máxima dificultad
+// Vida según cuántos participan: 1 + PARTE.k por cada uno después del primero. Participa quien pegó, lanzó un hechizo o levantó a alguien hace menos de PARTE.t segundos
+// cerca del rival; quien está caído sigue contando. Mascotas e invocaciones no cuentan. Al cambiar, el rival conserva la misma parte de su vida
+const PARTE={k:.7,t:25},escalaVida=n=>1+PARTE.k*(Math.max(1,n)-1);

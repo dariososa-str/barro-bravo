@@ -1,6 +1,7 @@
 'use strict';
 // node equipo.js -> botín, conjuntos y mejora +1 a +5 con las reglas reales. Sin combate.
 // Ritmos de una persona (la mitad del simulador, supuesto de la auditoría), medidos con regiones.js
+// OBJH=39 es lo que juntaba el bot; en realidad caen de 61 a 106 por hora (D.3). Para tiempos de conjuntos y mejoras usar mejoras.js
 const{G,rng,med,prom}=require('./comun');const OBJH=39,JOYB=+process.env.JOYH||30,JOYH=l=>JOYB*G.joyNivel(l),ORO=[[20,8000],[50,18000],[100,30000],[140,47000],[200,50000]];
 const oroH=l=>{const i=Math.max(1,ORO.findIndex(r=>r[0]>=l)),a=ORO[i-1],b=ORO[i];return a[1]+(b[1]-a[1])*(Math.max(l,a[0])-a[0])/(b[0]-a[0])};
 G.setRnd(rng(1));
