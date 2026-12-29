@@ -21,7 +21,7 @@ function makeEfectos3D(K, scene, cam) {
     const t = new T.CanvasTexture(c); t.anisotropy = 4; return t; })();
   // ---------- Mallas ----------
   const capa = (n, brillo, piso) => { const g = piso ? new T.PlaneGeometry(1, 1, 8, 8).rotateX(-PI / 2) : new T.PlaneGeometry(1, 1), fx = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4); fx.setUsage(T.DynamicDrawUsage); g.setAttribute('fx', fx);
-    const m = new T.MeshBasicMaterial({ map: hoja, transparent: true, depthWrite: false, side: T.DoubleSide, fog: !brillo, blending: brillo ? T.AdditiveBlending : T.NormalBlending, defines: piso ? { PEGADO: '' } : {} });
+    const m = new T.MeshBasicMaterial({ map: hoja, transparent: true, depthWrite: false, side: T.DoubleSide, fog: !brillo, blending: brillo ? T.AdditiveBlending : T.NormalBlending }); if (piso) m.defines = { PEGADO: '' };
     // fx: celda (x, y), opacidad y cuánto se come el borde
     m.onBeforeCompile = s => { T.Material.prototype.onBeforeCompile(s); s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec4 fx;varying vec2 vFx;void main() {').replace('#include <uv_vertex>', 'vUv=vec2((uv.x+fx.x)*.25,1.-(1.-uv.y+fx.y)/3.);vFx=fx.zw;'); 
       // se adelantan un poco en profundidad para no cortarse contra el suelo ni hundirse en una loma

@@ -4,19 +4,21 @@ function makeCueva3D(K) {
   const { T, R, gl, C, mat, mesh, geo, sp, cy, co, bx, to, la, rod, tube, rot, at, G } = K, PI = Math.PI, U = .0134;
   const INK = '#2a1a20', BONE = '#f1e7cc', GOLD = '#e5b32c', WOOD = '#8a5a34', glow = (c, ei = 1) => mat(c, { e: c, ei });
   const scene = new T.Scene(); scene.background = C('#120c1c'); scene.fog = new T.Fog(C('#120c1c'), 25, 47);
-  const cam = new T.PerspectiveCamera(38, 2, .5, 60), hemi = new T.HemisphereLight(C('#a9a0ff'), C('#6b4030'), .5), sun = new T.DirectionalLight(C('#ffe2b8'), .55), torch = new T.PointLight(C('#ffb163'), 1.5, 13, 1.5), lamps = [0, 1, 2].map(() => new T.PointLight(C('#ff8a3c'), 0, 10, 1.7)), flash = new T.PointLight(C('#fff'), 0, 14, 1.4);
-  sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 46 }); sun.shadow.bias = -.0008; sun.shadow.normalBias = .04;
+  const cam = new T.PerspectiveCamera(38, 2, .5, 60), hemi = new T.HemisphereLight(C('#a9a0ff'), C('#6b4030'), .5), sun = new T.DirectionalLight(C('#ffe2b8'), .55), torch = new T.PointLight(C('#ff9a3e'), 1.5, 13, 1.5), lamps = [0, 1, 2].map(() => new T.PointLight(C('#ff7c24'), 0, 10, 1.7)), flash = new T.PointLight(C('#fff'), 0, 14, 1.4);
+  sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 46 }); sun.shadow.bias = -.0009; sun.shadow.normalBias = .055;
   scene.add(hemi, sun, sun.target, torch, flash, ...lamps);
-  const dum = new T.Object3D(), V = new T.Vector3();
+  const dum = new T.Object3D(), V = new T.Vector3(), SOL = new T.Vector3(-8, 14, 5.6), SX = new T.Vector3(0, 1, 0).cross(SOL).normalize(), SY = SOL.clone().cross(SX).normalize();
   const eyes = (x, y, z, r, s = 1) => [-1, 1].flatMap(q => [sp(r, mat('#fff', { r: .25 }), q * x, y, z), sp(r * .5, mat(INK, { r: .1 }), q * x * .96, y, z + r * .72 * s)]);
   const fang = (x, y, z, h = 10) => [-1, 1].map(q => rot(co(3, h, '#fff6df', q * x, y, z, 6), PI, 0, 0));
 
   // ---------- Calidad gráfica (los niveles están en ui/calidad.js) ----------
   let Q3 = { tope: 2, som: 1024, lejos: 10.5, pasto: 1, hoja: 2, lamps: 3, celda: 0, post: 2 }, nb = 0;
   // Cada figura lleva una sombra difusa donde toca el suelo; sin sombras de verdad es más oscura
-  const MB = 140, manchas = new T.InstancedMesh(new T.PlaneGeometry(2.7, 2.7, 3, 3).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: 0, map: K.glowTex, transparent: true, opacity: .32, depthWrite: false, defines: { PEGADO: '' } }), MB), mancha = (x, z, r) => { dum.position.set(x, .05, z); dum.rotation.set(0, 0, 0); dum.scale.setScalar(r * 1.15); dum.updateMatrix(); manchas.setMatrixAt(nb++, dum.matrix); }, bajoTierra = m => m.st === 'bajo' || m.fade; manchas.frustumCulled = false; manchas.count = 0; scene.add(manchas);
+  const MB = 140, manchas = new T.InstancedMesh(new T.PlaneGeometry(2.7, 2.7, 3, 3).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: 0, map: K.glowTex, transparent: true, opacity: .32, depthWrite: false }), MB), mancha = (x, z, r) => { dum.position.set(x, .05, z); dum.rotation.set(0, 0, 0); dum.scale.setScalar(r * 1.15); dum.updateMatrix(); manchas.setMatrixAt(nb++, dum.matrix); }, bajoTierra = m => m.st === 'bajo' || m.fade; manchas.material.defines = { PEGADO: '' }; manchas.frustumCulled = false; manchas.count = 0; scene.add(manchas);
   function luces() { lamps.forEach((l, i) => l.visible = i < (campo ? 1 : Q3.lamps)); }
-  function lejania(k) { K.zum = k; scene.fog.near = 25 * k; scene.fog.far = 47 * k; const c = sun.shadow.camera; c.left = c.bottom = -17 * k; c.right = c.top = 17 * k; c.updateProjectionMatrix(); }
+  // Afuera la niebla empieza pasado el luchador, esté donde esté la cámara, y es muy leve: separa lo lejano sin tapar la pelea
+  function niebla() { const k = K.zum, d = Math.max(cam.d || 0, 19.5 * k); scene.fog.near = campo ? d * 1.02 : 25 * k; scene.fog.far = campo ? d * 3.1 : 47 * k; }
+  function lejania(k) { K.zum = k; niebla(); const c = sun.shadow.camera; c.left = c.bottom = -17 * k; c.right = c.top = 17 * k; c.updateProjectionMatrix(); }
   // Arma todas las figuras y compila los materiales al entrar: hacerlo a mitad de una caminata daba tirones
   let listos = '', listoF = null; const F3claro = r => K.F3.destella(r, true); function prepara() { if (listos !== '' + Q3.celda) { listos = '' + Q3.celda; for (const k in BICHO) { const r = BI.crea(k).root; K.F3.detalle(r, .045, true); K.F3.detalle(r, Q3.celda); } } FX.prepara(look.x, look.z); { const f = BI.crea('babosa').root, d = f.position; F3claro(f); d.set(look.x, -9, look.z); scene.add(f); listoF = f; } ray(look.x, look.z, look.x + .1, look.z); burst(look.x, look.z, '#ffffff', 1, .1); K.luz.avanza(true); R.setRenderTarget(K.luz.blanco()); R.compile(scene, cam); R.setRenderTarget(null); scene.remove(listoF); }
   function calidad(q) { Q3 = q; K.luz.calidad(q); sun.castShadow = !!q.som; if (q.som && sun.shadow.mapSize.x !== q.som) { sun.shadow.mapSize.set(q.som, q.som); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } FX.calidad(q); CAMPO.calidad(q); if (CL3) CL3.calidad(q); luces(); }
@@ -34,9 +36,9 @@ function makeCueva3D(K) {
   let CL3 = null, campo = false, pet = null, mons = new Map(), drops = new Map(), shots = new Map(), zones = new Map(), props = [], gates = [], traps = [], tras = [], swirl = null, exitG = null, rays = [], slash = null;
 
   function build(CV) {
-    if (lvl) { scene.remove(lvl); lvl.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); } if (CL3) CL3.limpia(); if (pet) scene.remove(pet);
+    if (lvl) { scene.remove(lvl); lvl.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.geometry) o.geometry.dispose(); }); } if (CL3) CL3.limpia(); if (pet) scene.remove(pet);
     for (const m of [mons, drops, shots, zones]) { m.forEach(g => { scene.remove(g.g || g); if (g.mats) g.mats.forEach(x => x.dispose()); }); m.clear(); } FX.limpia(); rays.forEach(w => { scene.remove(w); w.material.dispose(); }); rays = [];
-    lvl = new T.Group(); scene.add(lvl); props = []; gates = []; traps = []; tras = []; exitG = null; campo = !!CV.campo; luces();
+    lvl = new T.Group(); scene.add(lvl); props = []; gates = []; traps = []; tras = []; exitG = null; campo = !!CV.campo; luces(); niebla();
     if (CV.campo) { MAZ.suelta(); CAMPO.build(lvl, CV); } else MAZ.build(lvl, CV, { scene, sun, hemi, lamps, mote });
     resto(CV); }
   function resto(CV) {
@@ -115,10 +117,12 @@ function makeCueva3D(K) {
     MAZ.frame(CV, s, look, { torch, lamps, mote, hemi, sun }); flash.intensity = Math.max(0, flash.intensity - s.raw / 90); }
     // cámara: sigue al luchador y se abre en las peleas grandes
     K.luz.avanza(); K.luz.tiempo.value = s.calm ? 0 : now / 1000 % 3600;
-    const asp = K.aspect(), e = 1 - Math.exp(-s.raw / 170); let tx = h.x, tz = h.z; if (bossOn) { const b = CV.mon.find(m => BICHO[m.k].boss); if (b) { tx += (b.x - h.x) * .42; tz += (b.z - h.z) * .42; } } if (Math.hypot(tx - look.x, tz - look.z) > 14) look.set(tx, 0, tz); look.x += (tx - look.x) * e; look.z += (tz - look.z) * e; const want = K.zum * (bossOn ? 30 : fight ? 22.75 : campo ? 19.5 : 20) * (asp < 1 ? 1.25 : 1); cam.d = cam.d ? cam.d + (want - cam.d) * Math.min(1, s.raw / 700) : want; zoom = Math.max(0, zoom - s.raw / 1100); const D = cam.d * (1 - zoom * zoom * .45); shake *= Math.exp(-s.raw / 110); const j = s.calm ? 0 : shake;
-    cam.aspect = asp; cam.updateProjectionMatrix(); cam.position.set(look.x + (Math.random() - .5) * j, D * .8 + (Math.random() - .5) * j, look.z + D * .6 + (Math.random() - .5) * j); cam.lookAt(look.x, .4, look.z); sun.position.set(look.x - 6, 15, look.z + 5); sun.target.position.set(look.x, 0, look.z);
+    const asp = K.aspect(), e = 1 - Math.exp(-s.raw / 170); let tx = h.x, tz = h.z; if (bossOn) { const b = CV.mon.find(m => BICHO[m.k].boss); if (b) { tx += (b.x - h.x) * .42; tz += (b.z - h.z) * .42; } } if (Math.hypot(tx - look.x, tz - look.z) > 14) look.set(tx, 0, tz); look.x += (tx - look.x) * e; look.z += (tz - look.z) * e; const want = K.zum * (bossOn ? 30 : fight ? 22.75 : campo ? 19.5 : 20) * (asp < 1 ? 1.25 : 1); cam.d = cam.d ? cam.d + (want - cam.d) * Math.min(1, s.raw / 700) : want; zoom = Math.max(0, zoom - s.raw / 1100); const D = cam.d * (1 - zoom * zoom * .45); niebla(); shake *= Math.exp(-s.raw / 110); const j = s.calm ? 0 : shake;
+    cam.aspect = asp; cam.updateProjectionMatrix(); cam.position.set(look.x + (Math.random() - .5) * j, D * .8 + (Math.random() - .5) * j, look.z + D * .6 + (Math.random() - .5) * j); cam.lookAt(look.x, .4, look.z);
+    // el sol acompaña a la cámara a saltos de un punto del mapa de sombras: así los bordes no tiemblan al caminar
+    { const u = 34 * K.zum / (Q3.som || 1024), a = Math.round((look.x * SX.x + look.z * SX.z) / u) * u, b = Math.round((look.x * SY.x + look.z * SY.z) / u) * u, q = SX.x * SY.z - SX.z * SY.x, x = (a * SY.z - b * SX.z) / q, z = (b * SX.x - a * SY.x) / q; sun.position.set(x + SOL.x, SOL.y, z + SOL.z); sun.target.position.set(x, 0, z); }
     K.luz.relieve(campo ? look.x : null, look.z, cam, sun, h); R.setScissorTest(false); R.setViewport(0, 0, gl.width, gl.height); dibuja(); }
-  return { build, frame, calidad, lejania, mide, placa, MAZ, scene, R, alto: BI.alto, info: () => ({ ...CAMPO.info(), llamadas: R.info.render.calls, triangulos: R.info.render.triangles }), burst, wave, ray, fx: FX, shake: n => shake = Math.max(shake, n), light: (x, z, c, i = 3) => { flash.color = C(c); flash.position.set(x, 1.6, z); flash.intensity = i; },
+  return { build, frame, calidad, efecto: K.luz.efecto, lejania, mide, placa, MAZ, scene, R, alto: BI.alto, info: () => ({ ...CAMPO.info(), llamadas: R.info.render.calls, triangulos: R.info.render.triangles }), burst, wave, ray, fx: FX, shake: n => shake = Math.max(shake, n), light: (x, z, c, i = 3) => { flash.color = C(c); flash.position.set(x, 1.6, z); flash.intensity = i; },
     project(x, y, z) { V.set(x, y + K.luz.alto(x, z), z).project(cam); return [(V.x + 1) / 2, (1 - V.y) / 2]; },
     // punto del suelo bajo el cursor (u, v de 0 a 1)
     ground(u, v) { V.set(u * 2 - 1, 1 - v * 2, .5).unproject(cam).sub(cam.position); let x = 0, z = 0; for (let i = 0; i < 4; i++) { const t = -(cam.position.y - .6 - (i ? K.luz.alto(x, z) : 0)) / V.y; x = cam.position.x + V.x * t; z = cam.position.z + V.z * t; } return [x, z]; } };

@@ -29,7 +29,7 @@ function clean(o){
  const s={...b,id:idVale(o.id)?o.id:b.id,cl:has(CLASE,o.cl)?o.cl:null,name:String(o.name||'').slice(0,16)},mia=t=>t&&(t.s==='alas'||KCL[t.k]===s.cl),list=(a,m)=>arr(a).map(it).filter(mia).slice(0,m);
  s.lvl=n(o.lvl,1,1,NIVMAX);s.esp=s.cl&&s.lvl>=ESPNIV&&has(ESPEC,o.esp)&&ESPEC[o.esp][0]===s.cl?o.esp:null;for(const k of['str','agi','vit','spd'])s[k]=n(o[k],b[k],1,1e7);for(const k of['xp','gold','joyas','pend','bones','eggs','at'])s[k]=n(o[k],b[k]);
  s.guard=GRADO.map((_,i)=>n(arr(o.guard)[i],0));s.pend=Math.min(s.pend,9999);s.xp=s.lvl<NIVMAX?Math.min(s.xp,need(s.lvl)):0;s.cap=24+6*Math.floor((n(o.cap,24,24,CAPMAX)-24)/6);s.asell=n(o.asell,-1,-1,2);
- for(const k of['mute','music'])s[k]=o[k]===undefined?b[k]:!!o[k];s.vm=n(o.vm,55,0,100);s.vs=n(o.vs,80,0,100);s.cal=n(o.cal,0,0,3);s.cam=n(o.cam,100,60,130);
+ for(const k of['mute','music'])s[k]=o[k]===undefined?b[k]:!!o[k];s.vm=n(o.vm,55,0,100);s.vs=n(o.vs,80,0,100);s.cal=n(o.cal,0,0,4);s.cam=n(o.cam,100,60,130);
  if(s.cl){for(const k of hechDe(s.cl)){const v=o.hz&&n(o.hz[k],0,0,HMAX);if(v)s.hz[k]=v}s.ord=[...new Set(arr(o.ord))].filter(k=>typeof k==='string'&&hechDe(s.cl).includes(k)&&s.hz[k]);s.pas=num(o.pas,Object.keys(PASIVA),PAMAX);claseAprende(s)}
  // en la mochila caben objetos de otras clases; en la tienda y puestos, solo los propios
  for(const k in SLOTC){const t=it(o.gear&&o.gear[k]);if(mia(t)&&t.s===k)s.gear[k]=t}s.bag=arr(o.bag).map(it).filter(t=>t&&s.cl).slice(0,CAPMAX+60);s.shop=list(o.shop,6);

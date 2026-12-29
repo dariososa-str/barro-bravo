@@ -56,8 +56,10 @@ function makeTaller3D(gl) {
   const memo = {};
   function petIcon(cv, k) { let c = memo[k]; if (!c) { c = document.createElement('canvas'); shot(c, buildPet(k), .85); if (gl.width >= 192) memo[k] = c; } cv.width = cv.height = 192; cv.getContext('2d').drawImage(c, 0, 0); }
   let aspect = 2; const size = (w, h) => { R.setSize(w, h, false); aspect = w / h; };
+  // Roca tallada: una bola cortada por planos, con aristas marcadas. La usan el mundo y las mazmorras
+  const penasco = () => geo('penasco', () => { const g = new T.IcosahedronGeometry(1, 2), p = g.attributes.position, v = new T.Vector3(), L = [[.9, .3, .3, .78], [-.7, .5, .5, .8], [.1, 1, .1, .74], [.2, .35, -.95, .8], [-.5, .2, -.8, .82], [-.95, -.1, .1, .84], [.35, .5, .85, .77], [.75, -.3, -.6, .85], [-.3, -.2, .95, .86], [.6, .75, -.35, .84], [-.55, .85, -.15, .8]].map(([x, y, z, h]) => [new T.Vector3(x, y, z).normalize(), h]); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); for (const [n, h] of L) { const d = v.dot(n) - h; if (d > 0) v.addScaledVector(n, -d * .92); } p.setXYZ(i, v.x * 1.12, v.y * 1.12, v.z * 1.12); } g.computeVertexNormals(); return g; });
   // zum: distancia de la cámara elegida (1 es la normal). De ahí sale cuánto mundo se arma y se dibuja
-  const kit = { T, R, gl, C, mat, mesh, geo, sp, cy, co, bx, to, la, rod, tube, rot, at, G, tint, paint, bump, glowTex, buildPet, aspect: () => aspect, zum: 1 };
+  const kit = { T, R, gl, C, mat, mesh, geo, sp, cy, co, bx, to, la, rod, tube, rot, at, G, tint, paint, bump, glowTex, penasco, buildPet, aspect: () => aspect, zum: 1 };
   kit.luz = makeLuz3D(kit);
   return { kit, petIcon, size };
 }

@@ -6,11 +6,24 @@ function makeFigura3D(T) {
   const PI = Math.PI, V3 = (x, y, z) => new T.Vector3(x, y, z), lin = {}, col = c => lin[c] || (lin[c] = new T.Color(c).convertSRGBToLinear()), lerp = (a, b, k) => a + (b - a) * k;
   const mez = (a, b, k) => '#' + new T.Color(a).lerp(new T.Color(b), k).getHexString();
   // ---------- Materiales ----------
-  const grad = new T.DataTexture(new Uint8Array([92, 150, 218, 255]), 4, 1, T.LuminanceFormat); grad.minFilter = grad.magFilter = T.NearestFilter; grad.needsUpdate = true;
+  // Rampa de luz pintada: sombra, un paso intermedio tibio (la luz que atraviesa piel, hojas y telas) y luz plena, con pasos blandos en lugar de escalones
+  const grad = (() => { const n = 128, D = new Uint8Array(n * 4), su = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }; for (let i = 0; i < n; i++) { const x = i / (n - 1), v = .13 + .3 * su(.36, .56, x) + .33 * su(.6, .74, x) + .24 * su(.78, .98, x), k = su(.36, .5, x) * (1 - su(.56, .74, x)); D[i * 4] = 255 * Math.min(1, v + k * .07); D[i * 4 + 1] = 255 * v; D[i * 4 + 2] = 255 * Math.max(0, v - k * .035); D[i * 4 + 3] = 255; } const t = new T.DataTexture(D, n, 1, T.RGBAFormat); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t; })();
   const toon = new T.MeshToonMaterial({ vertexColors: true, gradientMap: grad });
-  toon.onBeforeCompile = s => { T.Material.prototype.onBeforeCompile(s); s.fragmentShader = s.fragmentShader.replace('gl_FragColor = vec4( outgoingLight', 'float bor=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.2);outgoingLight+=(diffuseColor.rgb*.75+.08)*smoothstep(.25,.5,bor)*.6;\n gl_FragColor = vec4( outgoingLight'); };
-  const luz = new T.MeshBasicMaterial({ vertexColors: true }), borde = new T.MeshBasicMaterial({ color: col('#1d1420'), side: T.BackSide });
-  borde.onBeforeCompile = s => { T.Material.prototype.onBeforeCompile(s); s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed+=normalize(normal+vec3(1e-5))*.0085;'); };
+  toon.onBeforeCompile = s => { T.Material.prototype.onBeforeCompile(s); s.fragmentShader = s.fragmentShader.replace('gl_FragColor = vec4( outgoingLight', `float bor=pow(1.-saturate(dot(normalize(vViewPosition),normal)),2.6);
+#ifdef PINTADO
+ {float ar=.45+.55*saturate(normal.y+.35);
+#if defined(USE_INSTANCING)||defined(FIJO)
+ float ri=.2;
+#else
+ float ri=1.; // las figuras se separan del fondo; el luchador, un poco más
+#endif
+ outgoingLight+=(diffuseColor.rgb*.85+vec3(.05,.055,.07))*smoothstep(.2,.62,bor)*ar*ri*rimK*(.35+ambientLightColor.g*.9);}
+#else
+ outgoingLight+=(diffuseColor.rgb*.75+.08)*smoothstep(.25,.5,bor)*.6;
+#endif
+ gl_FragColor = vec4( outgoingLight`); };
+  const luz = new T.MeshBasicMaterial({ vertexColors: true }), borde = new T.MeshBasicMaterial({ vertexColors: true, color: new T.Color(.13, .1, .12), side: T.BackSide }); // la tinta es el color de cada pieza, muy oscurecido
+  borde.onBeforeCompile = s => { T.Material.prototype.onBeforeCompile(s); s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed+=normalize(normal+vec3(1e-5))*.0068;'); };
 
   // ---------- Formas ----------
   const dum = new T.Object3D();

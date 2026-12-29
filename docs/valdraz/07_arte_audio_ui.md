@@ -19,7 +19,11 @@ Mascotas y monturas de ambientación coherente (retirar mamuts y cualquier criat
 ## Audio
 Banda sonora orquestal medieval original diferenciada por bioma, exploración tranquila y combate épico, jefes con tema propio; Aldren trágico. Brisavalle laúd/flautas, aves, fogata; bosque viento/hojas; mazmorras ecos/agua. Efectos de clima (lluvia, trueno, viento), animales, pasos por superficie, golpes y armas/armaduras, habilidades e interfaz. Audio espacial según distancia, variantes de sonidos, transiciones suaves, límites de voces simultáneas, volumen independiente música/ambiente/combate/UI. Auditar audio existente y plan de recursos originales o licenciados; implementar por etapas, no exigir banda completa en primera entrega.
 
-## Técnicas gráficas a evaluar (etapa gráfica futura)
+## Técnicas gráficas evaluadas
+**Actualizado en G.1 (2026-12-29):** ruido procedural, oclusión ambiental, sombras suaves, contorno, luz de borde, resplandor y mapeo tonal están implementados y medidos; la dispersión subsuperficial está aproximada; mallas, rigging, reflejos y niebla volumétrica siguen pendientes. El estado vigente, con costos, está en [GRAFICOS_G1.md](auditoria/GRAFICOS_G1.md). La tabla de abajo es la evaluación previa y queda como antecedente.
+
+**Dirección de arte vigente:** fantasía medieval pintada a mano; colores apagados y cálidos en Brisavalle, otoño cerca del pueblo; el suelo nunca compite con los avisos de ataque; contorno fino y teñido, no negro; lo que brilla es solo fuego, magia y avisos.
+
 Registradas el 2026-12-29 por pedido de Darío. **No implementadas ni aprobadas; sin cambiar de motor** (Three.js r128 en lib/). Cada una se prueba sola, con opción para apagarla en las calidades bajas, y se mide en una PC real antes de aceptarla. Criterios: compatibilidad con r128, costo por cuadro, lectura desde la cámara isométrica (personajes pequeños) y hasta 10 jugadores con invocaciones. "Ya hay algo" sale de buscar en el código; no se comprobó en pantalla.
 
 | Técnica | Ya hay algo | Compatibilidad r128 | Costo y riesgo con 10 jugadores | Valor en isométrica | Prioridad sugerida |

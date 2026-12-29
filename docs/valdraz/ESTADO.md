@@ -121,3 +121,14 @@ Agregar entradas breves con fecha, tarea, decisiones aprobadas, archivos modific
 - **Decisiones mías, a confirmar:** vida extra gradual hasta el nivel 20; inclinación de 10% hacia el conjunto elegido; más objetos en 172–200; multiplicadores de `RIVAL`; ventana de 25 s para contar como participante; en 0 la pieza conserva su base.
 - **Riesgos y recomendaciones:** auditoria/COMPARACION_D3.md, al final. En el juego el pueblo aún se llama Aldea Terracota y el rey final no es Aldren.
 - **Reanudar en:** probarlo jugando; después etapa E, con autorización.
+
+### 2026-12-29 · Etapa G.1: auditoría gráfica y evolución del renderizado
+- **Rama:** valdraz/prueba-grafica-brisavalle, sobre `ea47ffc`. Commit local, **sin publicar ni unir**. `valdraz/etapa-a` tiene dos commits posteriores que solo cambian este archivo: falta sincronizarlos.
+- **Hecho:** mapeo tonal, oclusión ambiental, sombras suaves, suelo y materiales pintados, luz de borde, contorno teñido, niebla leve, transparencia de lo que tapa al jugador, casas y árboles nuevos en Brisavalle, paletas apagadas y calidad Ultra. Sin motor, dependencias ni recursos nuevos.
+- **Archivos:** js/{cueva3d,efectos3d,figura3d,luz3d,mazmorra3d,persistencia,pradera3d,taller3d}.js, js/ui/calidad.js; scripts/graficos.py, GRAFICOS_G1.md y capturas_g1/ (nuevos); 07, INDICE y CLAUDE.md.
+- **Guardado:** la preferencia de calidad acepta 4 (Ultra). Sin cambio de versión.
+- **Medido** (navegador automatizado con la RX 6700 XT): Brisavalle en alta a 1080p de 213 a 161 FPS; ultra a 1440p, 124 o más. Se corrigió una fuga de geometrías anterior.
+- **Pruebas:** 211 de 211. Sin errores nuevos en consola ni conexiones externas.
+- **Riesgos:** Baja perdió un tercio de sus FPS y no se midió en placas integradas; la interfaz desentona con el mundo nuevo.
+- **Sin verificar:** sensación y lectura del combate con una persona jugando.
+- **Reanudar en:** probarlo jugando, sincronizar la documentación de las dos ramas y decidir G.2 (GRAFICOS_G1.md, sección 10).
