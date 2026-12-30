@@ -57,7 +57,7 @@ JavaScript sin compilar: scripts clásicos con `'use strict'` que comparten ámb
 
 Capturas (opcionales, necesitan Playwright con Chromium y `npm start` en marcha): `node tests/fotos.js 1 clases alas criaturas` guarda `foto_*.png` en `capturas/`, que git ignora.
 
-El plan en curso está en `PLAN.md`: empezar por la primera etapa sin tachar. Rama de trabajo: `mazmorra-accion`. El usuario pide pocos mensajes y cierres cortos.
+Para retomar: `docs/valdraz/CONTINUIDAD.md`. `PLAN.md` es de Barro Bravo, solo historia. Rama de trabajo: `valdraz/prueba-grafica-brisavalle`. El usuario pide pocos mensajes y cierres cortos.
 
 ## Valdraz · Contexto compacto
 - El proyecto es Valdraz: The Keybearers, anteriormente Barro Bravo. Diseño vigente en docs/valdraz/INDICE.md.

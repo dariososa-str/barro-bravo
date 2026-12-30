@@ -9,14 +9,15 @@
 - Propuestas aún abiertas: nombres finales de biomas/NPC, cifras exactas de balance, tarifas, capacidades, tiempos de respawn y detalles de sincronización; alcance por etapa se determina por auditoría.
 
 ## Continuar desde otra computadora
-- **Rama más avanzada:** `valdraz/prueba-grafica-brisavalle` (etapas A a D.3, G.1 y G.1.1, sin aprobar todavía). `valdraz/etapa-a` llega hasta D.3 y `main` sigue en la versión anterior, Barro Bravo.
+- **Empezar por** CONTINUIDAD.md: resumen del proyecto y qué leer para cada tarea.
+- **Rama más avanzada:** `valdraz/prueba-grafica-brisavalle` (etapas A a D.3, G.1 y G.1.1). `valdraz/etapa-a` llega hasta D.3 y `main` sigue en la versión anterior, Barro Bravo.
 - **Traerla:** `git clone -b valdraz/prueba-grafica-brisavalle https://github.com/dariososa-str/barro-bravo.git`, o en una copia existente `git fetch` y `git switch valdraz/prueba-grafica-brisavalle`.
 - **Usarla:** necesita Node.js, sin instalar paquetes. `npm start` abre el juego en http://localhost:8124 y `node --test tests/*.test.js` corre las pruebas (unos 3 minutos).
 - **Partidas:** no viajan con el repositorio. Para llevar un personaje, usar en el juego Campamento, Partida, que guarda y trae el archivo `valdraz.json`. No agregar ese archivo a git.
 - **Hecho:** A (guardado, sin internet, nombre), B (varios jugadores en la simulación, sin red) y C (nivel 200, regiones fijas, dificultad y clases).
 - **Hechas además:** D y D.2 (equipo, conjuntos, botín y forja) y D.3 (encuentros, especializaciones, durabilidad), ver la última entrada.
-- **G.1 (gráficos):** implementada. La primera prueba manual encontró defectos, corregidos en **G.1.1** (auditoria/GRAFICOS_G1_1.md), **pendiente de validación manual** y solo en la copia local hasta que Darío autorice publicarla.
-- **Sigue:** repetir la prueba de 20 minutos de auditoria/PRUEBA_MANUAL_G1.md. Con su resultado, Darío decide si aprueba G.1 y si continúa con G.2 (prioridades en auditoria/GRAFICOS_G1.md, sección 10) o con la etapa E (tramo jugable) de auditoria/ARQUITECTURA.md. Ninguna de las dos está empezada.
+- **G.1 y G.1.1 (gráficos):** hechas. La prueba manual de G.1 encontró defectos, corregidos en G.1.1 (auditoria/GRAFICOS_G1_1.md), que Darío **aprobó el 2026-12-30**.
+- **Sigue:** esperar instrucciones de Darío, que evalúa recursos artísticos externos y define la nueva dirección visual. G.2 (auditoria/GRAFICOS_G1.md, sección 10) y la etapa E (auditoria/ARQUITECTURA.md) no están empezadas.
 
 ## Registro para futuras sesiones
 Agregar entradas breves con fecha, tarea, decisiones aprobadas, archivos modificados, pruebas, hallazgos, bloqueos y próximo paso. No duplicar documentos completos.
@@ -125,7 +126,7 @@ Agregar entradas breves con fecha, tarea, decisiones aprobadas, archivos modific
 - **Reanudar en:** etapa G.1, auditoría y evolución gráfica (decidido por Darío el 2026-12-29), antes de continuar con la etapa E.
 
 ### 2026-12-29 · Etapa G.1: auditoría gráfica y evolución del renderizado
-- **Estado:** implementada, **pendiente de validación manual** por Darío.
+- **Estado:** hecha. La prueba manual encontró defectos, corregidos en G.1.1 (aprobada el 2026-12-30).
 - **Rama:** valdraz/prueba-grafica-brisavalle, sobre `ea47ffc`. Código en `bd8502b`, publicado en GitHub el 2026-12-29 con autorización de Darío, sin unir a `main` ni a `valdraz/etapa-a`. Los dos commits de documentación de `valdraz/etapa-a` (`e8755d0` y `e125719`) se copiaron acá como `2616d88` y `c367db8`.
 - **Hecho:** mapeo tonal, oclusión ambiental, sombras suaves, suelo y materiales pintados, luz de borde, contorno teñido, niebla leve, transparencia de lo que tapa al jugador, casas y árboles nuevos en Brisavalle, paletas apagadas y calidad Ultra. Sin motor, dependencias ni recursos nuevos.
 - **Archivos:** js/{cueva3d,efectos3d,figura3d,luz3d,mazmorra3d,persistencia,pradera3d,taller3d}.js, js/ui/calidad.js; scripts/graficos.py, GRAFICOS_G1.md y capturas_g1/ (nuevos); 07, INDICE y CLAUDE.md.
@@ -139,7 +140,7 @@ Agregar entradas breves con fecha, tarea, decisiones aprobadas, archivos modific
 - **Reanudar en:** resultado de la prueba manual. No empezar G.2 ni la etapa E sin aprobación de Darío.
 
 ### 2026-12-30 · Etapa G.1.1: corrección de defectos gráficos
-- **Estado:** implementada, **pendiente de validación manual** por Darío. Commit local, sin publicar ni unir.
+- **Estado:** **aprobada por Darío el 2026-12-30**, después de probar visualmente el juego. Commit `247dba5`, publicado en GitHub con su autorización, sin unir a `main` ni a `valdraz/etapa-a`.
 - **Rama:** valdraz/prueba-grafica-brisavalle, sobre `109d1c2`.
 - **Hecho:** el tipo de líquido sale del mapa y no del color; orilla, espuma y profundidad parejas; nada plantado en el agua; puentes de una pieza; piezas que flotaban, apoyadas; nombres, barras y números que no se tapan, con el texto al 60%.
 - **Causa de la lava en el agua:** confirmada. G.1 deforma el suelo y el marrón de la orilla pasaba por lava en una condición basada en el color.
@@ -148,5 +149,11 @@ Agregar entradas breves con fecha, tarea, decisiones aprobadas, archivos modific
 - **Medido:** sin costo claro; las diferencias quedan dentro del margen de error (hasta 16%). Sin fugas de memoria.
 - **Pruebas:** 220 de 220 (9 nuevas) y 25 escenas comparadas antes y después, con personajes inventados.
 - **Límites:** los puentes en diagonal siguen escalonados, porque su forma es la de las colisiones.
-- **Sin verificar:** lectura del combate y fluidez con una persona jugando.
-- **Reanudar en:** resultado de la nueva prueba manual. No empezar G.2, Brisavalle ni la etapa E sin aprobación de Darío.
+- **Limitaciones pendientes:** un monstruo puede quedar detrás del minimapa o los botones (se corre su rótulo); las paredes cercanas pueden tapar un charco de mazmorra; el rendimiento en combate dio resultados dispares y no se midió en placas integradas; siguen las de G.1 (GRAFICOS_G1.md, sección 8).
+- **Reanudar en:** ver la entrada siguiente.
+
+### 2026-12-30 · Cierre de G.1.1 y continuidad
+- **Hecho:** aprobación de Darío registrada, CONTINUIDAD.md nuevo y referencias al día en INDICE, CLAUDE.md y los documentos de G.1. Sin cambios en el juego.
+- **Pruebas:** 220 de 220, repetidas antes de publicar.
+- **Decidido por Darío:** pausar el desarrollo mientras evalúa recursos artísticos externos y define la dirección visual. Sin recursos ni dependencias nuevas por ahora.
+- **Reanudar en:** instrucciones de Darío. No empezar G.2, Brisavalle ni la etapa E sin su autorización.

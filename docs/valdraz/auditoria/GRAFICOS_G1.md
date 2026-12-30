@@ -145,7 +145,7 @@ No se usó ninguno. Harían falta solo para subir otro escalón; nada se compra 
 | Texturas pintadas a mano | Piedra, madera, paja | PNG, 512, sin costuras | Baja | Propias o CC0 | Las actuales, generadas |
 
 ## 10. Prioridades de G.2
-Fijadas por Darío el 2026-12-29. **G.2 no está empezada:** espera su aprobación después de la [prueba manual](PRUEBA_MANUAL_G1.md). El punto de partida de cada una sale de esta etapa; el orden dentro de G.2 y las cifras meta se acuerdan al empezar.
+Fijadas por Darío el 2026-12-29. **G.2 no está empezada:** la prueba manual terminó con G.1.1 aprobada, y Darío define la dirección visual antes de autorizarla. El punto de partida de cada una sale de esta etapa; el orden dentro de G.2 y las cifras meta se acuerdan al empezar.
 
 1. **Optimizar sombras y rendimiento en calidad Baja.** Las sombras cuestan de 0,4 a 2,1 ms y en el pueblo limita la cantidad de objetos (536 mallas visibles), no los píxeles. Baja pasó de 518 a 328 FPS en Brisavalle y no tiene sombras, así que son dos problemas distintos. Ideas: juntar piezas quietas, no proyectar sombra de lo diminuto y revisar qué le cuesta a Baja el material nuevo. Falta medir en una placa integrada.
 2. **Rediseñar la interfaz** para que sea coherente con la nueva dirección artística. Hoy usa paneles claros y botones planos de colores vivos.

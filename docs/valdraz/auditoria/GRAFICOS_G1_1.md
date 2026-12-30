@@ -49,4 +49,4 @@ RX 6700 XT, 1920x1080, navegador automatizado. Milisegundos por cuadro, promedio
 - Los puentes en diagonal siguen escalonados: su forma sale del mapa y cambiarla tocaría las colisiones.
 - Los monstruos pueden quedar detrás del minimapa o de los botones; lo que se corre es su rótulo.
 - En las mazmorras, las paredes cercanas a la cámara pueden tapar parte de un charco.
-- Falta la prueba con una persona jugando.
+- Darío la probó visualmente y la aprobó el 2026-12-30. Sigue sin medirse en placas integradas.

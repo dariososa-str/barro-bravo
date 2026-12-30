@@ -14,7 +14,8 @@ Consultar ESTADO.md y solo el módulo relevante; las cifras ilustrativas se cali
 | 06_cooperativo.md | Party, autoridad, persistencia, antiabuso, PvP futuro |
 | 07_arte_audio_ui.md | Logo, menú, cámara, interfaz, audio, VFX, creación de personaje |
 | 08_endgame_roadmap.md | Logros, actividades, alcance y orden de desarrollo |
-| ESTADO.md | Estado real, decisiones y continuidad |
+| CONTINUIDAD.md | Punto de entrada para una conversación o PC nueva |
+| ESTADO.md | Estado real, decisiones y registro |
 | referencias/ | Logo y concepto visual de inicio, solo para tareas visuales |
 
 ## Requisitos de lanzamiento
@@ -23,6 +24,6 @@ Acción RPG individual/cooperativo, no MMO. Humanos jugables, 5 clases principal
 - [Etapa C: balance anterior y nuevo](auditoria/COMPARACION_C.md): niveles, curva, dificultad y clases vigentes.
 - [Etapa D: equipo, botín y forja](auditoria/COMPARACION_D.md): conjuntos, reparto por clase, mejora +1 a +5, Naira y límites vigentes (sección D.2).
 - [Etapa D.3: encuentros, conjuntos y durabilidad](auditoria/COMPARACION_D3.md): duración de jefes, escalado cooperativo, especializaciones, Vigía Ancestral y reparación. Es lo vigente donde contradiga a D.2.
-- [Etapa G.1: gráficos](auditoria/GRAFICOS_G1.md): auditoría del dibujo, técnicas, calidades, rendimiento, comparaciones y prioridades de G.2. Implementada, pendiente de la [prueba manual](auditoria/PRUEBA_MANUAL_G1.md).
-- [Etapa G.1.1: corrección de defectos gráficos](auditoria/GRAFICOS_G1_1.md): agua y lava, orillas, puentes, rótulos de combate, causas y rendimiento. Pendiente de prueba manual.
+- [Etapa G.1: gráficos](auditoria/GRAFICOS_G1.md): auditoría del dibujo, técnicas, calidades, rendimiento, comparaciones y prioridades de G.2. Hecha; se probó con la [prueba manual](auditoria/PRUEBA_MANUAL_G1.md).
+- [Etapa G.1.1: corrección de defectos gráficos](auditoria/GRAFICOS_G1_1.md): agua y lava, orillas, puentes, rótulos de combate, causas y rendimiento. Aprobada el 2026-12-30.
 - [Isla de las Gallinas](auditoria/ISLA.md): dependencias y condiciones para sustituirla.
