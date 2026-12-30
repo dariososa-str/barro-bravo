@@ -48,6 +48,10 @@ function cuevaBase(S,f,d){
 // Agua y lava. C.agu por baldosa: 1 agua clara, 2 agua honda, 3 lava clara, 4 lava honda. Lo claro se pisa; lo hondo solo se cruza con alas.
 // Honda es la que tiene líquido en los cuatro costados, igual que el color oscuro del dibujo.
 function aguaHace(n,moja,lava){const A=new Uint8Array(n*n);for(let y=4;y<n-4;y++)for(let x=4;x<n-4;x++){const i=y*n+x;if(moja(i))A[i]=(moja(i+1)&&moja(i-1)&&moja(i+n)&&moja(i-n)?2:1)+(lava(i)?2:0)}return A}
+// Qué líquido hay, para el dibujo: 0 seco, 1 agua, 2 lava. Lo seco y los puentes toman el del líquido más cercano, así la orilla y lo que se ve entre tablones nunca cambian de líquido.
+// k(a,b) da el líquido real de una baldosa. Devuelve w*h valores desde la baldosa x0,y0; con 0 donde no hay líquido a menos de dos baldosas
+const LIQV=[];for(let b=-2;b<3;b++)for(let a=-2;a<3;a++)if(a||b)LIQV.push([a,b,a*a+b*b]);LIQV.sort((p,q)=>p[2]-q[2]);
+function liqTipos(k,x0,y0,w,h){const R=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let t=k(x0+x,y0+y);if(!t){let d=9,n=[0,0,0];for(const[a,b,q]of LIQV){if(q>d)break;const u=k(x0+x+a,y0+y+b);if(u){d=q;n[u]++}}t=n[1]>n[2]?1:n[2]?2:0}R[y*w+x]=t}return R}
 const aguaEn=(C,x,z)=>C.agu&&C.agu[ctile(z)*C.n+ctile(x)]||0,AGUAV=.72;
 // Lo que frena tiros y miradas: paredes y puertas, pero no el agua
 const cuevaMuro=(C,x,z)=>cuevaSolid(C,x,z,true);

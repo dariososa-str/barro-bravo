@@ -1,0 +1,21 @@
+'use strict';
+// Etapa G.1.1: el dibujo distingue agua y lava por los datos del mapa, los puentes son de una pieza y los rótulos no se tapan
+const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path'),{cargar,rng}=require('./cargar.js'),G=cargar(),TE=G.TE,N=G.PN;
+const lee=f=>fs.readFileSync(path.join(__dirname,'..','js',f),'utf8'),real=T=>(a,b)=>{const k=T[b*N+a];return k===TE.agua?1:k===TE.lava?2:0};
+
+test('líquidos: cada baldosa del mundo conserva su tipo real, igual que en las reglas',()=>{for(const s of[777,5]){const W=G.praMundo(s),R=G.liqTipos(real(W.T),0,0,N,N);let agua=0,lava=0;
+ for(let i=0;i<N*N;i++){if(W.T[i]===TE.agua){A.equal(R[i],1);agua++}if(W.T[i]===TE.lava){A.equal(R[i],2);lava++}if(W.A[i])A.equal(R[i],W.A[i]>2?2:1)}A.ok(agua>5000&&lava>2000)}});
+test('líquidos: la orilla del agua nunca se vuelve lava si no hay lava al lado',()=>{const W=G.praMundo(777),R=G.liqTipos(real(W.T),0,0,N,N);let orillas=0;
+ for(let y=3;y<N-3;y++)for(let x=3;x<N-3;x++){let ag=0,la=0;for(let b=-2;b<3;b++)for(let a=-2;a<3;a++){const k=W.T[(y+b)*N+x+a];ag+=k===TE.agua;la+=k===TE.lava}const r=R[y*N+x];if(!la)A.notEqual(r,2);if(!ag)A.notEqual(r,1);if(!ag&&!la)A.equal(r,0);if(ag&&!la&&W.T[y*N+x]!==TE.agua&&r)orillas++}A.ok(orillas>1000)});
+test('líquidos: bajo un puente sigue el líquido más cercano y una zona da lo mismo que el mapa entero',()=>{const k=(a,b)=>b!==2?0:a<2?1:a>2?2:0;A.deepEqual([...G.liqTipos(k,0,2,5,1)].filter((_,i)=>i!==2),[1,1,2,2]);A.equal(G.liqTipos((a,b)=>a===0&&b===0?2:a===3&&b===0?1:0,1,0,1,1)[0],2);A.equal(G.liqTipos(()=>0,0,0,4,4).some(x=>x),false);
+ const W=G.praMundo(777),R=G.liqTipos(real(W.T),0,0,N,N),z=G.PZ+2;for(const[a,b]of[[300,270],[410,140],[110,280]]){const q=G.liqTipos(real(W.T),a,b,z,z);for(let i=0;i<z*z;i++)A.equal(q[i],R[(b+Math.floor(i/z))*N+a+i%z])}});
+test('líquidos: el sombreado decide con el tipo del mapa y no con el color del suelo',()=>{const s=lee('luz3d.js'),i=s.indexOf('const AGUA = `'),a=s.slice(i,s.indexOf('`;',i));A.ok(i>0);A.match(a,/esL=tip\.a/);A.match(a,/if\(esL>\.5\)\{ \/\/ lava/);A.doesNotMatch(a,/if\([^)]*\b(base|diffuseColor|col)\b/);A.match(lee('pradera3d.js'),/tipos\(PZ, A, B, liqEn/);A.match(lee('mazmorra3d.js'),/tipos\(PB, A, B, [^;]*'fragua'/)});
+test('líquidos: en las mazmorras solo la fragua tiene lava, en las reglas y en el dibujo',()=>{let vi=0;G.run('globalThis.__r=rnd');for(let d=1;d<5;d++){const S=G.claseNueva('guerrero');S.lvl=60;S.cue=9;for(let q=0;q<4;q++){const C=G.cuevaNueva(S,d);C.liq.forEach((l,i)=>{if(!l||!C.agu[i])return;vi++;A.equal(C.agu[i]>2,C.tema.id==='fragua')})}}A.ok(vi>20)});
+
+test('puentes: todo un puente comparte el sentido de sus tablones',()=>{for(const s of[777,5]){const W=G.praMundo(s),R=G.praPuentes(W.T,N);let n=0;for(let i=N;i<N*N-N;i++){if(W.T[i]!==TE.puente){A.equal(R[i],0);continue}n++;A.ok(R[i]===1||R[i]===2);for(const d of[1,N,N+1,N-1])if(W.T[i+d]===TE.puente)A.equal(R[i+d],R[i])}A.ok(n>100)}
+ const T=new Uint8Array(81).fill(TE.agua);for(let x=0;x<9;x++)T[36+x]=TE.puente;A.equal(G.praPuentes(T,9)[40],1);const V=new Uint8Array(81).fill(TE.agua);for(let y=1;y<8;y++)V[y*9+4]=TE.puente;A.equal(G.praPuentes(V,9)[40],2)});
+
+test('rótulos: no se mueven si hay lugar y nunca tapan el marcador ni a otro rótulo',()=>{const r={x:100,y:100,w:80,h:20};A.deepEqual({...G.rotLugar(r,[],800,600,4)},r);const al=rng(3),mar=[{x:0,y:0,w:330,h:110},{x:640,y:10,w:150,h:50},{x:650,y:70,w:140,h:140},{x:200,y:500,w:400,h:90}];
+ for(let q=0;q<400;q++){const ocu=[...mar];for(let i=0;i<7;i++){const p=G.rotLugar({x:al()*900-60,y:al()*660-30,w:40+al()*130,h:8+al()*22},ocu,800,600,4);A.ok(p);A.ok(p.x>=4&&p.y>=4&&p.x+p.w<=796.001&&p.y+p.h<=596.001);for(const o of ocu)A.equal(G.rotToca(p,o),false);ocu.push(p)}}});
+test('rótulos: con un solo estorbo se corren lo mínimo',()=>{const p=G.rotLugar({x:326,y:236,w:60,h:20},[{x:383,y:150,w:100,h:200}],800,600,4,150);A.equal(p.y,236);A.equal(p.x,319)});
+test('rótulos: si el lugar libre queda muy lejos, no se dibuja',()=>{A.equal(G.rotLugar({x:300,y:300,w:50,h:20},[{x:0,y:0,w:800,h:560}],800,600,4,100),null);A.ok(G.rotLugar({x:300,y:300,w:50,h:20},[{x:0,y:0,w:800,h:560}],800,600,4,400))});

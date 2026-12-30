@@ -136,11 +136,23 @@ function cuevaCuadro(now,raw){
 function cuPinta(C,{raw,dt,now},quiet){
  CV3.frame(C,{raw,dt,now,calm});cuHud();
  const w=cv.width,h=cv.height,z=h/760*Math.max(1,Math.min(1.35,w/h));cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,w,h);cx.textAlign='center';cx.lineJoin='round';
- if(!quiet)cuTxt=cuTxt.filter(t=>(t.l-=raw/850)>0);for(const t of cuTxt){const[a,b]=CV3.project(t.x,t.y+(1-t.l)*1.1,t.z),s=t.s*z*(1+Math.max(0,t.l-.85)*3);cx.globalAlpha=Math.min(1,t.l*2.6);cx.font=`${s}px "Lilita One",sans-serif`;cx.lineWidth=5*z;cx.strokeStyle='#1a0f1c';cx.strokeText(t.t,a*w,b*h);cx.fillStyle=t.col;cx.fillText(t.t,a*w,b*h)}cx.globalAlpha=1;
- // barritas de vida de los heridos
- for(const m of C.mon)if(m.hp>0&&m.hp<m.max&&!BICHO[m.k].big&&!m.eli&&m.st!=='bajo'){const[a,b]=CV3.project(m.x,CV3.alto(m.k)+.25+(m.y||0),m.z),l=44*z;cx.fillStyle='#1a0f1c';cx.fillRect(a*w-l/2-2,b*h-2,l+4,8*z);cx.fillStyle='#ff5a7a';cx.fillRect(a*w-l/2,b*h,l*m.hp/m.max,8*z-4)}
+ if(!quiet)cuTxt=cuTxt.filter(t=>(t.l-=raw/850)>0);cuRotulos(C,w,h,z,raw)}
+// Nombres, barras y números. Primero los élites, del más cercano al más lejano; después las barras y al final los números, que además rodean al luchador
+let cuZon=[],cuZonT=0;const CUTAM=.6,cuCorre=new WeakMap();
+// Lo que ocupa el marcador, en píxeles del lienzo. Se vuelve a medir cinco veces por segundo
+function cuZonas(w,h,now=performance.now()){if(now-cuZonT<200&&cuZon.w===w&&cuZon.h===h)return cuZon;cuZonT=now;const c=cv.getBoundingClientRect(),k=w/(c.width||1);cuZon=[...document.querySelectorAll('#cue .cul,#cue .cur>.row,#cumap,#cujefe,#cuaviso,#cuusa,#cubot')].map(e=>e.getBoundingClientRect()).filter(r=>r.width).map(r=>({x:(r.left-c.left)*k,y:(r.top-c.top)*k,w:r.width*k,h:r.height*k}));cuZon.w=w;cuZon.h=h;return cuZon}
+function cuRotulos(C,w,h,z,raw){
+ const zo=cuZonas(w,h),ocu=[...zo],m=3*z,H=C.h,va=(o,r,oc,lejos)=>{const p=rotLugar(r,oc,w,h,m,lejos);if(!p)return null;let q=cuCorre.get(o);const dx=p.x-r.x,dy=p.y-r.y,k=Math.min(1,raw/90);if(q){q.x+=(dx-q.x)*k;q.y+=(dy-q.y)*k}else cuCorre.set(o,q={x:dx,y:dy});return{x:r.x+q.x,y:r.y+q.y,w:r.w,h:r.h}},
+  ve=b=>{const[x,y]=CV3.project(b.x,b.y||0,b.z);return x>-.02&&x<1.02&&y>-.02&&y<1.04},barra=(x,y,l,g,v,c)=>{const b=2*z;cx.fillStyle='#1a0f1c';cx.fillRect(x,y,l,g);cx.fillStyle=c;cx.fillRect(x+b,y+b,(l-2*b)*Math.max(0,Math.min(1,v)),g-2*b)};
  // los élites llevan su nombre, sus poderes y una barra más larga
- for(const m of C.mon)if(m.hp>0&&m.eli&&!['bajo','duerme'].includes(m.st)&&near(m,C.h)<21*D3.kit.zum){const[a,b]=CV3.project(m.x,CV3.alto(m.k)*(m.tam||1)+.35+(m.y||0),m.z),l=84*z,x=a*w,y=b*h;cx.fillStyle='#1a0f1c';cx.fillRect(x-l/2-2,y-2,l+4,10*z);cx.fillStyle='#ffb02e';cx.fillRect(x-l/2,y,l*m.hp/m.max,10*z-4);cx.lineWidth=4*z;cx.strokeStyle='#1a0f1c';cx.font=`${14*z}px "Lilita One",sans-serif`;const t=m.eli.map(k=>ELITE[k].n),an=t.map(q=>cx.measureText(q).width),se=7*z;let u=x-(an.reduce((p,q)=>p+q,0)+se*(t.length-1))/2;cx.textAlign='left';t.forEach((q,i)=>{cx.strokeText(q,u,y-7*z);cx.fillStyle=ELITE[m.eli[i]].c;cx.fillText(q,u,y-7*z);u+=an[i]+se});cx.textAlign='center'}}
+ const el=C.mon.filter(m=>m.hp>0&&m.eli&&!['bajo','duerme'].includes(m.st)&&near(m,H)<21*D3.kit.zum&&ve(m)).sort((a,b)=>near(a,H)-near(b,H));
+ for(const e of el){const[a,b]=CV3.project(e.x,CV3.alto(e.k)*(e.tam||1)+.35+(e.y||0),e.z),f=12*z,se=6*z,g=8*z;cx.font=`${f}px "Lilita One",sans-serif`;const t=e.eli.map(k=>ELITE[k].n),an=t.map(q=>cx.measureText(q).width),at=an.reduce((p,q)=>p+q,0)+se*(t.length-1),l=70*z,an2=Math.max(at,l),r=va(e,{x:a*w-an2/2,y:b*h-f-4*z,w:an2,h:f+g+4*z},ocu,h*.32);if(!r)continue;ocu.push(r);
+  barra(r.x+(an2-l)/2,r.y+f+4*z,l,g,e.hp/e.max,'#ffb02e');let u=r.x+(an2-at)/2;cx.textAlign='left';cx.lineWidth=3*z;cx.strokeStyle='#1a0f1c';t.forEach((q,i)=>{cx.strokeText(q,u,r.y+f*.9);cx.fillStyle=ELITE[e.eli[i]].c;cx.fillText(q,u,r.y+f*.9);u+=an[i]+se});cx.textAlign='center'}
+ // barritas de vida de los heridos
+ for(const e of C.mon)if(e.hp>0&&e.hp<e.max&&!BICHO[e.k].big&&!e.eli&&e.st!=='bajo'&&ve(e)){const[a,b]=CV3.project(e.x,CV3.alto(e.k)+.25+(e.y||0),e.z),l=38*z,r=va(e,{x:a*w-l/2,y:b*h-2*z,w:l,h:7*z},ocu,h*.12);if(!r)continue;ocu.push(r);barra(r.x,r.y,l,r.h,e.hp/e.max,'#ff5a7a')}
+ if(cuTxt.length){const[a,b]=CV3.project(H.x,H.y||0,H.z),[c,d]=CV3.project(H.x,(H.y||0)+2.35,H.z),al=Math.abs(b-d)*h,an=al*.62;ocu.push({x:(a+c)/2*w-an/2,y:Math.min(b,d)*h,w:an,h:al})}
+ for(const t of cuTxt){const[a,b]=CV3.project(t.x,t.y+(1-t.l)*1.1,t.z),s=t.s*z*CUTAM*(1+Math.max(0,t.l-.85)*3);cx.font=`${s}px "Lilita One",sans-serif`;const l=cx.measureText(t.t).width,r=va(t,{x:a*w-l/2,y:b*h-s*.8,w:l,h:s*.9},ocu,h*.3);if(!r)continue;ocu.push(r);
+  cx.globalAlpha=Math.min(1,t.l*2.6);cx.lineWidth=Math.max(2,s*.17);cx.strokeStyle='#1a0f1c';cx.strokeText(t.t,r.x+l/2,r.y+s*.8);cx.fillStyle=t.col;cx.fillText(t.t,r.x+l/2,r.y+s*.8)}cx.globalAlpha=1}
 
 // ---------- Entradas ----------
 const cuPulsa=k=>{if(k==='usar')praderaToca();else if(k.startsWith('h:'))cuTap.hab=k.slice(2);else if(k==='golpe')cuTap.gol=true;else cuTap[k]=true};

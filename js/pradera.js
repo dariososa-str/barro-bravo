@@ -76,6 +76,10 @@ const CHOZA=[[24,40],[33,40],[22,44],[35,46],[26,50],[31,51]].map(([x,y])=>[x+PV
 
 // s semilla, q encargos, n cuentas, t piedras, f muñecos. De este mundo: m lugares vistos, u cofres abiertos, w tótems despiertos, v zonas exploradas
 // Si cambia la forma de armar el mundo (tamaño, lugares), subir PGEN: el mapa guardado ya no serviría y se estrena otro, sin tocar encargos, piedras ni muñecos
+// Solo para el dibujo: hacia dónde se camina en cada baldosa de puente, 1 a lo ancho del mapa y 2 a lo largo. Todo un puente comparte sentido, así los tablones no cambian de dirección a mitad de camino
+function praPuentes(T,n){const R=new Uint8Array(n*n),moj=i=>T[i]===TE.agua||T[i]===TE.lava;for(let i=n;i<n*n-n;i++){if(T[i]!==TE.puente||R[i])continue;const l=[i];R[i]=1;let ho=0,x0=n,x1=0,y0=n,y1=0;
+ for(const j of l){const x=j%n,y=(j-x)/n;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);ho+=moj(j-n)+moj(j+n)-moj(j-1)-moj(j+1);for(let q=-1;q<2;q++)for(let p=-1;p<2;p++){const k=j+q*n+p;if(T[k]===TE.puente&&!R[k]){R[k]=1;l.push(k)}}}
+ if(ho<0||!ho&&y1-y0>x1-x0)for(const j of l)R[j]=2}return R}
 const PGEN=1,PREFILL=3600; // segundos de juego en el mundo hasta que un cofre se llena otra vez
 // s semilla, m lugares vistos, u cofres abiertos (segundo en que se abrió), w tótems, v niebla, r segundos jugados aquí, x e y baldosa donde quedaste, d hora del día en milésimas
 const praNueva=()=>({g:PGEN,s:0,q:{},n:{},t:{},f:{},m:{},u:{},w:{},v:{},r:0,x:0,y:0,d:0}),praLista0=n=>[...Array(n).keys()];

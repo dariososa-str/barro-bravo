@@ -1,5 +1,5 @@
 'use strict';
-// Acabado de la imagen, materiales pintados y líquidos animados. makeLuz3D(kit) devuelve { calidad, efecto, tono, blanco, dibuja, suelo, mascara, pide, avanza, deja, tiempo }.
+// Acabado de la imagen, materiales pintados y líquidos animados. makeLuz3D(kit) devuelve { calidad, efecto, tono, blanco, dibuja, suelo, mascara, tipos, pide, avanza, deja, tiempo }.
 // Color: los materiales calculan en lineal y sin tope; el lienzo intermedio guarda ese exceso y una sola función (TONO) lo lleva a la pantalla. Con post 0 esa misma función corre dentro de cada material.
 // Brillo: las piezas que emiten luz llevan opacidad mayor que 1 (sin transparencia). El lienzo intermedio guarda ese sobrante en el canal alfa y de ahí sale el resplandor.
 function makeLuz3D(K) {
@@ -140,32 +140,42 @@ vec4 tri(vec3 p,vec3 w){return texture2D(pinT,p.zy)*w.x+texture2D(pinT,p.xz)*w.y
     ojo.set(h.x, 1 + (h.y || 0) + alto(h.x, h.z), h.z); const d = -tmp.copy(ojo).applyMatrix4(camara.matrixWorldInverse).z; tmp.copy(ojo).project(camara); const w = activa() && A ? A.width : gl.width, a = activa() && A ? A.height : gl.height; U.vela.value.set((tmp.x + 1) * .5 * w, (tmp.y + 1) * .5 * a, 1.75 / (d * Math.tan(camara.fov * Math.PI / 360)) * a * .5, d - 1.35); }
 
   // ---------- Líquidos ----------
-  // Agua y lava van en el mismo material del suelo. Máscara: rojo dónde hay líquido, verde cuán lejos está la orilla, azul lo hondo.
+  // Agua y lava van en el mismo material del suelo y salen de dos texturas distintas, para no confundir qué es con cómo se funde:
+  // - máscara: solo formas suaves. Verde, cuán adentro del líquido está el punto (la orilla es 0,5); azul, cuán hondo es.
+  // - tipo: un punto por baldosa, sacado del mapa (liqTipos en cueva.js). Color, el del agua de esa región; alfa, 1 si es lava. El color del suelo nunca decide.
   const vacia = (() => { const t = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, T.RGBAFormat); t.needsUpdate = true; return t; })();
   const ta = {}, taller = (k, w) => { const x = ta[k] || (ta[k] = document.createElement('canvas').getContext('2d')); if (x.canvas.width !== w) x.canvas.width = x.canvas.height = w; x.globalCompositeOperation = 'source-over'; x.imageSmoothingEnabled = true; return x; };
-  function mascara(n, px, pinta) { // px: puntos por baldosa; pinta.todo(bola) y pinta.hondo(bola) dibujan con dos baldosas de margen para que las zonas encajen
+  function mascara(n, px, pinta, tipo) { // px: puntos por baldosa; pinta.todo(bola) y pinta.hondo(bola) dibujan con dos baldosas de margen para que las zonas encajen; tipo: lo que devuelve tipos()
     const M = Math.ceil(px * 2), N = n + M * 2, plano = (k, fn, col) => { const x = taller(k, N); x.fillStyle = '#000'; x.fillRect(0, 0, N, N); x.fillStyle = col; x.beginPath(); fn((a, b, r) => { const X = M + a * px, Y = M + b * px; x.moveTo(X + r * px, Y); x.arc(X, Y, r * px, 0, 7); }); x.fill(); return x.canvas; };
-    const o = document.createElement('canvas'); o.width = o.height = n; const x = o.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, n, n); x.globalCompositeOperation = 'lighter'; x.drawImage(plano('a', pinta.todo, '#f00'), -M, -M); x.drawImage(plano('b', pinta.hondo, '#00f'), -M, -M);
-    const v = plano('a', pinta.todo, '#0f0'), w = Math.round(N / px / .4), c = taller('c', w), D = px * .34; c.drawImage(v, 0, 0, w, w); for (const [a, b, k] of [[0, 0, .24], [1, 0, .12], [-1, 0, .12], [0, 1, .12], [0, -1, .12], [1, 1, .07], [-1, 1, .07], [1, -1, .07], [-1, -1, .07]]) { x.globalAlpha = k; x.drawImage(c.canvas, a * D - M, b * D - M, N, N); }
-    const t = new T.CanvasTexture(o); t.generateMipmaps = false; t.minFilter = T.LinearFilter; return t; }
+    const o = document.createElement('canvas'); o.width = o.height = n; const x = o.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, n, n); x.globalCompositeOperation = 'lighter'; const w = Math.round(N / px / .4);
+    for (const [fn, col, d] of [[pinta.todo, '#0f0', .34], [pinta.hondo, '#00f', .46]]) { const c = taller('c', w), D = px * d; c.drawImage(plano('a', fn, col), 0, 0, w, w); for (const [a, b, k] of [[0, 0, .24], [1, 0, .12], [-1, 0, .12], [0, 1, .12], [0, -1, .12], [1, 1, .07], [-1, 1, .07], [1, -1, .07], [-1, -1, .07]]) { x.globalAlpha = k; x.drawImage(c.canvas, a * D - M, b * D - M, N, N); } }
+    const t = new T.CanvasTexture(o); t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.tipo = tipo; return t; }
+  // Textura de tipos de una zona de n baldosas de lado, con una de margen: k(a, b) es el líquido real (0, 1 agua, 2 lava) y color(a, b) el del agua ahí
+  function tipos(n, x0, y0, k, color) { const w = n + 2, R = liqTipos(k, x0 - 1, y0 - 1, w, w), D = new Uint8Array(w * w * 4), c = new T.Color(); for (let i = 0; i < w * w; i++) { if (R[i] === 2) { D[i * 4 + 3] = 255; continue; } c.set(color(x0 - 1 + i % w, y0 - 1 + Math.floor(i / w))); D[i * 4] = c.r * 255; D[i * 4 + 1] = c.g * 255; D[i * 4 + 2] = c.b * 255; }
+    const t = new T.DataTexture(D, w, w, T.RGBAFormat); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t; }
   // Las máscaras se hacen de a una por cuadro, después de armar la zona: juntas daban tirones
-  const cola = []; const pide = fn => { const u = { value: vacia, fn }; cola.push(u); return u; }, avanza = todas => { do { const u = cola.shift(); if (!u) return; if (u.fn) u.value = u.fn() || vacia; u.fn = null; } while (todas); }, deja = u => { u.fn = null; if (u.value !== vacia) u.value.dispose(); };
+  const cola = []; const pide = fn => { const u = { value: vacia, fn, tipo: { value: vacia }, lado: { value: 1 } }; cola.push(u); return u; }, avanza = todas => { do { const u = cola.shift(); if (!u) return; if (u.fn) { u.value = u.fn() || vacia; u.tipo.value = u.value.tipo || vacia; u.lado.value = u.tipo.value.image.width; } u.fn = null; } while (todas); }, deja = u => { u.fn = null; for (const t of [u, u.tipo]) if (t.value !== vacia) { t.value.dispose(); t.value = vacia; } };
   const otono = { value: 0 };
-  const FUN = `uniform sampler2D masc;uniform float tiempo;varying vec2 vPiso;
+  const FUN = `uniform sampler2D masc,liqT;uniform float liqN;uniform float tiempo;varying vec2 vPiso;
  float az(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
  float ru(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(az(i),az(i+vec2(1.,0.)),f.x),mix(az(i+vec2(0.,1.)),az(i+vec2(1.,1.)),f.x),f.y);}
  float malla(vec2 p,float t){vec2 i=floor(p),f=fract(p);float a=8.,b=8.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y)),q=i+g;vec2 o=.5+.42*sin(t+6.283*vec2(az(q),az(q+17.3)));float d=length(g+o-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}return b-a;}`;
+  // La orilla es una sola línea (oril = 0,5): de ahí salen el borde, la espuma y las olas, y por eso acompañan la misma curva
   const AGUA = `vec3 lavaE=vec3(0.);float brilla=0.;
- {vec4 mk=texture2D(masc,vUv);float moj=smoothstep(.35,.65,mk.r);if(moj>.01){float t=tiempo;vec2 p=vPiso;vec3 base=diffuseColor.rgb;float on=ru(p*.9+t*.35)-.5,oril=mk.g+on*.1,hon=smoothstep(.35,.65,mk.b+on*.25);
- if(base.r>base.b*1.8&&base.r>base.g*1.25){ // lava: placas oscuras sobre un río encendido
-  vec2 w=p*.5+vec2(ru(p*.45+t*.05),ru(p*.45-t*.04))*1.8;float f=malla(w,t*.18),v=ru(p*1.1-t*.2),gr=smoothstep(.2,.0,f-(v-.5)*.12),ri=ru(p*.7+vec2(t*.22,-t*.15))*.6+ru(p*1.9-t*.3)*.4;
+ {vec4 mk=texture2D(masc,vUv);vec2 p=vPiso;float t=tiempo,oril=mk.g+(ru(p*1.7+3.)-.5)*.07,moj=smoothstep(.47,.53,oril);vec3 base=diffuseColor.rgb*mix(1.,.72,smoothstep(.36,.47,oril)); // la arena mojada se oscurece
+ if(moj>.003){float on=ru(p*.9+t*.35)-.5;vec4 tip=texture2D(liqT,(vec2(vUv.x,1.-vUv.y)*(liqN-2.)+1.)/liqN);float esL=tip.a+(ru(p*2.3)-.5)*.3;
+ if(esL>.5){ // lava: placas oscuras sobre un río encendido
+  float hon=smoothstep(.35,.65,mk.b+on*.2);vec2 w=p*.5+vec2(ru(p*.45+t*.05),ru(p*.45-t*.04))*1.8;float f=malla(w,t*.18),v=ru(p*1.1-t*.2),gr=smoothstep(.2,.0,f-(v-.5)*.12),ri=ru(p*.7+vec2(t*.22,-t*.15))*.6+ru(p*1.9-t*.3)*.4;
   vec3 pla=mix(vec3(.05,.008,.006),vec3(.16,.022,.01),v),raj=mix(vec3(.75,.07,.005),vec3(1.,.36,.03),gr);vec3 cl=mix(pla,raj,gr);
   vec3 ho=mix(vec3(.62,.06,.004),vec3(1.,.25,.012),smoothstep(.3,.62,ri));ho=mix(ho,vec3(1.,.56,.1),smoothstep(.6,.8,ri+gr*.12));ho=mix(ho,pla*2.5,smoothstep(.36,.2,ri)*.7);
-  lavaE=mix(cl,ho,hon);float bor=1.-smoothstep(.5,.6,oril);lavaE=mix(lavaE,vec3(1.,.4,.04),bor*.8);brilla=(mix(gr*.55,.22+.3*smoothstep(.5,.8,ri),hon)+bor*.3)*moj;lavaE*=moj;diffuseColor.rgb*=1.-moj;
- }else{vec3 cla=base*vec3(.92,1.,1.),osc=base*vec3(.16,.38,.55);vec3 c=mix(cla,osc,hon);vec2 z=p*.42+vec2(ru(p*.8+t*.2),ru(p*.8+9.-t*.17))*.9;float m=malla(z,t*.55),m2=malla(z*1.9+4.,-t*.5);
-  c+=(vec3(.5,.62,.6)*(smoothstep(.2,.0,m)*.3+smoothstep(.07,.0,m)*.14)+smoothstep(.16,.0,m2)*.07)*mix(1.,.3,hon)*(.35+dot(base,vec3(.6)));c*=.93+.14*ru(p*.35+t*.12);
-  float es=1.-smoothstep(.47,.55,oril+sin(t*1.1+on*5.)*.025),ph=fract(t*.16+ru(p*.12)*2.),an=.6+ph*.32,ola=smoothstep(.035,.0,abs(oril-an))*(1.-ph)*smoothstep(.3,.5,ru(p*1.4));c=mix(c,vec3(.86,.96,.95),clamp(es*.9+ola*.6,0.,1.));
-  float ch=smoothstep(.93,.985,ru(p*3.6+vec2(t*.5,-t*.4))*(.72+.4*ru(p*.6-t*.2)));c+=ch*.45*(1.-es);diffuseColor.rgb=mix(base,c,moj);}}}`;
+  lavaE=mix(cl,ho,hon);float bor=1.-smoothstep(.53,.61,oril),fri=smoothstep(.72,.5,esL)*step(tip.a,.98);lavaE=mix(lavaE,vec3(1.,.4,.04),bor*.8);lavaE=mix(lavaE,vec3(.03,.012,.012),fri);
+  brilla=(mix(gr*.55,.22+.3*smoothstep(.5,.8,ri),hon)+bor*.3)*moj*(1.-fri);lavaE*=moj;base*=1.-moj;
+ }else{vec3 col=mapTexelToLinear(vec4(tip.rgb/max(1.-tip.a,.05),1.)).rgb;float hon=smoothstep(.12,.88,mk.b+on*.12),baj=smoothstep(.5,.78,oril);
+  vec3 cla=mix(mix(base,col,.55)*vec3(.72,.86,.86),col*vec3(.92,1.,1.),baj),osc=col*vec3(.16,.38,.55);vec3 c=mix(cla,osc,hon);vec2 z=p*.42+vec2(ru(p*.8+t*.2),ru(p*.8+9.-t*.17))*.9;float m=malla(z,t*.55),m2=malla(z*1.9+4.,-t*.5);
+  c+=(vec3(.5,.62,.6)*(smoothstep(.2,.0,m)*.3+smoothstep(.07,.0,m)*.14)+smoothstep(.16,.0,m2)*.07)*mix(1.,.3,hon)*(.35+dot(col,vec3(.6)))*mix(.45,1.,baj);c*=.93+.14*ru(p*.35+t*.12);
+  float es=smoothstep(.0,.03,.565+on*.03+sin(t*1.1+on*5.)*.012-oril),ph=fract(t*.16+ru(p*.12)*2.),an=.6+ph*.32,ola=smoothstep(.03,.0,abs(oril-an))*(1.-ph)*smoothstep(.3,.5,ru(p*1.4))*(1.-hon);c=mix(c,vec3(.86,.96,.95),clamp(es*.62+ola*.45,0.,1.));
+  float ch=smoothstep(.93,.985,ru(p*3.6+vec2(t*.5,-t*.4))*(.72+.4*ru(p*.6-t*.2)));c+=ch*.45*(1.-es);c=mix(c,vec3(.035,.03,.035),smoothstep(.28,.5,esL)*step(.02,tip.a));base=mix(base,c,moj);}}
+ diffuseColor.rgb=base;}`;
   // Las laderas que miran al sol se aclaran, las otras se oscurecen y se enfrían; las cimas quedan apenas más claras
   const LOMA = `{float cu=dot(vAlto.xz,vec2(-.77,.64)),es=clamp(cu*2.3,-.8,.5);vec3 so=mix(vec3(1.),vec3(.52,.6,.78),max(-es,0.)),lu=vec3(1.)+vec3(.62,.5,.24)*max(es,0.);float ba=smoothstep(.2,.42,length(vAlto.xz));diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.72,.66),ba);diffuseColor.rgb*=so*lu*(.9+.15*smoothstep(.0,2.6,vAlto.y*2.));}
 `;
@@ -186,7 +196,7 @@ vec4 tri(vec3 p,vec3 w){return texture2D(pinT,p.zy)*w.x+texture2D(pinT,p.xz)*w.y
  diffuseColor.rgb*=d;}else{diffuseColor.rgb*=mapTexelToLinear(texture2D(map,vUv)).rgb;}
 `;
   // Le agrega los líquidos al material de un suelo. masc: lo que devuelve pide()
-  function suelo(m, masc) { m.onBeforeCompile = s => { T.Material.prototype.onBeforeCompile(s, 'suelo'); s.uniforms.masc = masc; s.uniforms.tiempo = tiempo; s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec2 vPiso;varying vec3 vAlto;void main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n vPiso=(modelMatrix*vec4(position,1.)).xz;vAlto=vec3(alza(vPiso-vec2(1.,0.))-alza(vPiso+vec2(1.,0.)),alza(vPiso)+altK.x*altK.y,alza(vPiso-vec2(0.,1.))-alza(vPiso+vec2(0.,1.)))*.5;');
+  function suelo(m, masc) { m.onBeforeCompile = s => { T.Material.prototype.onBeforeCompile(s, 'suelo'); s.uniforms.masc = masc; s.uniforms.liqT = masc.tipo; s.uniforms.liqN = masc.lado; s.uniforms.tiempo = tiempo; s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec2 vPiso;varying vec3 vAlto;void main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n vPiso=(modelMatrix*vec4(position,1.)).xz;vAlto=vec3(alza(vPiso-vec2(1.,0.))-alza(vPiso+vec2(1.,0.)),alza(vPiso)+altK.x*altK.y,alza(vPiso-vec2(0.,1.))-alza(vPiso+vec2(0.,1.)))*.5;');
       s.uniforms.otono = otono; s.uniforms.pasT = { value: pasT }; s.fragmentShader = 'varying vec3 vAlto;uniform float otono;uniform sampler2D pasT;' + FUN + '\n' + s.fragmentShader.replace('#include <map_fragment>', TIERRA + LOMA + AGUA).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=lavaE;').replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', 'gl_FragColor = vec4( outgoingLight, diffuseColor.a+brilla );'); }; m.customProgramCacheKey = () => 'suelo'; return m; }
-  return { calidad, efecto, tono, U, otono, blanco, dibuja, suelo, mascara, pide, avanza, deja, tiempo, terreno, relieve, alto, pisa };
+  return { calidad, efecto, tono, U, otono, blanco, dibuja, suelo, mascara, tipos, pide, avanza, deja, tiempo, terreno, relieve, alto, pisa };
 }

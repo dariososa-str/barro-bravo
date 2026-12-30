@@ -20,7 +20,7 @@ function makeMazmorra3D(K, dib) {
   // ---------- Suelo ----------
   // Máscara de los charcos de una zona, o null si es seca. Repite el relleno con que pinta() los dibuja
   function moja3(za, zb) { const A = za * PB, B = zb * PB, L = []; for (let b = B - 3; b < B + PB + 3; b++) for (let a = A - 3; a < A + PB + 3; a++) if (liq(a, b)) L.push([a, b]); if (!L.length) return null;
-    return K.luz.mascara(176, 176 / PB, { todo: f => { for (const [a, b] of L) { f(a - A + .5, b - B + .5, .82); for (const [p, q] of [[1, 0], [0, 1], [1, 1], [1, -1]]) if (liq(a + p, b + q)) for (const t of [.25, .5, .75]) f(a - A + .5 + p * t, b - B + .5 + q * t, .82); } }, hondo: f => { for (const [a, b] of L) if (liq(a + 1, b) && liq(a - 1, b) && liq(a, b + 1) && liq(a, b - 1)) f(a - A + .5, b - B + .5, .78); } }); }
+    return K.luz.mascara(176, 176 / PB, { todo: f => { for (const [a, b] of L) { f(a - A + .5, b - B + .5, .82); for (const [p, q] of [[1, 0], [0, 1], [1, 1], [1, -1]]) if (liq(a + p, b + q)) for (const t of [.25, .5, .75]) f(a - A + .5 + p * t, b - B + .5 + q * t, .82); } }, hondo: f => { for (const [a, b] of L) if (liq(a + 1, b) && liq(a - 1, b) && liq(a, b + 1) && liq(a, b - 1)) f(a - A + .5, b - B + .5, .78); } }, K.luz.tipos(PB, A, B, (a, b) => liq(a, b) ? cv.tema.id === 'fragua' ? 2 : 1 : 0, () => V.liq[1])); }
   function pinta(za, zb) { const n = 512, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d', { willReadFrequently: true }), e = n / PB, A = za * PB, B = zb * PB, bola = (a, b, r, col) => { x.fillStyle = col; x.beginPath(); x.arc((a - A) * e, (b - B) * e, r * e, 0, 7); x.fill(); }, todo = fn => { for (let b = B - 2; b < B + PB + 2; b++) for (let a = A - 2; a < A + PB + 2; a++) fn(a, b, suyo(a, b)); };
     x.fillStyle = V.roca; x.fillRect(0, 0, n, n); todo((a, b, k) => { if (k || liq(a, b)) bola(a + .5, b + .5, 1.12, '#00000055'); });
     todo((a, b, k) => { if (k || liq(a, b)) bola(a + .5, b + .5, .92, k === 2 ? V.tunel : pick2(V.piso, h2(a >> 1, b >> 1, 3))); });
@@ -43,7 +43,7 @@ function makeMazmorra3D(K, dib) {
     x.globalAlpha = .3; todo((a, b, k) => { if (!k && !liq(a, b)) bola(a + .5, b + .5, .78, '#0a0610'); }); x.globalAlpha = 1;
     // charcos: el relleno se une entre baldosas vecinas para que la orilla quede pareja
     const charco = (r, c) => todo((a, b) => { if (!liq(a, b)) return; bola(a + .5, b + .5, r, c); for (const [p, q] of [[1, 0], [0, 1], [1, 1], [1, -1]]) if (liq(a + p, b + q)) for (const t of [.25, .5, .75]) bola(a + .5 + p * t, b + .5 + q * t, r, c); });
-    charco(.95, V.roca); charco(.82, V.liq[1]);
+    charco(.95, V.roca); charco(.5, V.liq[1]);
     const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t; }
 
   // ---------- Instancias ----------
